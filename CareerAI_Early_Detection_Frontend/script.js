@@ -586,6 +586,35 @@ function renderSkillBars() {
     fill.style.width = hasRating ? `${(skill.rating / 5) * 100}%` : "0%";
     track.appendChild(fill);
 
+    const removeButton = document.createElement("button");
+    removeButton.type = "button";
+    removeButton.className = "remove-benchmark-btn";
+    removeButton.textContent = "Remove benchmark";
+    removeButton.setAttribute("aria-label", `Remove ${skill.name} from Skill Analyzer`);
+    removeButton.addEventListener("click", () => {
+      state.skills = state.skills.filter((_, skillIndex) => skillIndex !== index);
+      saveState();
+      renderSkillBars();
+
+      // Previous results no longer represent the current selected benchmark list.
+      const summary = document.getElementById("saSummary");
+      summary.hidden = true;
+      summary.textContent = "";
+      const results = document.getElementById("saResults");
+      results.className = "empty-state";
+      results.innerHTML = "";
+      const icon = document.createElement("div");
+      icon.className = "empty-illustration";
+      icon.textContent = "⌁";
+      const title = document.createElement("b");
+      title.textContent = "Benchmark list updated";
+      const description = document.createElement("p");
+      description.textContent = "Run the skill benchmark again to analyze your updated skill list.";
+      results.append(icon, title, description);
+
+      showToast(`Removed "${skill.name}" from Skill Analyzer.`);
+    });
+
     select.addEventListener("change", () => {
       skill.rating = select.value ? Number(select.value) : null;
       const selected = Number.isInteger(skill.rating) && skill.rating >= 1 && skill.rating <= 5;
@@ -603,9 +632,16 @@ function renderSkillBars() {
       saveState();
     });
 
-    item.append(top, select, track);
+    item.append(top, select, track, removeButton);
     container.appendChild(item);
   });
+
+  if (state.skills.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "skills-empty-note";
+    empty.textContent = "No benchmarks selected. Add a skill above to begin.";
+    container.appendChild(empty);
+  }
 }
 
 document.getElementById("addCustomSkillBtn").addEventListener("click", () => {
@@ -647,6 +683,13 @@ document
     const orig = btn.innerHTML;
     btn.disabled = true;
     btn.textContent = "Benchmarking skills...";
+
+    if (state.skills.length === 0) {
+      btn.disabled = false;
+      btn.innerHTML = orig;
+      showToast("Add at least one skill benchmark before running the analysis.", true);
+      return;
+    }
 
     const unratedSkills = state.skills.filter(
       (skill) =>
