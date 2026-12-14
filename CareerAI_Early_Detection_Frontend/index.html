@@ -145,9 +145,10 @@
               <div class="divider"></div>
               <div class="custom-skill-row">
                 <input id="customSkillName" type="text" placeholder="Add a custom skill (e.g. SQL, Figma, React)">
-                <select id="customSkillRating" aria-label="Custom skill rating"><option value="1">1 · Beginner</option><option value="2">2 · Basic</option><option value="3" selected>3 · Intermediate</option><option value="4">4 · Skilled</option><option value="5">5 · Advanced</option></select>
+                <select id="customSkillRating" aria-label="Custom skill rating"><option value="" selected disabled>Choose level</option><option value="1">1 · Beginner</option><option value="2">2 · Basic</option><option value="3">3 · Intermediate</option><option value="4">4 · Skilled</option><option value="5">5 · Advanced</option></select>
                 <button class="secondary-btn" id="addCustomSkillBtn" type="button">+ Add</button>
               </div>
+              <p class="rating-guidance">Choose your own current skill level for each item. CareerAI will compare your ratings with the expected level for your selected career.</p>
               <div id="saSkillBars" class="skill-bars"></div>
               <button class="primary-btn full-btn" id="runSkillAnalyzerBtn" type="submit">Run skill benchmark <span>→</span></button>
             </form>
