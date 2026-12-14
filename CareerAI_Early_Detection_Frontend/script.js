@@ -23,6 +23,31 @@ function loadState() {
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed && typeof parsed === "object") {
+        const savedHistory = Array.isArray(parsed.history) ? parsed.history : [];
+        const savedSkills =
+          Array.isArray(parsed.skills) && parsed.skills.length
+            ? parsed.skills
+            : DEFAULT_SKILLS.map((name) => ({ name, rating: null }));
+
+        const untouchedDefaultRatings =
+          savedHistory.length === 0 &&
+          savedSkills.length === DEFAULT_SKILLS.length &&
+          DEFAULT_SKILLS.every((name) => {
+            const skill = savedSkills.find((item) => item.name === name);
+            return skill && Number(skill.rating) === 3;
+          });
+
+        const normalizedSkills = savedSkills.map((skill) => ({
+          ...skill,
+          rating: untouchedDefaultRatings
+            ? null
+            : Number.isInteger(Number(skill.rating)) &&
+                Number(skill.rating) >= 1 &&
+                Number(skill.rating) <= 5
+              ? Number(skill.rating)
+              : null,
+        }));
+
         return {
           profile: parsed.profile || {
             education: "",
@@ -30,11 +55,8 @@ function loadState() {
             career: "",
             experience: "",
           },
-          skills:
-            Array.isArray(parsed.skills) && parsed.skills.length
-              ? parsed.skills
-              : DEFAULT_SKILLS.map((name) => ({ name, rating: 3 })),
-          history: Array.isArray(parsed.history) ? parsed.history : [],
+          skills: normalizedSkills,
+          history: savedHistory,
           completedModules: Array.isArray(parsed.completedModules)
             ? parsed.completedModules
             : [],
@@ -49,7 +71,7 @@ function loadState() {
   }
   return {
     profile: { education: "", field: "", career: "", experience: "" },
-    skills: DEFAULT_SKILLS.map((name) => ({ name, rating: 3 })),
+    skills: DEFAULT_SKILLS.map((name) => ({ name, rating: null })),
     history: [],
     completedModules: [],
     notifications: [],
@@ -261,9 +283,13 @@ DEFAULT_SKILLS.forEach((skill, i) => {
   select.setAttribute("aria-label", `${skill} rating`);
 
   const saved = state.skills.find((s) => s.name === skill);
-  const currentVal = saved ? String(saved.rating) : "3";
+  const currentVal =
+    saved && Number(saved.rating) >= 1 && Number(saved.rating) <= 5
+      ? String(saved.rating)
+      : "";
 
   [
+    ["", "Choose your level"],
     ["1", "1 · Beginner"],
     ["2", "2 · Basic"],
     ["3", "3 · Intermediate"],
@@ -386,6 +412,11 @@ document.getElementById("careerForm").addEventListener("submit", async (e) => {
     rating: Number(document.getElementById(`skill${i}`).value),
   }));
 
+  if (coreSkills.some((skill) => !Number.isInteger(skill.rating) || skill.rating < 1 || skill.rating > 5)) {
+    showToast("Please choose your current level for all six skills first.", true);
+    return;
+  }
+
   const customSkills = state.skills.filter(
     (s) => !DEFAULT_SKILLS.includes(s.name)
   );
@@ -507,25 +538,72 @@ function renderOverview() {
 function renderSkillBars() {
   const container = document.getElementById("saSkillBars");
   container.innerHTML = "";
-  state.skills.forEach((s) => {
+
+  state.skills.forEach((skill, index) => {
     const item = document.createElement("div");
     item.className = "skill-bar-item";
+
     const top = document.createElement("div");
     top.className = "skill-bar-top";
+
     const name = document.createElement("span");
-    name.textContent = s.name;
+    name.textContent = skill.name;
+
     const score = document.createElement("span");
-    score.textContent = `${s.rating}/5`;
+    const hasRating =
+      Number.isInteger(Number(skill.rating)) &&
+      Number(skill.rating) >= 1 &&
+      Number(skill.rating) <= 5;
+    score.textContent = hasRating ? `${skill.rating}/5` : "Not rated";
+
     top.append(name, score);
+
+    const select = document.createElement("select");
+    select.className = "skill-rating-select";
+    select.setAttribute("aria-label", `Your current ${skill.name} skill level`);
+
+    [
+      ["", "Choose your level"],
+      ["1", "1 · Beginner"],
+      ["2", "2 · Basic"],
+      ["3", "3 · Intermediate"],
+      ["4", "4 · Skilled"],
+      ["5", "5 · Advanced"],
+    ].forEach(([value, label]) => {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = label;
+      if (value === (hasRating ? String(skill.rating) : "")) {
+        option.selected = true;
+      }
+      select.appendChild(option);
+    });
 
     const track = document.createElement("div");
     track.className = "skill-bar-track";
     const fill = document.createElement("div");
     fill.className = "skill-bar-fill";
-    fill.style.width = `${(s.rating / 5) * 100}%`;
+    fill.style.width = hasRating ? `${(skill.rating / 5) * 100}%` : "0%";
     track.appendChild(fill);
 
-    item.append(top, track);
+    select.addEventListener("change", () => {
+      skill.rating = select.value ? Number(select.value) : null;
+      const selected = Number.isInteger(skill.rating) && skill.rating >= 1 && skill.rating <= 5;
+      score.textContent = selected ? `${skill.rating}/5` : "Not rated";
+      fill.style.width = selected ? `${(skill.rating / 5) * 100}%` : "0%";
+
+      const earlyDetectionIndex = DEFAULT_SKILLS.indexOf(skill.name);
+      if (earlyDetectionIndex !== -1) {
+        const earlyDetectionSelect = document.getElementById(`skill${earlyDetectionIndex}`);
+        if (earlyDetectionSelect) {
+          earlyDetectionSelect.value = selected ? String(skill.rating) : "";
+        }
+      }
+
+      saveState();
+    });
+
+    item.append(top, select, track);
     container.appendChild(item);
   });
 }
@@ -533,8 +611,16 @@ function renderSkillBars() {
 document.getElementById("addCustomSkillBtn").addEventListener("click", () => {
   const input = document.getElementById("customSkillName");
   const name = input.value.trim();
-  const rating = Number(document.getElementById("customSkillRating").value);
-  if (!name) return;
+  const selectedRating = document.getElementById("customSkillRating").value;
+  const rating = Number(selectedRating);
+  if (!name) {
+    showToast("Enter a skill name first.", true);
+    return;
+  }
+  if (!selectedRating || !Number.isInteger(rating) || rating < 1 || rating > 5) {
+    showToast("Choose your current level for this skill.", true);
+    return;
+  }
 
   const existing = state.skills.find(
     (s) => s.name.toLowerCase() === name.toLowerCase()
@@ -545,6 +631,7 @@ document.getElementById("addCustomSkillBtn").addEventListener("click", () => {
     state.skills.push({ name, rating });
   }
   input.value = "";
+  document.getElementById("customSkillRating").value = "";
   saveState();
   renderSkillBars();
   showToast(`Added "${name}" (${rating}/5) to your skill profile.`);
@@ -560,6 +647,20 @@ document
     const orig = btn.innerHTML;
     btn.disabled = true;
     btn.textContent = "Benchmarking skills...";
+
+    const unratedSkills = state.skills.filter(
+      (skill) =>
+        !Number.isInteger(Number(skill.rating)) ||
+        Number(skill.rating) < 1 ||
+        Number(skill.rating) > 5
+    );
+    if (unratedSkills.length) {
+      showToast(
+        `Please choose your current level for: ${unratedSkills.map((skill) => skill.name).join(", ")}.`,
+        true
+      );
+      return;
+    }
 
     try {
       const data = await postJson("/api/skill-analyzer", {
@@ -757,6 +858,17 @@ document
     const orig = btn.innerHTML;
     btn.disabled = true;
     btn.textContent = "Building study plan...";
+
+    const hasUnratedSkills = state.skills.some(
+      (skill) =>
+        !Number.isInteger(Number(skill.rating)) ||
+        Number(skill.rating) < 1 ||
+        Number(skill.rating) > 5
+    );
+    if (hasUnratedSkills) {
+      showToast("Please rate your skills in Skill Analyzer before generating a study plan.", true);
+      return;
+    }
 
     try {
       const data = await postJson("/api/learning-hub", {
