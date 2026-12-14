@@ -194,13 +194,36 @@ function setMetricWithSuffix(el, value, suffix) {
 async function postJson(url, payload) {
   const res = await fetch(url, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      "Accept": "application/json"
+    },
     body: JSON.stringify(payload),
   });
-  const data = await res.json();
-  if (!res.ok) {
-    throw new Error(data.error || "Request failed.");
+
+  const responseText = await res.text();
+  let data;
+
+  try {
+    data = JSON.parse(responseText);
+  } catch (error) {
+    console.error("Server returned HTML instead of JSON:", {
+      url: url,
+      status: res.status,
+      response: responseText.substring(0, 1000)
+    });
+
+    throw new Error(
+      `Server returned an unexpected response (HTTP ${res.status}). Please check server logs.`
+    );
   }
+
+  if (!res.ok) {
+    throw new Error(
+      data.error || `Request failed (HTTP ${res.status})`
+    );
+  }
+
   return data;
 }
 
