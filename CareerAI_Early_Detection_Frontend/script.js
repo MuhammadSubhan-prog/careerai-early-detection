@@ -575,6 +575,55 @@ document
       const out = document.getElementById("saResults");
       out.className = "";
       out.innerHTML = "";
+      // CareerAI differentiator: readiness score, prioritized gaps, and actionable learning roadmaps.
+      const scoreGrid = document.createElement("div");
+      scoreGrid.className = "gap-score-grid";
+      [
+        ["Job readiness", res.job_readiness_score, "/100"],
+        ["Career match", res.career_match_percent, "%"],
+        ["Priority gaps", (res.priority_gaps || []).length, ""],
+      ].forEach(([label, value, suffix]) => {
+        const card = document.createElement("div");
+        card.className = "gap-score-card";
+        const caption = document.createElement("small");
+        caption.textContent = label;
+        const metric = document.createElement("strong");
+        metric.textContent = `${value}${suffix}`;
+        card.append(caption, metric);
+        scoreGrid.appendChild(card);
+      });
+      out.appendChild(scoreGrid);
+
+      const addInsightSection = (headingText, items, kind) => {
+        const section = document.createElement("section");
+        section.className = `gap-insight-section ${kind}`;
+        const heading = document.createElement("h4");
+        heading.textContent = headingText;
+        section.appendChild(heading);
+        const list = document.createElement("ul");
+        (items || []).forEach((item) => {
+          const li = document.createElement("li");
+          if (typeof item === "string") {
+            li.textContent = item;
+          } else {
+            const title = document.createElement("b");
+            title.textContent = `${item.skill} · ${item.priority} priority`;
+            const details = document.createElement("span");
+            details.textContent =
+              `Current: ${item.current_rating}/5 · Target: ${item.target_rating}/5 — ${item.reason}`;
+            li.append(title, details);
+          }
+          list.appendChild(li);
+        });
+        section.appendChild(list);
+        out.appendChild(section);
+      };
+
+      addInsightSection("Your strongest skills", res.strengths, "gap-strengths");
+      addInsightSection("Skills to improve first", res.priority_gaps, "gap-priorities");
+      addInsightSection("Your 30-day action plan", res.roadmap_30_days, "gap-roadmap");
+      addInsightSection("Your 60-day growth plan", res.roadmap_60_days, "gap-roadmap");
+
       res.benchmarks.forEach((b) => {
         const row = document.createElement("div");
         row.className = "benchmark-row";
