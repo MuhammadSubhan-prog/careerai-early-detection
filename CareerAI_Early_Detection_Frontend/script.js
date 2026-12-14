@@ -1,0 +1,829 @@
+const DEFAULT_SKILLS = [
+  "Communication",
+  "Problem solving",
+  "Python / Programming",
+  "Data analysis",
+  "Teamwork",
+  "Digital literacy",
+];
+
+const TAB_TITLES = {
+  overview: "Overview",
+  "early-detection": "Early Detection",
+  "skill-analyzer": "Skill Analyzer",
+  "career-path": "Career Path",
+  "learning-hub": "Learning Hub",
+};
+
+const STORAGE_KEY = "careerai_state_v1";
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object") {
+        return {
+          profile: parsed.profile || {
+            education: "",
+            field: "",
+            career: "",
+            experience: "",
+          },
+          skills:
+            Array.isArray(parsed.skills) && parsed.skills.length
+              ? parsed.skills
+              : DEFAULT_SKILLS.map((name) => ({ name, rating: 3 })),
+          history: Array.isArray(parsed.history) ? parsed.history : [],
+          completedModules: Array.isArray(parsed.completedModules)
+            ? parsed.completedModules
+            : [],
+          notifications: Array.isArray(parsed.notifications)
+            ? parsed.notifications
+            : [],
+        };
+      }
+    }
+  } catch {
+    // Ignore malformed storage
+  }
+  return {
+    profile: { education: "", field: "", career: "", experience: "" },
+    skills: DEFAULT_SKILLS.map((name) => ({ name, rating: 3 })),
+    history: [],
+    completedModules: [],
+    notifications: [],
+  };
+}
+
+const state = loadState();
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // Ignore quota errors
+  }
+}
+
+/* ---------- Toast & Notifications ---------- */
+const toastEl = document.getElementById("toast");
+let toastTimer = null;
+
+function showToast(message, isError = false) {
+  toastEl.textContent = message;
+  toastEl.classList.toggle("error", isError);
+  toastEl.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove("show"), 3500);
+}
+
+function addNotification(text) {
+  const time = new Date().toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+  state.notifications.unshift({ text, time });
+  state.notifications = state.notifications.slice(0, 12);
+  saveState();
+  renderNotifications();
+}
+
+function renderNotifications() {
+  const listEl = document.getElementById("notifList");
+  const dotEl = document.getElementById("notifDot");
+  dotEl.hidden = state.notifications.length === 0;
+  listEl.innerHTML = "";
+
+  if (state.notifications.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "notif-empty";
+    empty.textContent = "No recent activity yet.";
+    listEl.appendChild(empty);
+    return;
+  }
+
+  state.notifications.forEach((n) => {
+    const item = document.createElement("div");
+    item.className = "notif-item";
+    item.appendChild(document.createTextNode(n.text));
+    const small = document.createElement("small");
+    small.textContent = n.time;
+    item.appendChild(small);
+    listEl.appendChild(item);
+  });
+}
+
+/* ---------- Health Check ---------- */
+async function checkAiHealth() {
+  const statusEl = document.getElementById("aiStatus");
+  if (!statusEl) return;
+
+  try {
+    const res = await fetch("/api/health");
+    if (!res.ok) throw new Error("Health check failed");
+    const data = await res.json();
+
+    statusEl.textContent = "";
+    statusEl.appendChild(document.createElement("i"));
+
+    if (data.ai_configured) {
+      statusEl.classList.remove("offline");
+      statusEl.appendChild(document.createTextNode(" AI system online"));
+    } else {
+      statusEl.classList.add("offline");
+      statusEl.appendChild(document.createTextNode(" API key not configured"));
+    }
+  } catch {
+    statusEl.textContent = "";
+    statusEl.appendChild(document.createElement("i"));
+    statusEl.classList.add("offline");
+    statusEl.appendChild(document.createTextNode(" Backend offline"));
+  }
+}
+
+/* ---------- Tab Routing ---------- */
+function switchTab(tabId) {
+  if (!TAB_TITLES[tabId]) return;
+
+  document.querySelectorAll(".tab-view").forEach((view) => {
+    const active = view.id === `view-${tabId}`;
+    view.hidden = !active;
+    view.classList.toggle("active", active);
+  });
+
+  document.querySelectorAll("#sidebarNav .nav-item").forEach((link) => {
+    link.classList.toggle("active", link.dataset.tab === tabId);
+  });
+
+  document.getElementById("crumbTitle").textContent = TAB_TITLES[tabId];
+  document.getElementById("sidebar").classList.remove("open");
+
+  if (tabId === "overview") renderOverview();
+  if (tabId === "skill-analyzer") renderSkillBars();
+  if (window.location.hash !== `#${tabId}`) {
+    history.replaceState(null, "", `#${tabId}`);
+  }
+}
+
+document.querySelectorAll("#sidebarNav .nav-item").forEach((link) => {
+  link.addEventListener("click", (e) => {
+    e.preventDefault();
+    switchTab(link.dataset.tab);
+  });
+});
+
+document.addEventListener("click", (e) => {
+  const trigger = e.target.closest("[data-go-tab]");
+  if (trigger) {
+    switchTab(trigger.dataset.goTab);
+  }
+});
+
+/* ---------- Helpers ---------- */
+function setMetricWithSuffix(el, value, suffix) {
+  el.textContent = "";
+  el.appendChild(document.createTextNode(String(value)));
+  if (suffix) {
+    const small = document.createElement("small");
+    small.textContent = suffix;
+    el.appendChild(small);
+  }
+}
+
+async function postJson(url, payload) {
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(data.error || "Request failed.");
+  }
+  return data;
+}
+
+function syncProfileToOtherTabs() {
+  const { education, field, career, experience } = state.profile;
+  if (career) {
+    document.getElementById("saCareer").value = career;
+    document.getElementById("cpCareer").value = career;
+    document.getElementById("lhCareer").value = career;
+  }
+  if (experience) {
+    document.getElementById("saExperience").value = experience;
+    document.getElementById("cpExperience").value = experience;
+  }
+  if (education) {
+    document.getElementById("cpEducation").value = education;
+  }
+  if (field) {
+    document.getElementById("cpField").value = field;
+  }
+}
+
+/* ---------- Early Detection ---------- */
+const skillInputs = document.getElementById("skillInputs");
+DEFAULT_SKILLS.forEach((skill, i) => {
+  const row = document.createElement("div");
+  row.className = "skill-row";
+
+  const label = document.createElement("label");
+  label.setAttribute("for", `skill${i}`);
+  label.textContent = skill;
+
+  const select = document.createElement("select");
+  select.id = `skill${i}`;
+  select.setAttribute("aria-label", `${skill} rating`);
+
+  const saved = state.skills.find((s) => s.name === skill);
+  const currentVal = saved ? String(saved.rating) : "3";
+
+  [
+    ["1", "1 · Beginner"],
+    ["2", "2 · Basic"],
+    ["3", "3 · Intermediate"],
+    ["4", "4 · Skilled"],
+    ["5", "5 · Advanced"],
+  ].forEach(([value, text]) => {
+    const opt = document.createElement("option");
+    opt.value = value;
+    opt.textContent = text;
+    if (value === currentVal) opt.selected = true;
+    select.appendChild(opt);
+  });
+
+  row.appendChild(label);
+  row.appendChild(select);
+  skillInputs.appendChild(row);
+});
+
+function renderEarlyDetectionResult(analysis, skillsAssessed, labelTime = "Just now") {
+  setMetricWithSuffix(
+    document.getElementById("readinessScore"),
+    analysis.readiness_score,
+    "/100"
+  );
+  setMetricWithSuffix(
+    document.getElementById("skillsCount"),
+    skillsAssessed,
+    " skills"
+  );
+  document.getElementById("gapsCount").textContent = String(
+    analysis.skills_to_improve_count
+  );
+  setMetricWithSuffix(
+    document.getElementById("matchScore"),
+    analysis.career_match_percent,
+    "%"
+  );
+
+  document.getElementById("lastUpdated").textContent = labelTime;
+  document.getElementById("snapshotPill").textContent = "ASSESSMENT SUMMARY";
+
+  const summaryEl = document.getElementById("aiSummary");
+  summaryEl.textContent = analysis.summary;
+  summaryEl.hidden = false;
+
+  const alertsEl = document.getElementById("alerts");
+  alertsEl.innerHTML = "";
+  const warnings = analysis.early_warnings || [];
+  if (warnings.length === 0) {
+    alertsEl.className = "empty-state";
+    const icon = document.createElement("div");
+    icon.className = "empty-illustration";
+    icon.textContent = "✓";
+    const title = document.createElement("b");
+    title.textContent = "No critical skill gaps flagged";
+    const desc = document.createElement("p");
+    desc.textContent =
+      "Keep building real-world projects and reassess as your target role evolves.";
+    alertsEl.append(icon, title, desc);
+  } else {
+    alertsEl.className = "";
+    warnings.forEach((item) => {
+      const row = document.createElement("div");
+      row.className = "alert-row";
+      const dot = document.createElement("span");
+      const sev = ["high", "medium", "low"].includes(item.severity)
+        ? item.severity
+        : "medium";
+      dot.className = `alert-dot ${sev}`;
+      const body = document.createElement("div");
+      const title = document.createElement("b");
+      title.textContent = item.title;
+      const detail = document.createElement("small");
+      detail.textContent = item.detail;
+      body.append(title, detail);
+      row.append(dot, body);
+      alertsEl.appendChild(row);
+    });
+  }
+
+  const recEl = document.getElementById("recommendations");
+  recEl.innerHTML = "";
+  (analysis.recommendations || []).forEach((item, idx) => {
+    const row = document.createElement("div");
+    row.className = "recommend-item";
+    const num = document.createElement("span");
+    num.className = "rec-number";
+    num.textContent = `0${idx + 1}`;
+    const body = document.createElement("div");
+    const title = document.createElement("b");
+    title.textContent = item.title;
+    const detail = document.createElement("small");
+    detail.textContent = item.detail;
+    const arrow = document.createElement("span");
+    arrow.className = "rec-arrow";
+    arrow.textContent = "→";
+    body.append(title, detail);
+    row.append(num, body, arrow);
+    recEl.appendChild(row);
+  });
+}
+
+document.getElementById("startBtn").addEventListener("click", () => {
+  document
+    .getElementById("assessment")
+    .scrollIntoView({ behavior: "smooth", block: "start" });
+  document.getElementById("education").focus({ preventScroll: true });
+});
+
+document.getElementById("careerForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const education = document.getElementById("education").value;
+  const field = document.getElementById("field").value.trim();
+  const career = document.getElementById("career").value;
+  const experience = document.getElementById("experience").value;
+  if (!education || !field || !career || !experience) return;
+
+  const coreSkills = DEFAULT_SKILLS.map((name, i) => ({
+    name,
+    rating: Number(document.getElementById(`skill${i}`).value),
+  }));
+
+  const customSkills = state.skills.filter(
+    (s) => !DEFAULT_SKILLS.includes(s.name)
+  );
+  state.profile = { education, field, career, experience };
+  state.skills = [...coreSkills, ...customSkills];
+  syncProfileToOtherTabs();
+
+  const analyzeBtn = document.getElementById("analyzeBtn");
+  const originalHtml = analyzeBtn.innerHTML;
+  analyzeBtn.disabled = true;
+  analyzeBtn.textContent = "Analyzing your profile...";
+
+  try {
+    const data = await postJson("/api/analyze", {
+      education,
+      field,
+      career,
+      experience,
+      skills: coreSkills,
+    });
+    renderEarlyDetectionResult(data.analysis, data.skills_assessed, "Just now");
+    state.history.unshift({
+      timestamp: new Date().toLocaleString(),
+      profile: { ...state.profile },
+      skills: coreSkills,
+      analysis: data.analysis,
+    });
+    state.history = state.history.slice(0, 10);
+    saveState();
+    addNotification(`Early Detection completed for ${career}`);
+    showToast("Your career assessment is ready.");
+    document
+      .querySelector("#view-early-detection .metrics")
+      .scrollIntoView({ behavior: "smooth", block: "center" });
+  } catch (err) {
+    showToast(err.message || "Error running analysis.", true);
+  } finally {
+    analyzeBtn.disabled = false;
+    analyzeBtn.innerHTML = originalHtml;
+  }
+});
+
+/* ---------- Overview Tab ---------- */
+function renderOverview() {
+  const latest = state.history[0];
+  if (latest) {
+    setMetricWithSuffix(
+      document.getElementById("ovReadiness"),
+      latest.analysis.readiness_score,
+      "/100"
+    );
+    setMetricWithSuffix(
+      document.getElementById("ovMatch"),
+      latest.analysis.career_match_percent,
+      "%"
+    );
+    document.getElementById("ovGoalFoot").textContent =
+      `Goal: ${latest.profile.career}`;
+  }
+  document.getElementById("ovRuns").textContent = String(state.history.length);
+  setMetricWithSuffix(
+    document.getElementById("ovLearning"),
+    state.completedModules.length,
+    " done"
+  );
+
+  const histEl = document.getElementById("historyList");
+  histEl.innerHTML = "";
+  if (state.history.length === 0) {
+    histEl.className = "empty-state";
+    const icon = document.createElement("div");
+    icon.className = "empty-illustration";
+    icon.textContent = "◉";
+    const b = document.createElement("b");
+    b.textContent = "No saved assessments yet";
+    const p = document.createElement("p");
+    p.textContent =
+      "Complete an Early Detection assessment to see your history and personalized insights here.";
+    histEl.append(icon, b, p);
+    return;
+  }
+
+  histEl.className = "";
+  state.history.forEach((entry) => {
+    const row = document.createElement("div");
+    row.className = "history-row";
+    const info = document.createElement("div");
+    const title = document.createElement("b");
+    title.textContent = `${entry.profile.career} · ${entry.analysis.readiness_score}/100`;
+    const meta = document.createElement("small");
+    meta.textContent = `${entry.profile.education} (${entry.profile.field}) · ${entry.timestamp}`;
+    info.append(title, meta);
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "secondary-btn";
+    btn.textContent = "View";
+    btn.addEventListener("click", () => {
+      state.profile = { ...entry.profile };
+      document.getElementById("education").value = entry.profile.education;
+      document.getElementById("field").value = entry.profile.field;
+      document.getElementById("career").value = entry.profile.career;
+      document.getElementById("experience").value = entry.profile.experience;
+      syncProfileToOtherTabs();
+      renderEarlyDetectionResult(
+        entry.analysis,
+        entry.skills.length,
+        entry.timestamp
+      );
+      switchTab("early-detection");
+    });
+
+    row.append(info, btn);
+    histEl.appendChild(row);
+  });
+}
+
+/* ---------- Skill Analyzer Tab ---------- */
+function renderSkillBars() {
+  const container = document.getElementById("saSkillBars");
+  container.innerHTML = "";
+  state.skills.forEach((s) => {
+    const item = document.createElement("div");
+    item.className = "skill-bar-item";
+    const top = document.createElement("div");
+    top.className = "skill-bar-top";
+    const name = document.createElement("span");
+    name.textContent = s.name;
+    const score = document.createElement("span");
+    score.textContent = `${s.rating}/5`;
+    top.append(name, score);
+
+    const track = document.createElement("div");
+    track.className = "skill-bar-track";
+    const fill = document.createElement("div");
+    fill.className = "skill-bar-fill";
+    fill.style.width = `${(s.rating / 5) * 100}%`;
+    track.appendChild(fill);
+
+    item.append(top, track);
+    container.appendChild(item);
+  });
+}
+
+document.getElementById("addCustomSkillBtn").addEventListener("click", () => {
+  const input = document.getElementById("customSkillName");
+  const name = input.value.trim();
+  const rating = Number(document.getElementById("customSkillRating").value);
+  if (!name) return;
+
+  const existing = state.skills.find(
+    (s) => s.name.toLowerCase() === name.toLowerCase()
+  );
+  if (existing) {
+    existing.rating = rating;
+  } else {
+    state.skills.push({ name, rating });
+  }
+  input.value = "";
+  saveState();
+  renderSkillBars();
+  showToast(`Added "${name}" (${rating}/5) to your skill profile.`);
+});
+
+document
+  .getElementById("skillAnalyzerForm")
+  .addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const career = document.getElementById("saCareer").value;
+    const experience = document.getElementById("saExperience").value;
+    const btn = document.getElementById("runSkillAnalyzerBtn");
+    const orig = btn.innerHTML;
+    btn.disabled = true;
+    btn.textContent = "Benchmarking skills...";
+
+    try {
+      const data = await postJson("/api/skill-analyzer", {
+        career,
+        experience,
+        skills: state.skills,
+      });
+      const res = data.result;
+      const sumEl = document.getElementById("saSummary");
+      sumEl.textContent = res.overall_fit;
+      sumEl.hidden = false;
+
+      const out = document.getElementById("saResults");
+      out.className = "";
+      out.innerHTML = "";
+      res.benchmarks.forEach((b) => {
+        const row = document.createElement("div");
+        row.className = "benchmark-row";
+
+        const top = document.createElement("div");
+        top.className = "benchmark-top";
+        const title = document.createElement("b");
+        title.textContent = b.skill;
+        const badge = document.createElement("span");
+        const cls =
+          b.status === "Strong"
+            ? "strong"
+            : b.status === "Developing"
+              ? "developing"
+              : "gap";
+        badge.className = `badge ${cls}`;
+        badge.textContent = b.status;
+        top.append(title, badge);
+
+        const meta = document.createElement("div");
+        meta.className = "benchmark-meta";
+        meta.textContent = `Current: ${b.current_rating}/5 · Target: ${b.target_rating}/5`;
+
+        const advice = document.createElement("div");
+        advice.className = "benchmark-advice";
+        advice.textContent = b.advice;
+
+        row.append(top, meta, advice);
+        out.appendChild(row);
+      });
+      addNotification(`Skill benchmark updated for ${career}`);
+      showToast("Skill benchmark complete.");
+    } catch (err) {
+      showToast(err.message || "Skill benchmark failed.", true);
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = orig;
+    }
+  });
+
+/* ---------- Career Path Tab ---------- */
+document
+  .getElementById("careerPathForm")
+  .addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const education = document.getElementById("cpEducation").value;
+    const field = document.getElementById("cpField").value.trim();
+    const career = document.getElementById("cpCareer").value;
+    const experience = document.getElementById("cpExperience").value;
+    if (!education || !field || !career || !experience) return;
+
+    const btn = document.getElementById("runCareerPathBtn");
+    const orig = btn.innerHTML;
+    btn.disabled = true;
+    btn.textContent = "Generating roadmap...";
+
+    try {
+      const data = await postJson("/api/career-path", {
+        education,
+        field,
+        career,
+        experience,
+      });
+      const res = data.result;
+      const out = document.getElementById("cpResults");
+      out.className = "";
+      out.innerHTML = "";
+
+      const summary = document.createElement("div");
+      summary.className = "ai-summary";
+      summary.textContent = res.market_note;
+      out.appendChild(summary);
+
+      const tags = document.createElement("div");
+      tags.className = "roadmap-tags";
+      (res.next_roles || []).forEach((role) => {
+        const chip = document.createElement("span");
+        chip.className = "role-chip";
+        chip.textContent = role;
+        tags.appendChild(chip);
+      });
+      out.appendChild(tags);
+
+      (res.phases || []).forEach((p) => {
+        const card = document.createElement("div");
+        card.className = "phase-card";
+        const head = document.createElement("div");
+        head.className = "phase-head";
+        const title = document.createElement("b");
+        title.textContent = p.phase;
+        const time = document.createElement("span");
+        time.className = "phase-time";
+        time.textContent = p.duration;
+        head.append(title, time);
+
+        const focus = document.createElement("p");
+        focus.className = "phase-focus";
+        focus.textContent = p.focus;
+
+        const ul = document.createElement("ul");
+        ul.className = "phase-list";
+        (p.milestones || []).forEach((m) => {
+          const li = document.createElement("li");
+          li.textContent = m;
+          ul.appendChild(li);
+        });
+
+        card.append(head, focus, ul);
+        out.appendChild(card);
+      });
+      addNotification(`3-phase roadmap created for ${career}`);
+      showToast("Career roadmap is ready.");
+    } catch (err) {
+      showToast(err.message || "Could not generate roadmap.", true);
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = orig;
+    }
+  });
+
+/* ---------- Learning Hub Tab ---------- */
+document
+  .getElementById("learningHubForm")
+  .addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const career = document.getElementById("lhCareer").value;
+    const focusArea =
+      document.getElementById("lhFocus").value.trim() || "All skill gaps";
+
+    const btn = document.getElementById("runLearningHubBtn");
+    const orig = btn.innerHTML;
+    btn.disabled = true;
+    btn.textContent = "Building study plan...";
+
+    try {
+      const data = await postJson("/api/learning-hub", {
+        career,
+        focus_area: focusArea,
+        skills: state.skills,
+      });
+      const res = data.result;
+      const sumEl = document.getElementById("lhSummary");
+      sumEl.textContent = res.plan_summary;
+      sumEl.hidden = false;
+
+      const grid = document.getElementById("lhModules");
+      grid.innerHTML = "";
+      (res.modules || []).forEach((mod) => {
+        const card = document.createElement("article");
+        const isDone = state.completedModules.includes(mod.title);
+        card.className = `module-card${isDone ? " done" : ""}`;
+
+        const top = document.createElement("div");
+        top.className = "module-top";
+        const badge = document.createElement("span");
+        badge.className = "role-chip";
+        badge.textContent = mod.skill_focus;
+        const meta = document.createElement("span");
+        meta.className = "module-meta";
+        meta.textContent = `${mod.level} · ~${mod.estimated_hours}h`;
+        top.append(badge, meta);
+
+        const title = document.createElement("h4");
+        title.textContent = mod.title;
+
+        const proj = document.createElement("div");
+        proj.className = "module-project";
+        proj.textContent = `Project: ${mod.project_idea}`;
+
+        const topics = document.createElement("div");
+        topics.className = "module-topics";
+        (mod.study_topics || []).forEach((t) => {
+          const chip = document.createElement("span");
+          chip.className = "topic-chip";
+          chip.textContent = t;
+          topics.appendChild(chip);
+        });
+
+        const checkLabel = document.createElement("label");
+        checkLabel.className = "module-check";
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = isDone;
+        checkbox.addEventListener("change", () => {
+          if (checkbox.checked) {
+            if (!state.completedModules.includes(mod.title)) {
+              state.completedModules.push(mod.title);
+            }
+            card.classList.add("done");
+          } else {
+            state.completedModules = state.completedModules.filter(
+              (t) => t !== mod.title
+            );
+            card.classList.remove("done");
+          }
+          saveState();
+        });
+        checkLabel.append(checkbox, document.createTextNode("Mark completed"));
+
+        card.append(top, title, proj, topics, checkLabel);
+        grid.appendChild(card);
+      });
+      addNotification(`Study plan generated for ${career}`);
+      showToast("Study plan is ready.");
+    } catch (err) {
+      showToast(err.message || "Could not build study plan.", true);
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = orig;
+    }
+  });
+
+/* ---------- Dialog, Popover & Mobile Menu ---------- */
+const guideDialog = document.getElementById("guideDialog");
+document
+  .getElementById("guideBtn")
+  .addEventListener("click", () => guideDialog.showModal());
+document
+  .getElementById("closeGuideBtn")
+  .addEventListener("click", () => guideDialog.close());
+guideDialog.addEventListener("click", (e) => {
+  if (e.target === guideDialog) guideDialog.close();
+});
+
+const notifPopover = document.getElementById("notifPopover");
+document.getElementById("notifBtn").addEventListener("click", (e) => {
+  e.stopPropagation();
+  notifPopover.hidden = !notifPopover.hidden;
+});
+document.getElementById("clearNotifsBtn").addEventListener("click", () => {
+  state.notifications = [];
+  saveState();
+  renderNotifications();
+});
+document.addEventListener("click", (e) => {
+  if (!notifPopover.hidden && !e.target.closest(".notif-wrap")) {
+    notifPopover.hidden = true;
+  }
+});
+
+document
+  .getElementById("menuBtn")
+  .addEventListener("click", () =>
+    document.getElementById("sidebar").classList.toggle("open")
+  );
+
+/* ---------- Initial Hydration ---------- */
+if (state.profile.education) {
+  document.getElementById("education").value = state.profile.education;
+}
+if (state.profile.field) {
+  document.getElementById("field").value = state.profile.field;
+}
+if (state.profile.career) {
+  document.getElementById("career").value = state.profile.career;
+}
+if (state.profile.experience) {
+  document.getElementById("experience").value = state.profile.experience;
+}
+syncProfileToOtherTabs();
+if (state.history[0]) {
+  const latest = state.history[0];
+  renderEarlyDetectionResult(
+    latest.analysis,
+    latest.skills.length,
+    latest.timestamp
+  );
+}
+renderNotifications();
+checkAiHealth();
+
+const initialHash = window.location.hash.replace("#", "");
+if (TAB_TITLES[initialHash]) {
+  switchTab(initialHash);
+}
