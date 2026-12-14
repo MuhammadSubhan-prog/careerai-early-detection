@@ -182,6 +182,7 @@ function switchTab(tabId) {
   document.getElementById("sidebar").classList.remove("open");
 
   if (tabId === "overview") renderOverview();
+  if (tabId === "early-detection") renderEarlyDetectionSkills();
   if (tabId === "skill-analyzer") renderSkillBars();
   if (window.location.hash !== `#${tabId}`) {
     history.replaceState(null, "", `#${tabId}`);
@@ -270,42 +271,100 @@ function syncProfileToOtherTabs() {
 
 /* ---------- Early Detection ---------- */
 const skillInputs = document.getElementById("skillInputs");
-DEFAULT_SKILLS.forEach((skill, i) => {
-  const row = document.createElement("div");
-  row.className = "skill-row";
 
-  const label = document.createElement("label");
-  label.setAttribute("for", `skill${i}`);
-  label.textContent = skill;
+function renderEarlyDetectionSkills() {
+  skillInputs.innerHTML = "";
 
-  const select = document.createElement("select");
-  select.id = `skill${i}`;
-  select.setAttribute("aria-label", `${skill} rating`);
+  state.skills.forEach((skill, index) => {
+    const row = document.createElement("div");
+    row.className = "skill-row";
 
-  const saved = state.skills.find((s) => s.name === skill);
-  const currentVal =
-    saved && Number(saved.rating) >= 1 && Number(saved.rating) <= 5
-      ? String(saved.rating)
-      : "";
+    const label = document.createElement("label");
+    label.textContent = skill.name;
 
-  [
-    ["", "Choose your level"],
-    ["1", "1 · Beginner"],
-    ["2", "2 · Basic"],
-    ["3", "3 · Intermediate"],
-    ["4", "4 · Skilled"],
-    ["5", "5 · Advanced"],
-  ].forEach(([value, text]) => {
-    const opt = document.createElement("option");
-    opt.value = value;
-    opt.textContent = text;
-    if (value === currentVal) opt.selected = true;
-    select.appendChild(opt);
+    const controls = document.createElement("div");
+    controls.className = "early-skill-controls";
+
+    const select = document.createElement("select");
+    select.setAttribute("aria-label", `${skill.name} rating`);
+
+    const hasRating =
+      Number.isInteger(Number(skill.rating)) &&
+      Number(skill.rating) >= 1 &&
+      Number(skill.rating) <= 5;
+
+    [
+      ["", "Choose level"],
+      ["1", "1 · Beginner"],
+      ["2", "2 · Basic"],
+      ["3", "3 · Intermediate"],
+      ["4", "4 · Skilled"],
+      ["5", "5 · Advanced"],
+    ].forEach(([value, text]) => {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = text;
+      if (value === (hasRating ? String(skill.rating) : "")) {
+        option.selected = true;
+      }
+      select.appendChild(option);
+    });
+
+    select.addEventListener("change", () => {
+      state.skills[index].rating = select.value ? Number(select.value) : null;
+      saveState();
+    });
+
+    const removeButton = document.createElement("button");
+    removeButton.type = "button";
+    removeButton.className = "early-remove-skill-btn";
+    removeButton.textContent = "×";
+    removeButton.title = `Remove ${skill.name}`;
+    removeButton.setAttribute("aria-label", `Remove ${skill.name}`);
+    removeButton.addEventListener("click", () => {
+      state.skills = state.skills.filter((_, skillIndex) => skillIndex !== index);
+      saveState();
+      renderEarlyDetectionSkills();
+      showToast(`Removed "${skill.name}" from your skills.`);
+    });
+
+    controls.append(select, removeButton);
+    row.append(label, controls);
+    skillInputs.appendChild(row);
   });
 
-  row.appendChild(label);
-  row.appendChild(select);
-  skillInputs.appendChild(row);
+  if (state.skills.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "early-skills-empty";
+    empty.textContent = "No skills added yet. Add a skill below to continue.";
+    skillInputs.appendChild(empty);
+  }
+}
+
+document.getElementById("addEarlySkillBtn").addEventListener("click", () => {
+  const input = document.getElementById("earlyCustomSkillName");
+  const name = input.value.trim();
+
+  if (!name) {
+    showToast("Enter a skill name first.", true);
+    input.focus();
+    return;
+  }
+  if (state.skills.length >= 20) {
+    showToast("You can assess up to 20 skills at a time.", true);
+    return;
+  }
+  if (state.skills.some((skill) => skill.name.toLowerCase() === name.toLowerCase())) {
+    showToast("This skill is already in your list.", true);
+    input.focus();
+    return;
+  }
+
+  state.skills.push({ name, rating: null });
+  input.value = "";
+  saveState();
+  renderEarlyDetectionSkills();
+  showToast(`Added "${name}". Choose its current level.`);
 });
 
 function renderEarlyDetectionResult(analysis, skillsAssessed, labelTime = "Just now") {
@@ -407,21 +466,26 @@ document.getElementById("careerForm").addEventListener("submit", async (e) => {
   const experience = document.getElementById("experience").value;
   if (!education || !field || !career || !experience) return;
 
-  const coreSkills = DEFAULT_SKILLS.map((name, i) => ({
-    name,
-    rating: Number(document.getElementById(`skill${i}`).value),
+  const assessedSkills = state.skills.map((skill) => ({
+    name: skill.name.trim(),
+    rating: Number(skill.rating),
   }));
 
-  if (coreSkills.some((skill) => !Number.isInteger(skill.rating) || skill.rating < 1 || skill.rating > 5)) {
-    showToast("Please choose your current level for all six skills first.", true);
+  if (assessedSkills.length === 0) {
+    showToast("Add at least one skill before running Early Detection.", true);
+    return;
+  }
+  if (assessedSkills.length > 20) {
+    showToast("You can assess up to 20 skills at a time.", true);
+    return;
+  }
+  if (assessedSkills.some((skill) => !Number.isInteger(skill.rating) || skill.rating < 1 || skill.rating > 5)) {
+    showToast("Please choose your current level for every skill first.", true);
     return;
   }
 
-  const customSkills = state.skills.filter(
-    (s) => !DEFAULT_SKILLS.includes(s.name)
-  );
   state.profile = { education, field, career, experience };
-  state.skills = [...coreSkills, ...customSkills];
+  state.skills = assessedSkills;
   syncProfileToOtherTabs();
 
   const analyzeBtn = document.getElementById("analyzeBtn");
@@ -435,13 +499,13 @@ document.getElementById("careerForm").addEventListener("submit", async (e) => {
       field,
       career,
       experience,
-      skills: coreSkills,
+      skills: assessedSkills,
     });
     renderEarlyDetectionResult(data.analysis, data.skills_assessed, "Just now");
     state.history.unshift({
       timestamp: new Date().toLocaleString(),
       profile: { ...state.profile },
-      skills: coreSkills,
+      skills: assessedSkills,
       analysis: data.analysis,
     });
     state.history = state.history.slice(0, 10);
