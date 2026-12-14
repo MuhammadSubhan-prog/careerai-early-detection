@@ -77,9 +77,22 @@ class SkillBenchmark(BaseModel):
     advice: str = Field(description="Concrete 1-sentence improvement tip.")
 
 
+class SkillPriorityGap(BaseModel):
+    skill: str = Field(description="Skill that needs improvement.")
+    current_rating: int = Field(ge=1, le=5)
+    target_rating: int = Field(ge=1, le=5)
+    priority: Literal["High", "Medium", "Low"]
+    reason: str = Field(description="Why this gap matters for the target career.")
+
+
 class SkillAnalyzerResponse(BaseModel):
     overall_fit: str = Field(description="1-2 sentence summary of skill alignment.")
+    career_match_percent: int = Field(ge=0, le=100)
+    strengths: List[str] = Field(min_length=1, max_length=5)
+    priority_gaps: List[SkillPriorityGap] = Field(max_length=10)
     benchmarks: List[SkillBenchmark]
+    roadmap_30_days: List[str] = Field(min_length=3, max_length=5)
+    roadmap_60_days: List[str] = Field(min_length=3, max_length=5)
 
 
 class SkillAnalyzerRequest(BaseModel):
@@ -239,16 +252,35 @@ def skill_analyzer():
 
     skills_lines = "\n".join(f"- {s.name}: {s.rating}/5" for s in payload.skills)
     prompt = (
-        "You are a technical skills coach.\n"
-        f"Target career: {payload.career}\n"
-        f"Experience level: {payload.experience}\n"
-        f"Current self-rated skills (1-5):\n{skills_lines}\n\n"
-        "Benchmark each skill against realistic expectations for the target career and give concise, practical advice."
+        "You are a senior career skills assessor and practical learning coach.\\n"
+        f"Target career: {payload.career}\\n"
+        f"Experience level: {payload.experience}\\n"
+        f"Current self-rated skills (1-5):\\n{skills_lines}\\n\\n"
+        "Assess every supplied skill against realistic expectations for this exact role and experience level. "
+        "Treat ratings as self-reported estimates, not verified tests. For each benchmark, choose a realistic "
+        "target rating and classify it Strong when current rating meets or exceeds target, Developing when one "
+        "point below target, or Priority Gap when two or more points below target. Give specific improvement advice. "
+        "Estimate career_match_percent from 0 to 100 using the profile and supplied skills. Identify 1 to 5 "
+        "strengths supported by the submitted ratings. Rank important skill gaps first and label each High, "
+        "Medium, or Low priority with a concise reason. Create a practical 30-day plan and a further 60-day "
+        "growth plan, each with 3 to 5 specific milestones. Do not invent credentials, test results, salary figures, "
+        "or job-market statistics. Return every requested response field."
     )
     result, err_resp = _run_gemini_json(prompt, SkillAnalyzerResponse)
     if err_resp is not None:
         return err_resp
-    return jsonify({"model": GEMINI_MODEL, "result": result.model_dump()})
+
+    # Calculate readiness from AI-benchmarked ratings; it is an estimate, not a validated test.
+    target_points = sum(item.target_rating for item in result.benchmarks)
+    achieved_points = sum(
+        min(item.current_rating, item.target_rating) for item in result.benchmarks
+    )
+    readiness_score = (
+        round((achieved_points / target_points) * 100) if target_points else 0
+    )
+    result_data = result.model_dump()
+    result_data["job_readiness_score"] = readiness_score
+    return jsonify({"model": GEMINI_MODEL, "result": result_data})
 
 
 @app.post("/api/career-path")
