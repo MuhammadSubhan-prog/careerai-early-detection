@@ -655,6 +655,8 @@ document
         Number(skill.rating) > 5
     );
     if (unratedSkills.length) {
+      btn.disabled = false;
+      btn.innerHTML = orig;
       showToast(
         `Please choose your current level for: ${unratedSkills.map((skill) => skill.name).join(", ")}.`,
         true
@@ -866,6 +868,8 @@ document
         Number(skill.rating) > 5
     );
     if (hasUnratedSkills) {
+      btn.disabled = false;
+      btn.innerHTML = orig;
       showToast("Please rate your skills in Skill Analyzer before generating a study plan.", true);
       return;
     }
