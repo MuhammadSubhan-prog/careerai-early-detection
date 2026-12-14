@@ -589,7 +589,7 @@ function renderSkillBars() {
     const removeButton = document.createElement("button");
     removeButton.type = "button";
     removeButton.className = "remove-benchmark-btn";
-    removeButton.textContent = "Remove benchmark";
+    removeButton.textContent = "× Remove";
     removeButton.setAttribute("aria-label", `Remove ${skill.name} from Skill Analyzer`);
     removeButton.addEventListener("click", () => {
       state.skills = state.skills.filter((_, skillIndex) => skillIndex !== index);
