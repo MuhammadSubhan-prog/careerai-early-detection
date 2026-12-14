@@ -47,3 +47,17 @@
   outline-offset:2px;
 }
 .skills-empty-note{font-size:10px;color:#8791a7;text-align:center;padding:14px;border:1px dashed #dfe3ed;border-radius:8px}
+
+/* Compact add/remove controls for the Early Detection skill list */
+.early-skill-controls{display:flex;align-items:center;gap:5px}
+.early-skill-controls select{width:112px;min-width:0;height:30px;padding:0 6px;font-size:9px}
+.early-remove-skill-btn{width:23px;height:23px;flex:0 0 23px;padding:0;border:0;border-radius:6px;background:transparent;color:#9aa3b4;font:500 15px "DM Sans";line-height:1;cursor:pointer}
+.early-remove-skill-btn:hover{background:#fff3f3;color:#bd5b5b}
+.early-remove-skill-btn:focus-visible{outline:2px solid #c9bef9;outline-offset:1px}
+.early-skill-add-row{display:flex;align-items:center;gap:7px;margin-top:12px}
+.early-skill-add-row input{flex:1;min-width:0;height:32px;border:1px solid #e8ebf2;border-radius:7px;padding:0 9px;font:9px "DM Sans";color:#47536b;background:#fff}
+.early-skill-add-row input:focus{outline:none;border-color:#9b8bed;box-shadow:0 0 0 3px #8c73ed16}
+.early-add-skill-btn{height:32px;padding:0 10px;border:1px solid #e1dbff;border-radius:7px;background:#f7f5ff;color:#684fe0;font:700 9px "DM Sans";white-space:nowrap;cursor:pointer}
+.early-add-skill-btn:hover{background:#efecff}
+.early-skills-empty{grid-column:1/-1;margin:0;padding:10px;border:1px dashed #dfe3ed;border-radius:8px;color:#8791a7;font-size:9px;text-align:center}
+@media(max-width:700px){.early-skill-controls select{width:105px}.early-skill-add-row{gap:5px}.early-add-skill-btn{padding:0 8px}}
