@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+from urllib.parse import urlsplit
 from typing import List, Literal
 
 from dotenv import load_dotenv
@@ -15,6 +16,38 @@ FRONTEND_DIR = BASE_DIR / "CareerAI_Early_Detection_Frontend"
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 
 app = Flask(__name__, static_folder=str(FRONTEND_DIR), static_url_path="")
+
+# Only allow browser API POST requests originating from the deployed CareerAI site.
+# Add any approved custom frontend origins in Render as APP_ALLOWED_ORIGINS,
+# separated by commas (for example: https://www.example.com).
+_default_allowed_origin = "https://careerai-early-detection.onrender.com"
+ALLOWED_API_ORIGINS = {
+    origin.strip().rstrip("/")
+    for origin in os.getenv("APP_ALLOWED_ORIGINS", _default_allowed_origin).split(",")
+    if origin.strip()
+}
+
+
+@app.before_request
+def validate_api_origin():
+    if request.method != "POST" or not request.path.startswith("/api/"):
+        return None
+
+    origin = request.headers.get("Origin", "").strip()
+    if not origin or origin == "null":
+        return jsonify({"error": "This API request origin is not allowed."}), 403
+
+    try:
+        parsed_origin = urlsplit(origin)
+        normalized_origin = f"{parsed_origin.scheme}://{parsed_origin.netloc}".rstrip("/")
+    except ValueError:
+        normalized_origin = ""
+
+    if parsed_origin.scheme not in ("http", "https") or normalized_origin not in ALLOWED_API_ORIGINS:
+        return jsonify({"error": "This API request origin is not allowed."}), 403
+
+    return None
+
 
 # Bound request bodies to reduce accidental or abusive memory consumption.
 app.config["MAX_CONTENT_LENGTH"] = 64 * 1024  # 64 KiB
@@ -54,6 +87,9 @@ def handle_request_too_large(error):
 @app.after_request
 def add_security_headers(response):
     """Apply baseline browser security headers to every Flask response."""
+    if request.path.startswith("/api/"):
+        response.headers["Cache-Control"] = "no-store"
+        response.headers["Pragma"] = "no-cache"
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("X-Frame-Options", "DENY")
     response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
@@ -272,7 +308,6 @@ def health():
         {
             "status": "ok",
             "ai_configured": configured,
-            "model": GEMINI_MODEL,
         }
     )
 
