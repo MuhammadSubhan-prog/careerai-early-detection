@@ -37,13 +37,28 @@ def validate_api_origin():
     if not origin or origin == "null":
         return jsonify({"error": "This API request origin is not allowed."}), 403
 
+    parsed_origin = None
+    normalized_origin = ""
     try:
         parsed_origin = urlsplit(origin)
-        normalized_origin = f"{parsed_origin.scheme}://{parsed_origin.netloc}".rstrip("/")
+        if (
+            parsed_origin.scheme in ("http", "https")
+            and parsed_origin.netloc
+            and not parsed_origin.username
+            and not parsed_origin.password
+            and not parsed_origin.path
+            and not parsed_origin.query
+            and not parsed_origin.fragment
+        ):
+            normalized_origin = f"{parsed_origin.scheme}://{parsed_origin.netloc}".rstrip("/")
     except ValueError:
-        normalized_origin = ""
+        parsed_origin = None
 
-    if parsed_origin.scheme not in ("http", "https") or normalized_origin not in ALLOWED_API_ORIGINS:
+    if (
+        parsed_origin is None
+        or parsed_origin.scheme not in ("http", "https")
+        or normalized_origin not in ALLOWED_API_ORIGINS
+    ):
         return jsonify({"error": "This API request origin is not allowed."}), 403
 
     return None
