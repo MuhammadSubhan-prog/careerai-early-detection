@@ -287,7 +287,7 @@ def analyze():
     try:
         payload = CareerAssessmentRequest.model_validate(raw_json)
     except Exception as exc:
-        return jsonify({"error": f"Invalid assessment input: {exc}"}), 400
+        return jsonify({"error": "Invalid assessment input. Check the required fields and value limits."}), 400
 
     analysis, err_resp = _run_gemini_json(_build_prompt(payload), CareerAnalysis)
     if err_resp is not None:
@@ -311,7 +311,7 @@ def skill_analyzer():
     try:
         payload = SkillAnalyzerRequest.model_validate(raw_json)
     except Exception as exc:
-        return jsonify({"error": f"Invalid skill analyzer input: {exc}"}), 400
+        return jsonify({"error": "Invalid Skill Analyzer input. Check the required fields and value limits."}), 400
 
     skills_lines = "\n".join(f"- {s.name}: {s.rating}/5" for s in payload.skills)
     prompt = (
@@ -355,7 +355,7 @@ def career_path():
     try:
         payload = CareerPathRequest.model_validate(raw_json)
     except Exception as exc:
-        return jsonify({"error": f"Invalid career path input: {exc}"}), 400
+        return jsonify({"error": "Invalid Career Path input. Check the required fields and value limits."}), 400
 
     prompt = (
         "You are a career strategist.\n"
@@ -380,7 +380,7 @@ def learning_hub():
     try:
         payload = LearningHubRequest.model_validate(raw_json)
     except Exception as exc:
-        return jsonify({"error": f"Invalid learning hub input: {exc}"}), 400
+        return jsonify({"error": "Invalid Learning Hub input. Check the required fields and value limits."}), 400
 
     skills_lines = "\n".join(f"- {s.name}: {s.rating}/5" for s in payload.skills)
     prompt = (
