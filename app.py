@@ -4,6 +4,7 @@ from typing import List, Literal
 
 from dotenv import load_dotenv
 from flask import Flask, jsonify, request, send_from_directory
+from flask_limiter import Limiter
 from google import genai
 from pydantic import BaseModel, Field
 
@@ -14,6 +15,40 @@ FRONTEND_DIR = BASE_DIR / "CareerAI_Early_Detection_Frontend"
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 
 app = Flask(__name__, static_folder=str(FRONTEND_DIR), static_url_path="")
+
+# Bound request bodies to reduce accidental or abusive memory consumption.
+app.config["MAX_CONTENT_LENGTH"] = 64 * 1024  # 64 KiB
+
+def _rate_limit_client_ip() -> str:
+    """Use Render's Cloudflare-injected client IP, falling back to the socket IP."""
+    forwarded_ip = request.headers.get("CF-Connecting-IP", "").strip()
+    return forwarded_ip or request.remote_addr or "unknown"
+
+
+# memory:// is suitable for this single-instance demo, but counters reset on restart.
+# Set RATELIMIT_STORAGE_URI to a Redis URL for shared, persistent production limits.
+limiter = Limiter(
+    key_func=_rate_limit_client_ip,
+    app=app,
+    storage_uri=os.getenv("RATELIMIT_STORAGE_URI", "memory://"),
+    strategy="fixed-window",
+    headers_enabled=True,
+)
+ai_generation_limit = limiter.shared_limit(
+    os.getenv("AI_API_RATE_LIMIT", "10 per minute;100 per day"),
+    scope="ai-generation",
+)
+
+
+@app.errorhandler(429)
+def handle_rate_limit_exceeded(error):
+    return jsonify({"error": "Too many AI requests. Please wait before trying again."}), 429
+
+
+@app.errorhandler(413)
+def handle_request_too_large(error):
+    return jsonify({"error": "Request body is too large. Please reduce the submitted data."}), 413
+
 
  
 @app.after_request
@@ -204,7 +239,7 @@ def _run_gemini_json(prompt: str, schema_cls: type[BaseModel]):
         return parsed, None
     except Exception as exc:
         app.logger.exception("Gemini API request failed")
-        return None, (jsonify({"error": f"AI analysis failed: {exc}"}), 502)
+        return None, (jsonify({"error": "AI analysis is temporarily unavailable. Please try again later."}), 502)
 
 
 def _build_prompt(payload: CareerAssessmentRequest) -> str:
@@ -243,6 +278,7 @@ def health():
 
 
 @app.post("/api/analyze")
+@ai_generation_limit
 def analyze():
     raw_json = request.get_json(silent=True)
     if not isinstance(raw_json, dict):
@@ -267,6 +303,7 @@ def analyze():
 
 
 @app.post("/api/skill-analyzer")
+@ai_generation_limit
 def skill_analyzer():
     raw_json = request.get_json(silent=True)
     if not isinstance(raw_json, dict):
@@ -310,6 +347,7 @@ def skill_analyzer():
 
 
 @app.post("/api/career-path")
+@ai_generation_limit
 def career_path():
     raw_json = request.get_json(silent=True)
     if not isinstance(raw_json, dict):
@@ -334,6 +372,7 @@ def career_path():
 
 
 @app.post("/api/learning-hub")
+@ai_generation_limit
 def learning_hub():
     raw_json = request.get_json(silent=True)
     if not isinstance(raw_json, dict):
