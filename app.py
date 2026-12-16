@@ -345,19 +345,19 @@ ROLE_SKILL_GROUPS = {
 
 def _skill_family(skill_name: str) -> str | None:
     name = " ".join(skill_name.casefold().replace("/", " ").split())
-    if "communication" in name or "copywriting" in name or "content writing" in name:
+    if any(term in name for term in ("communication", "copywriting", "content writing", "public speaking")):
         return "communication"
-    if "problem" in name or "troubleshooting" in name:
+    if any(term in name for term in ("problem", "troubleshooting", "debugging", "critical thinking")):
         return "problem_solving"
-    if "python" in name or "programming" in name or "coding" in name or "software development" in name:
+    if any(term in name for term in ("python", "programming", "coding", "software development", "javascript", "react", "java", "c++")):
         return "programming"
-    if "data" in name and ("analysis" in name or "analytics" in name):
+    if any(term in name for term in ("data", "analytics", "sql", "spreadsheet", "excel", "tableau", "power bi", "reporting")):
         return "data_analysis"
-    if "team" in name or "collaboration" in name:
+    if any(term in name for term in ("team", "collaboration", "stakeholder coordination")):
         return "teamwork"
-    if "digital literacy" in name or "digital skills" in name:
+    if any(term in name for term in ("digital literacy", "digital skills", "digital tools", "online tools")):
         return "digital_literacy"
-    if "figma" in name or "canva" in name or "visual design" in name or "ui design" in name:
+    if any(term in name for term in ("figma", "canva", "visual design", "ui design", "photoshop", "illustrator", "wireframing", "prototyping")):
         return "design_tool"
     return None
 
@@ -663,6 +663,502 @@ def _personalize_early_analysis(payload: CareerAssessmentRequest, analysis: Care
     return analysis
 
 
+
+def _role_skill_items(career: str, skills: List[SkillInput]):
+    role = " ".join(career.casefold().split())
+    groups = ROLE_SKILL_GROUPS.get(role)
+    items = []
+    for skill in skills:
+        family = _skill_family(skill.name)
+        category = None
+        if groups and family:
+            for group_name in ("core", "supporting", "optional"):
+                if family in groups[group_name]:
+                    category = group_name
+                    break
+        items.append({
+            "name": skill.name,
+            "rating": skill.rating,
+            "family": family,
+            "category": category,
+        })
+    return items
+
+
+def _experience_target(category: str | None, experience: str, fallback: int = 3) -> int:
+    normalized = experience.casefold().replace("–", "-")
+    beginner = "beginner" in normalized or "student" in normalized
+    under_one = "less than 1" in normalized
+    mid = "1-3" in normalized
+    senior = "3+" in normalized
+
+    if category == "core":
+        return 4 if (mid or senior) else 3
+    if category == "supporting":
+        return 3 if (mid or senior) else 2
+    if category == "optional":
+        return 3 if senior else (2 if (under_one or mid) else 1)
+    return max(1, min(5, fallback))
+
+
+def _skill_action(career: str, skill_name: str, family: str | None):
+    role = " ".join(career.casefold().split())
+    action = ROLE_ACTIONS.get(role, {}).get(family)
+    if action:
+        return action
+    context = ROLE_SKILL_CONTEXT.get(role, {}).get(
+        family, f"one practical task in the {career} role"
+    )
+    title = f"Apply {skill_name} to a {career} task"
+    detail = (
+        f"Choose one small, realistic {career} scenario that uses {skill_name}. "
+        f"Complete a defined task related to {context}, save the resulting work as an artifact, "
+        "and review it against a short checklist of correctness, clarity, and completeness."
+    )
+    return title, detail
+
+
+def _skill_priority_order(item):
+    category_order = {"core": 0, "supporting": 1, "optional": 2, None: 3}
+    target = item.get("target", item["rating"])
+    gap = max(0, target - item["rating"])
+    return (category_order.get(item["category"], 3), -gap, item["rating"], item["name"].casefold())
+
+
+def _personalize_skill_analyzer(
+    payload: SkillAnalyzerRequest, result: SkillAnalyzerResponse
+) -> SkillAnalyzerResponse:
+    role = " ".join(payload.career.casefold().split())
+    groups = ROLE_SKILL_GROUPS.get(role)
+    if not groups:
+        return result
+
+    items = _role_skill_items(payload.career, payload.skills)
+    ai_benchmarks = {
+        benchmark.skill.casefold(): benchmark for benchmark in result.benchmarks
+    }
+    normalized_items = []
+    benchmarks = []
+
+    for item in items:
+        ai_benchmark = ai_benchmarks.get(item["name"].casefold())
+        fallback_target = ai_benchmark.target_rating if ai_benchmark else 3
+        target = _experience_target(item["category"], payload.experience, fallback_target)
+        gap = target - item["rating"]
+        status = "Strong" if gap <= 0 else ("Developing" if gap == 1 else "Priority Gap")
+        title, detail = _skill_action(payload.career, item["name"], item["family"])
+        advice = f"{title}. {detail}"
+        benchmark = SkillBenchmark(
+            skill=item["name"],
+            current_rating=item["rating"],
+            target_rating=target,
+            status=status,
+            advice=advice,
+        )
+        normalized_items.append({**item, "target": target, "gap": gap})
+        benchmarks.append(benchmark)
+
+    role_relevant = [
+        item for item in normalized_items
+        if item["category"] in ("core", "supporting")
+    ]
+    strengths = [
+        f"{item['name']} ({item['rating']}/5) meets the experience-adjusted target of {item['target']}/5."
+        for item in role_relevant
+        if item["gap"] <= 0
+    ][:5]
+
+    ranked = sorted(role_relevant, key=_skill_priority_order)
+    priority_gaps = []
+    for item in ranked:
+        if item["gap"] <= 0:
+            continue
+        category = item["category"]
+        priority = (
+            "High" if category == "core" and item["gap"] >= 2
+            else "Medium" if category == "core" or item["gap"] >= 2
+            else "Low"
+        )
+        context = ROLE_SKILL_CONTEXT.get(role, {}).get(
+            item["family"], f"performing practical {payload.career} tasks"
+        )
+        priority_gaps.append(
+            SkillPriorityGap(
+                skill=item["name"],
+                current_rating=item["rating"],
+                target_rating=item["target"],
+                priority=priority,
+                reason=(
+                    f"This is a {category} capability for {payload.career}. "
+                    f"Your self-rating is {item['rating']}/5 against an experience-adjusted target "
+                    f"of {item['target']}/5; it supports {context}. Validate the gap with a practical task."
+                ),
+            )
+        )
+        if len(priority_gaps) >= 10:
+            break
+
+    if not strengths:
+        strengths = [
+            "No submitted core or supporting skill currently meets its experience-adjusted target. "
+            "Use the first priority-gap exercise to establish a practical baseline."
+        ]
+
+    weighted_total = 0
+    weighted_achieved = 0
+    for item in normalized_items:
+        weight = {"core": 3, "supporting": 2, "optional": 1, None: 1}[item["category"]]
+        weighted_total += item["target"] * weight
+        weighted_achieved += min(item["rating"], item["target"]) * weight
+    match_percent = round((weighted_achieved / weighted_total) * 100) if weighted_total else 0
+
+    if priority_gaps:
+        first_gap = priority_gaps[0]
+        overall_fit = (
+            f"For a {payload.experience} candidate targeting {payload.career}, "
+            f"{len(role_relevant)} submitted core or supporting skills were assessed. "
+            f"The first development priority is {first_gap.skill} "
+            f"({first_gap.current_rating}/5 versus a target of {first_gap.target_rating}/5)."
+        )
+    else:
+        overall_fit = (
+            f"All submitted core and supporting skills meet their current experience-adjusted "
+            f"benchmarks for {payload.career}. These are self-reported ratings, not practical test results."
+        )
+
+    action_items = sorted(
+        [item for item in role_relevant if item["family"] in ROLE_ACTIONS.get(role, {})],
+        key=_skill_priority_order,
+    )[:5]
+
+    roadmap_30 = []
+    roadmap_60 = []
+    for index, item in enumerate(action_items):
+        title, detail = _skill_action(payload.career, item["name"], item["family"])
+        week_start = index * 1 + 1
+        week_end = min(4, week_start + 1)
+        roadmap_30.append(
+            f"Week {week_start}-{week_end}: {title}. Deliverable and quality check: {detail}"
+        )
+        roadmap_60.append(
+            f"Week {5 + index}-{6 + index}: Extend the {item['name']} exercise into a second "
+            f"{payload.career} scenario. Produce a revised artifact, compare it with the first "
+            "version using the same quality checklist, and write down the measurable improvement."
+        )
+
+    while len(roadmap_30) < 3 and action_items:
+        item = action_items[0]
+        title, detail = _skill_action(payload.career, item["name"], item["family"])
+        roadmap_30.append(
+            f"Week {len(roadmap_30) + 1}-4: Review and refine {item['name']}. "
+            f"Deliverable and quality check: {detail}"
+        )
+        roadmap_60.append(
+            f"Week {len(roadmap_60) + 5}-8: Complete a second, more demanding {payload.career} "
+            f"exercise using {item['name']}; document the output and evaluate it against the same checklist."
+        )
+
+    result.overall_fit = overall_fit
+    result.career_match_percent = match_percent
+    result.strengths = strengths
+    result.priority_gaps = priority_gaps
+    result.benchmarks = benchmarks
+    if len(roadmap_30) >= 3:
+        result.roadmap_30_days = roadmap_30[:5]
+        result.roadmap_60_days = roadmap_60[:5]
+    return result
+
+
+ROLE_NEXT_STEPS = {
+    "software developer": ["Junior Software Developer", "Associate Application Developer", "Software Development Engineer I"],
+    "data analyst": ["Junior Data Analyst", "Reporting Analyst", "Business Intelligence Analyst"],
+    "ui/ux designer": ["Junior UI/UX Designer", "Product Design Associate", "UX Design Assistant"],
+    "digital marketer": ["Digital Marketing Assistant", "Content Marketing Associate", "Performance Marketing Associate"],
+    "cybersecurity analyst": ["Junior Security Analyst", "SOC Analyst I", "Security Operations Associate"],
+    "business analyst": ["Junior Business Analyst", "Requirements Analyst", "Business Operations Analyst"],
+}
+
+ROLE_PORTFOLIO_PROJECT = {
+    "software developer": (
+        "a small tested application or API",
+        "Include the source code, setup instructions, input validation, automated tests, and a short explanation of one design decision."
+    ),
+    "data analyst": (
+        "an end-to-end analysis case study",
+        "Include the source-data description, cleaning steps, documented queries or calculations, one chart, three evidence-based findings, and one limitation."
+    ),
+    "ui/ux designer": (
+        "a user-flow and clickable prototype case study",
+        "Include the target user task, user flow, wireframes, linked prototype, usability observations, and at least one revision tied to feedback."
+    ),
+    "digital marketer": (
+        "a measurable mock campaign case study",
+        "Include the audience segment, campaign objective, copy variants, channel plan, tracking sheet, sample performance measures, and one proposed optimization."
+    ),
+    "cybersecurity analyst": (
+        "a simulated security-alert investigation",
+        "Use fictional or safe sample logs. Include the alert timeline, observed evidence, unknowns, severity rationale, recommended next checks, and an incident handoff note."
+    ),
+    "business analyst": (
+        "a process-improvement and requirements case study",
+        "Include the stakeholder question, process map, user stories, testable acceptance criteria, KPI baseline, and a revised process with a stated measure."
+    ),
+}
+
+
+def _personalize_career_path(
+    payload: CareerPathRequest, result: CareerPathResponse
+) -> CareerPathResponse:
+    role = " ".join(payload.career.casefold().split())
+    groups = ROLE_SKILL_GROUPS.get(role)
+    if not groups or not payload.skills:
+        return result
+
+    items = _role_skill_items(payload.career, payload.skills)
+    relevant = [
+        item for item in items
+        if item["category"] in ("core", "supporting")
+    ]
+    if not relevant:
+        return result
+
+    for item in relevant:
+        item["target"] = _experience_target(item["category"], payload.experience)
+        item["gap"] = item["target"] - item["rating"]
+    ranked = sorted(relevant, key=_skill_priority_order)
+    priority_items = [item for item in ranked if item["gap"] > 0]
+    focus_items = (priority_items or ranked)[:3]
+    primary = focus_items[0]
+    focus_names = ", ".join(
+        f"{item['name']} ({item['rating']}/5)" for item in focus_items
+    )
+    strongest = sorted(
+        [item for item in relevant if item["gap"] <= 0],
+        key=lambda item: (-item["rating"], item["name"].casefold()),
+    )
+
+    positioning = (
+        f"You are planning for {payload.career} with {payload.experience} experience, "
+        f"{payload.education} education in {payload.field}. "
+        f"The submitted role-relevant skill profile to address first is {focus_names}. "
+    )
+    if strongest:
+        best = strongest[0]
+        positioning += (
+            f"{best['name']} ({best['rating']}/5) is currently at or above its "
+            "experience-adjusted benchmark. Use a completed practical artifact to verify "
+            "each self-rating before presenting it as evidence."
+        )
+    else:
+        positioning += (
+            "No submitted core or supporting skill currently meets its experience-adjusted "
+            "benchmark. Treat the first phase as a baseline-building stage, not as a job-readiness verdict."
+        )
+
+    phase1_milestones = []
+    for item in focus_items[:2]:
+        title, detail = _skill_action(payload.career, item["name"], item["family"])
+        phase1_milestones.append(
+            f"Complete this {item['name']} task: {title}. Evidence to save: {detail}"
+        )
+    if len(phase1_milestones) < 2:
+        phase1_milestones.append(
+            f"Re-rate {primary['name']} after the exercise and attach the completed artifact; "
+            "record which checklist items passed and which still need work."
+        )
+
+    project_title, project_detail = ROLE_PORTFOLIO_PROJECT.get(
+        role,
+        (f"a practical {payload.career} portfolio case", "Document the task, output, and quality checks.")
+    )
+    phase2_milestones = [
+        f"Build {project_title} using the submitted skills: {focus_names}.",
+        f"Validate the project: {project_detail}",
+        "Record one design or analytical decision, the evidence behind it, and one limitation or trade-off."
+    ]
+
+    phase3_milestones = [
+        f"Prepare a concise case study for {project_title}; show the original task, your process, the artifact, and how you checked quality.",
+        f"Review the evidence against the core requirements of {payload.career}; identify any remaining gap in {primary['name']} and set a follow-up task.",
+        f"Prepare two experience-based interview examples from the work you completed. Clearly separate your own contribution from assumptions or team work."
+    ]
+
+    experience_text = payload.experience.casefold().replace("–", "-")
+    if "3+" in experience_text:
+        durations = ["Weeks 1-2", "Weeks 3-4", "Weeks 5-6"]
+    elif "1-3" in experience_text:
+        durations = ["Weeks 1-2", "Weeks 3-5", "Weeks 6-8"]
+    else:
+        durations = ["Weeks 1-3", "Weeks 4-7", "Weeks 8-12"]
+
+    result.target_role = payload.career
+    result.next_roles = ROLE_NEXT_STEPS.get(role, result.next_roles)[:3]
+    result.positioning_note = positioning
+    result.phases = [
+        RoadmapPhase(
+            phase="Phase 1: Close the highest-priority skill gaps",
+            duration=durations[0],
+            focus=f"Build practical evidence for {', '.join(item['name'] for item in focus_items[:2])} at a level appropriate to {payload.experience}.",
+            milestones=phase1_milestones[:4],
+        ),
+        RoadmapPhase(
+            phase="Phase 2: Build a role-specific portfolio case",
+            duration=durations[1],
+            focus=f"Combine the submitted skills {focus_names} in {project_title}.",
+            milestones=phase2_milestones,
+        ),
+        RoadmapPhase(
+            phase="Phase 3: Validate and present your evidence",
+            duration=durations[2],
+            focus=f"Turn the completed {payload.career} work into clear, verifiable evidence of your contribution.",
+            milestones=phase3_milestones,
+        ),
+    ]
+    return result
+
+
+ROLE_LEARNING_TOPICS = {
+    "communication": ["Role-specific task and audience", "Message or explanation structure", "Draft, review, and revise", "Clarity and evidence checklist"],
+    "problem_solving": ["Define expected versus observed behaviour", "Break the task into testable steps", "Compare possible causes or approaches", "Verify the fix or decision with evidence"],
+    "programming": ["Inputs, outputs, and edge cases", "Implementation structure and error handling", "Testing with normal and invalid cases", "Readable code and run instructions"],
+    "data_analysis": ["Define the question and measures", "Clean and validate source data", "Calculate and visualize the result", "Explain findings and limitations"],
+    "teamwork": ["Clarify roles and shared outcome", "Prepare a review or handoff artifact", "Resolve feedback and track decisions", "Check completeness and ownership"],
+    "digital_literacy": ["Choose the relevant tool workflow", "Organize files and source information", "Complete the task using a repeatable process", "Verify output and document the steps"],
+    "design_tool": ["Translate the user task into a flow", "Create wireframes or components", "Build and review an interactive artifact", "Check usability and handoff details"],
+}
+
+
+def _personalize_learning_hub(
+    payload: LearningHubRequest, result: LearningHubResponse
+) -> LearningHubResponse:
+    role = " ".join(payload.career.casefold().split())
+    groups = ROLE_SKILL_GROUPS.get(role)
+    if not groups:
+        return result
+
+    items = _role_skill_items(payload.career, payload.skills)
+    focus = " ".join(payload.focus_area.casefold().split())
+    focus_is_all = focus in ("", "all", "all skill gaps")
+    candidates = [
+        item for item in items
+        if item["category"] in ("core", "supporting")
+    ]
+
+    if not focus_is_all:
+        focus_matches = [
+            item for item in items
+            if focus in item["name"].casefold()
+            or item["name"].casefold() in focus
+            or (item["family"] and item["family"].replace("_", " ") in focus)
+        ]
+        candidates = focus_matches
+    if not candidates:
+        # A requested focus that is not in the submitted skill list is not silently
+        # treated as an assessed gap. Preserve only AI modules tied to submitted skills.
+        submitted = {item["name"].casefold() for item in items}
+        filtered = [
+            module for module in result.modules
+            if module.skill_focus.casefold() in submitted
+        ]
+        if filtered:
+            result.modules = filtered[:5]
+            result.plan_summary = (
+                f"The generated plan is restricted to skills you actually submitted for {payload.career}. "
+                f"No submitted skill was an exact match for the focus '{payload.focus_area}', so add and rate "
+                "that skill to receive a focused assessment."
+            )
+            return result
+        return result
+
+    category_order = {"core": 0, "supporting": 1, "optional": 2, None: 3}
+    candidates.sort(
+        key=lambda item: (
+            item["rating"],
+            category_order.get(item["category"], 3),
+            item["name"].casefold(),
+        )
+    )
+    selected = candidates[:5]
+    modules = []
+    used_titles = set()
+    for item in selected:
+        family = item["family"]
+        action = ROLE_ACTIONS.get(role, {}).get(family)
+        if action:
+            title, detail = action
+        else:
+            title, detail = _skill_action(payload.career, item["name"], family)
+        level = "Beginner" if item["rating"] <= 2 else ("Intermediate" if item["rating"] == 3 else "Advanced")
+        hours = max(4, 14 - (item["rating"] * 2))
+        context = ROLE_SKILL_CONTEXT.get(role, {}).get(
+            family, f"practical work in the {payload.career} role"
+        )
+        topics = ROLE_LEARNING_TOPICS.get(
+            family,
+            ["Define the task and expected output", "Complete a role-specific practice task", "Review the artifact against clear criteria"],
+        )
+        module_title = f"{title}"
+        modules.append(
+            LearningModule(
+                title=module_title,
+                skill_focus=item["name"],
+                estimated_hours=hours,
+                level=level,
+                project_idea=(
+                    f"{detail} Role connection: {context}. Save the output and use the stated quality check."
+                ),
+                study_topics=[
+                    topics[0],
+                    f"Apply it to {context}.",
+                    f"Practical task: {title}.",
+                    topics[-1],
+                ],
+            )
+        )
+        used_titles.add(module_title.casefold())
+
+    # The schema requires at least three modules. When the learner selected
+    # only one or two skills, expand those same skills into progressive stages.
+    stage_labels = ["Foundation exercise", "Applied role scenario", "Quality review"]
+    while len(modules) < 3 and selected:
+        item = selected[(len(modules)) % len(selected)]
+        title, detail = _skill_action(payload.career, item["name"], item["family"])
+        stage = stage_labels[len(modules) % len(stage_labels)]
+        module_title = f"{item['name']}: {stage}"
+        if module_title.casefold() in used_titles:
+            module_title += " — next task"
+        modules.append(
+            LearningModule(
+                title=module_title,
+                skill_focus=item["name"],
+                estimated_hours=max(4, 12 - item["rating"]),
+                level="Beginner" if item["rating"] <= 2 else ("Intermediate" if item["rating"] == 3 else "Advanced"),
+                project_idea=(
+                    f"{stage}: {detail} Use a distinct example from the previous exercise and record "
+                    "what improved against the same quality checklist."
+                ),
+                study_topics=[
+                    f"Role context: {ROLE_SKILL_CONTEXT.get(role, {}).get(item['family'], payload.career)}",
+                    f"Skill task: {title}",
+                    "Create a small artifact and record the steps taken",
+                    "Check accuracy, clarity, and completeness",
+                ],
+            )
+        )
+        used_titles.add(module_title.casefold())
+
+    target_list = ", ".join(
+        f"{item['name']} ({item['rating']}/5)" for item in selected[:3]
+    )
+    result.plan_summary = (
+        f"This {payload.career} study plan is based on your submitted ratings. "
+        f"Start with {target_list}; these are the lowest-rated role-relevant skills in the selected profile. "
+        "Each module produces an artifact you can review rather than relying on time spent alone."
+    )
+    result.modules = modules[:5]
+    return result
+
+
 def _get_gemini_client() -> genai.Client | None:
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
     if not api_key or api_key == "your_gemini_api_key_here":
@@ -836,17 +1332,9 @@ def skill_analyzer():
     if err_resp is not None:
         return err_resp
 
-    # Enforce consistent benchmark status labels from the returned ratings.
-    for benchmark in result.benchmarks:
-        gap = benchmark.target_rating - benchmark.current_rating
-        if gap <= 0:
-            benchmark.status = "Strong"
-        elif gap == 1:
-            benchmark.status = "Developing"
-        else:
-            benchmark.status = "Priority Gap"
+    result = _personalize_skill_analyzer(payload, result)
 
-    # Calculate readiness from role-calibrated benchmark ratings.
+    # Readiness is calculated from the final, role-calibrated submitted benchmarks.
     target_points = sum(item.target_rating for item in result.benchmarks)
     achieved_points = sum(
         min(item.current_rating, item.target_rating) for item in result.benchmarks
@@ -902,6 +1390,7 @@ def career_path():
     result, err_resp = _run_gemini_json(prompt, CareerPathResponse)
     if err_resp is not None:
         return err_resp
+    result = _personalize_career_path(payload, result)
     return jsonify({"model": GEMINI_MODEL, "result": result.model_dump()})
 
 
@@ -948,6 +1437,7 @@ def learning_hub():
     result, err_resp = _run_gemini_json(prompt, LearningHubResponse)
     if err_resp is not None:
         return err_resp
+    result = _personalize_learning_hub(payload, result)
     return jsonify({"model": GEMINI_MODEL, "result": result.model_dump()})
 
 
