@@ -1,0 +1,29 @@
+name: CareerAI personalization checks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "app.py"
+      - "tests/**"
+      - "requirements.txt"
+      - ".github/workflows/personalization-tests.yml"
+
+jobs:
+  test-personalization:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Compile backend
+        run: python -m py_compile app.py
+      - name: Run personalization regression tests
+        env:
+          GEMINI_API_KEY: test-key-not-used-in-unit-tests
+        run: python -m unittest discover -s tests -v
