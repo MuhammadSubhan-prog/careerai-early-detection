@@ -1573,6 +1573,7 @@ def learning_hub():
     prompt = (
         "You are designing a practical, individualized study plan for one learner.\n"
         f"Target role: {payload.career}\n"
+        f"Experience level: {payload.experience}\n"
         f"Role-specific assessment lens: {role_lens}\n"
         f"Requested focus area: {payload.focus_area}\n"
         f"Self-rated skills (1=Beginner, 5=Advanced):\n{skills_lines}\n\n"
