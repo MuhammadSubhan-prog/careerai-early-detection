@@ -642,7 +642,9 @@ def _personalize_early_analysis(payload: CareerAssessmentRequest, analysis: Care
 
     analysis.recommendations = recommendations[:4]
 
-    low_priority = [item for item in relevant if item["rating"] <= 2]
+    # Use the same role-priority ordering for the summary as for warnings:
+    # core skills first, then supporting skills; optional tools stay excluded.
+    low_priority = [item for item in relevant_sorted if item["rating"] <= 2]
     strongest = [item for item in relevant_sorted if item["rating"] >= 4]
     if low_priority:
         primary = low_priority[0]
