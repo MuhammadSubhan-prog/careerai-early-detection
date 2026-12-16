@@ -267,6 +267,7 @@ class LearningHubResponse(BaseModel):
 
 class LearningHubRequest(BaseModel):
     career: str = Field(min_length=1, max_length=120)
+    experience: str = Field(default="Beginner / Student", max_length=100)
     focus_area: str = Field(default="All skill gaps", max_length=120)
     skills: List[SkillInput] = Field(min_length=1, max_length=20)
 
