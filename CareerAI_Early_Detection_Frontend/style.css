@@ -442,3 +442,121 @@ footer{font-size:11px;color:#53627b;line-height:1.5}
 .float-card small{font-size:10px;color:#465773}
 .art-core small{font-size:10px}
 .demo-pill{font-size:10px}
+
+
+/* =========================================================
+   CareerAI layout refinement — consistent spacing & alignment
+   Applies to Overview, Early Detection, Skill Analyzer,
+   Career Path and Learning Hub without changing the theme.
+   ========================================================= */
+
+/* Shared page rhythm */
+.content{padding-top:36px;padding-bottom:28px}
+.welcome-row{gap:20px;margin-bottom:24px}
+.section-heading{margin-bottom:16px}
+.lower-grid{gap:18px}
+.right-column{gap:18px}
+
+/* Consistent card geometry */
+.panel{padding:22px;border-radius:14px}
+.metric-card{padding:18px 19px 16px;border-radius:14px}
+.panel-title{margin-bottom:20px;gap:14px}
+.panel-title>div{min-width:0}
+.panel-title p{max-width:58ch}
+.panel-icon{flex:0 0 32px;width:32px;height:32px}
+.metrics{gap:15px;margin-bottom:24px}
+
+/* Form spacing and alignment */
+.form-grid{gap:16px 18px}
+.form-grid label,.learning-form-row label{gap:8px;line-height:1.4}
+.form-grid input,.form-grid select,
+.learning-form-row input,.learning-form-row select{
+  min-height:42px;
+  height:42px;
+  padding:0 12px;
+  border-radius:8px;
+}
+.divider{margin:22px 0}
+.full-btn{margin-top:22px;min-height:46px}
+.form-note{margin-top:13px}
+.skills-heading{margin-bottom:16px}
+.skill-inputs{gap:15px 20px}
+.skill-row{gap:10px}
+
+/* Early Detection: balanced sections and denser skill matrix */
+.assessment-panel .panel-title{margin-bottom:21px}
+.assessment-panel .form-grid{row-gap:17px}
+.assessment-panel .skills-heading{margin-top:2px}
+.early-skill-add-row{margin-top:14px}
+.early-skill-controls{gap:7px}
+.early-skill-controls select{height:34px}
+.early-remove-skill-btn{width:26px;height:26px;flex-basis:26px}
+.rating-guidance{padding:11px 13px;margin-bottom:14px}
+
+/* Skill Analyzer: keep configuration and output cards aligned */
+.custom-skill-row{gap:10px;margin-bottom:16px}
+.custom-skill-row input,.custom-skill-row select{height:42px}
+.skill-bars{gap:12px;margin-bottom:10px}
+.skill-bar-item{padding:13px 14px;border-radius:10px}
+.skill-bar-top{margin-bottom:8px}
+.skill-rating-select{height:38px;margin-bottom:9px}
+.remove-benchmark-btn{margin-top:4px;padding:4px 6px}
+.gap-score-grid{gap:10px;margin-bottom:16px}
+.gap-score-card{padding:13px;border-radius:10px}
+.gap-insight-section{padding:14px;margin:12px 0;border-radius:11px}
+.gap-insight-section h4{margin-bottom:10px}
+.gap-insight-section ul{gap:9px}
+.benchmark-row{padding:13px 0}
+
+/* Career Path: more space between form and roadmap phases */
+.learning-controls{padding:20px 22px}
+.learning-form-row{gap:16px}
+.phase-card{padding:16px;margin-bottom:12px;border-radius:11px}
+.phase-head{margin-bottom:8px}
+.phase-focus{margin-bottom:10px}
+.phase-list{padding-left:19px}
+.roadmap-tags{gap:8px;margin:10px 0 16px}
+
+/* Learning Hub: consistent module cards and readable content */
+.modules-grid{gap:16px}
+.module-card{padding:18px;gap:11px;border-radius:14px}
+.module-top{margin-bottom:2px}
+.module-card h4{line-height:1.4}
+.module-project{padding:11px 12px;border-radius:9px}
+.module-topics{gap:7px}
+.topic-chip{padding:4px 9px}
+.module-check{padding-top:7px}
+
+/* Dynamic results and history rows */
+.ai-summary{padding:14px 16px;margin-bottom:15px;border-radius:11px}
+.history-row{padding:13px 0;gap:14px}
+.recommendations{gap:12px}
+.nav-card-btn{padding:14px 13px;border-radius:11px}
+.alert-row{gap:11px;padding:12px 0}
+
+/* Footer and page-bottom breathing room */
+footer{padding-top:25px;padding-bottom:8px}
+
+/* Responsive adjustments preserve comfortable spacing on tablets/phones. */
+@media(max-width:1050px){
+  .content{padding-top:30px}
+  .lower-grid{gap:16px}
+  .panel{padding:19px}
+  .metrics{gap:12px}
+}
+@media(max-width:700px){
+  .content{padding:24px 17px 22px}
+  .welcome-row{margin-bottom:19px;gap:12px}
+  .metrics{gap:10px;margin-bottom:18px}
+  .metric-card{padding:13px;min-height:112px}
+  .panel{padding:16px;margin-bottom:14px}
+  .panel-title{margin-bottom:16px}
+  .form-grid{gap:13px}
+  .divider{margin:17px 0}
+  .skill-inputs{gap:12px}
+  .learning-form-row{gap:12px}
+  .modules-grid{gap:12px}
+  .module-card{padding:15px}
+  .phase-card{padding:13px}
+  footer{padding-top:19px}
+}
