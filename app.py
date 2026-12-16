@@ -698,6 +698,41 @@ def _personalize_early_analysis(payload: CareerAssessmentRequest, analysis: Care
     summary += " These are self-reported ratings, not verified practical test results."
     analysis.summary = summary
     analysis.skills_to_improve_count = len(low_priority)
+
+    # Derive dashboard scores from the same role/experience expectations used
+    # for warnings and benchmarks. Readiness reflects current skill ratings
+    # against the full 5-point scale; career match reflects ratings relative
+    # to the role-calibrated target. Core skills carry more weight than support
+    # or optional tools, so optional design tools do not dominate unrelated roles.
+    weights = {"core": 3, "supporting": 2, "optional": 1, None: 1}
+    all_scored = []
+    for item in submitted:
+        item_target = _experience_target(item["category"], payload.experience)
+        all_scored.append({
+            **item,
+            "target": item_target,
+            "weight": weights.get(item["category"], 1),
+        })
+
+    total_weight = sum(item["weight"] for item in all_scored)
+    readiness_numerator = sum(
+        item["rating"] * item["weight"] for item in all_scored
+    )
+    match_denominator = sum(
+        item["target"] * item["weight"] for item in all_scored
+    )
+    match_numerator = sum(
+        min(item["rating"], item["target"]) * item["weight"]
+        for item in all_scored
+    )
+    analysis.readiness_score = (
+        round((readiness_numerator / (5 * total_weight)) * 100)
+        if total_weight else 0
+    )
+    analysis.career_match_percent = (
+        round((match_numerator / match_denominator) * 100)
+        if match_denominator else 0
+    )
     return analysis
 
 
