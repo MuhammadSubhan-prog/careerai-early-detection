@@ -567,6 +567,10 @@ ROLE_ACTIONS = {
 def _personalize_early_analysis(payload: CareerAssessmentRequest, analysis: CareerAnalysis) -> CareerAnalysis:
     role = " ".join(payload.career.casefold().split())
     groups = ROLE_SKILL_GROUPS.get(role)
+    if not groups:
+        # Preserve the AI's role-specific output for careers outside the
+        # curated role map rather than overwriting it with empty deterministic lists.
+        return analysis
     actions = ROLE_ACTIONS.get(role, {})
     contexts = ROLE_SKILL_CONTEXT.get(role, {})
     submitted = []
