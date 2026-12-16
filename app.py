@@ -1312,7 +1312,7 @@ def _personalize_learning_hub(
         f"{item['name']} ({item['rating']}/5)" for item in selected[:3]
     )
     result.plan_summary = (
-        f"This {payload.career} study plan is based on the skills and ratings you submitted. "
+        f"This {payload.career} study plan is based on your {payload.experience} experience level and the skills and ratings you submitted. "
         f"Start with {target_list}; mapped core skills come first, followed by supporting and custom skills. "
         "A custom or unmapped skill is included for practice, not treated as a verified job requirement. "
         "Each module produces an artifact you can review rather than relying on time spent alone."
