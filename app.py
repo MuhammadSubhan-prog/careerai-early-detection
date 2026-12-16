@@ -1099,14 +1099,28 @@ def _personalize_career_path(
         else "entry"
     )
     role_steps = ROLE_NEXT_STEPS.get(role, {})
+    has_priority_gaps = bool(priority_items)
+    phase_one_title = (
+        "Phase 1: Close the highest-priority skill gaps"
+        if has_priority_gaps
+        else "Phase 1: Strengthen core skills with practical evidence"
+    )
+    phase_one_focus = (
+        f"Build practical evidence for {', '.join(item['name'] for item in focus_items[:2])} "
+        f"at a level appropriate to {payload.experience}."
+        if has_priority_gaps
+        else f"Extend your current core skills in {', '.join(item['name'] for item in focus_items[:2])} "
+             f"through a practical {payload.career} task."
+    )
+
     result.target_role = payload.career
     result.next_roles = role_steps.get(progression_band, result.next_roles)[:3]
     result.positioning_note = positioning
     result.phases = [
         RoadmapPhase(
-            phase="Phase 1: Close the highest-priority skill gaps",
+            phase=phase_one_title,
             duration=durations[0],
-            focus=f"Build practical evidence for {', '.join(item['name'] for item in focus_items[:2])} at a level appropriate to {payload.experience}.",
+            focus=phase_one_focus,
             milestones=phase1_milestones[:4],
         ),
         RoadmapPhase(
@@ -1160,22 +1174,23 @@ def _personalize_learning_hub(
             or (item["family"] and item["family"].replace("_", " ") in focus)
         ]
         candidates = focus_matches
-    if not candidates:
-        # A requested focus that is not in the submitted skill list is not silently
-        # treated as an assessed gap. Preserve only AI modules tied to submitted skills.
-        submitted = {item["name"].casefold() for item in items}
-        filtered = [
-            module for module in result.modules
-            if module.skill_focus.casefold() in submitted
+    focus_fallback_note = ""
+    if not candidates and not focus_is_all:
+        # A focus that has not been submitted cannot be reported as assessed.
+        # Fall back to submitted role-relevant skills and explicitly disclose this.
+        candidates = [
+            item for item in items
+            if item["category"] in ("core", "supporting")
         ]
-        if filtered:
-            result.modules = filtered[:5]
-            result.plan_summary = (
-                f"The generated plan is restricted to skills you actually submitted for {payload.career}. "
-                f"No submitted skill was an exact match for the focus '{payload.focus_area}', so add and rate "
-                "that skill to receive a focused assessment."
-            )
+        if not candidates:
             return result
+        focus_fallback_note = (
+            f" Your requested focus '{payload.focus_area}' was not among the skills you rated, "
+            "so this plan uses your submitted role-relevant skills instead. Add and rate that skill "
+            "to get a directly focused plan."
+        )
+
+    if not candidates:
         return result
 
     candidates.sort(key=lambda item: (
@@ -1268,6 +1283,7 @@ def _personalize_learning_hub(
         f"This {payload.career} study plan is based on your submitted ratings. "
         f"Start with {target_list}; these are prioritized by role importance, with lower ratings considered first within each priority group. "
         "Each module produces an artifact you can review rather than relying on time spent alone."
+        + focus_fallback_note
     )
     result.modules = modules[:5]
     return result
