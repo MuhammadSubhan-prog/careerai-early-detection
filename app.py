@@ -829,33 +829,37 @@ def _personalize_skill_analyzer(
     action_items = sorted(
         [item for item in role_relevant if item["family"] in ROLE_ACTIONS.get(role, {})],
         key=_skill_priority_order,
-    )[:5]
+    )[:4]
 
     roadmap_30 = []
     roadmap_60 = []
     for index, item in enumerate(action_items):
         title, detail = _skill_action(payload.career, item["name"], item["family"])
-        week_start = index * 1 + 1
-        week_end = min(4, week_start + 1)
+        week = index + 1
         roadmap_30.append(
-            f"Week {week_start}-{week_end}: {title}. Deliverable and quality check: {detail}"
+            f"Week {week}: {title}. Deliverable and quality check: {detail}"
         )
         roadmap_60.append(
-            f"Week {5 + index}-{6 + index}: Extend the {item['name']} exercise into a second "
+            f"Week {week + 4}: Extend the {item['name']} exercise into a second "
             f"{payload.career} scenario. Produce a revised artifact, compare it with the first "
-            "version using the same quality checklist, and write down the measurable improvement."
+            "version using the same quality checklist, and record the measurable improvement."
         )
 
+    # The response schema requires at least three actions. Use progressive stages
+    # of the same submitted skill when the learner has fewer than three mapped skills.
     while len(roadmap_30) < 3 and action_items:
         item = action_items[0]
         title, detail = _skill_action(payload.career, item["name"], item["family"])
+        stage_number = len(roadmap_30) + 1
         roadmap_30.append(
-            f"Week {len(roadmap_30) + 1}-4: Review and refine {item['name']}. "
-            f"Deliverable and quality check: {detail}"
+            f"Week {stage_number}: Stage {stage_number} for {item['name']}: "
+            f"{'complete the first exercise' if stage_number == 1 else 'repeat it with a different scenario' if stage_number == 2 else 'review and refine the output'}. "
+            f"Evidence and quality check: {detail}"
         )
         roadmap_60.append(
-            f"Week {len(roadmap_60) + 5}-8: Complete a second, more demanding {payload.career} "
-            f"exercise using {item['name']}; document the output and evaluate it against the same checklist."
+            f"Week {stage_number + 4}: Stage {stage_number} extension for {item['name']}: "
+            "apply the skill to a more demanding second case, compare both artifacts against the same checklist, "
+            "and record the specific improvement."
         )
 
     result.overall_fit = overall_fit
@@ -870,12 +874,36 @@ def _personalize_skill_analyzer(
 
 
 ROLE_NEXT_STEPS = {
-    "software developer": ["Junior Software Developer", "Associate Application Developer", "Software Development Engineer I"],
-    "data analyst": ["Junior Data Analyst", "Reporting Analyst", "Business Intelligence Analyst"],
-    "ui/ux designer": ["Junior UI/UX Designer", "Product Design Associate", "UX Design Assistant"],
-    "digital marketer": ["Digital Marketing Assistant", "Content Marketing Associate", "Performance Marketing Associate"],
-    "cybersecurity analyst": ["Junior Security Analyst", "SOC Analyst I", "Security Operations Associate"],
-    "business analyst": ["Junior Business Analyst", "Requirements Analyst", "Business Operations Analyst"],
+    "software developer": {
+        "entry": ["Junior Software Developer", "Associate Application Developer", "Software Development Engineer I"],
+        "mid": ["Software Developer", "Backend or Frontend Developer", "Full-Stack Developer"],
+        "senior": ["Senior Software Developer", "Technical Lead", "Platform Engineer"],
+    },
+    "data analyst": {
+        "entry": ["Junior Data Analyst", "Reporting Analyst", "Business Intelligence Analyst"],
+        "mid": ["Data Analyst", "Product Analyst", "Business Intelligence Analyst"],
+        "senior": ["Senior Data Analyst", "Analytics Lead", "Analytics Consultant"],
+    },
+    "ui/ux designer": {
+        "entry": ["Junior UI/UX Designer", "Product Design Associate", "UX Design Assistant"],
+        "mid": ["UI/UX Designer", "Product Designer", "UX Designer"],
+        "senior": ["Senior Product Designer", "UX Lead", "Design Systems Designer"],
+    },
+    "digital marketer": {
+        "entry": ["Digital Marketing Assistant", "Content Marketing Associate", "Performance Marketing Associate"],
+        "mid": ["Digital Marketing Specialist", "SEO/SEM Specialist", "Performance Marketing Specialist"],
+        "senior": ["Senior Digital Marketing Specialist", "Growth Marketing Manager", "Performance Marketing Lead"],
+    },
+    "cybersecurity analyst": {
+        "entry": ["Junior Security Analyst", "SOC Analyst I", "Security Operations Associate"],
+        "mid": ["Cybersecurity Analyst", "Incident Response Analyst", "Vulnerability Management Analyst"],
+        "senior": ["Senior Security Analyst", "Incident Response Lead", "Security Operations Lead"],
+    },
+    "business analyst": {
+        "entry": ["Junior Business Analyst", "Requirements Analyst", "Business Operations Analyst"],
+        "mid": ["Business Analyst", "Product Analyst", "Process Improvement Analyst"],
+        "senior": ["Senior Business Analyst", "Lead Business Analyst", "Product Owner"],
+    },
 }
 
 ROLE_PORTFOLIO_PROJECT = {
@@ -991,8 +1019,15 @@ def _personalize_career_path(
     else:
         durations = ["Weeks 1-3", "Weeks 4-7", "Weeks 8-12"]
 
+    experience_text = payload.experience.casefold().replace("–", "-")
+    progression_band = (
+        "senior" if "3+" in experience_text
+        else "mid" if "1-3" in experience_text
+        else "entry"
+    )
+    role_steps = ROLE_NEXT_STEPS.get(role, {})
     result.target_role = payload.career
-    result.next_roles = ROLE_NEXT_STEPS.get(role, result.next_roles)[:3]
+    result.next_roles = role_steps.get(progression_band, result.next_roles)[:3]
     result.positioning_note = positioning
     result.phases = [
         RoadmapPhase(
@@ -1070,14 +1105,11 @@ def _personalize_learning_hub(
             return result
         return result
 
-    category_order = {"core": 0, "supporting": 1, "optional": 2, None: 3}
-    candidates.sort(
-        key=lambda item: (
-            item["rating"],
-            category_order.get(item["category"], 3),
-            item["name"].casefold(),
-        )
-    )
+    candidates.sort(key=lambda item: (
+        {"core": 0, "supporting": 1, "optional": 2, None: 3}.get(item["category"], 3),
+        item["rating"],
+        item["name"].casefold(),
+    ))
     selected = candidates[:5]
     modules = []
     used_titles = set()
