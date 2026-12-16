@@ -98,6 +98,22 @@ def handle_request_too_large(error):
     return jsonify({"error": "Request body is too large. Please reduce the submitted data."}), 413
 
 
+@app.errorhandler(500)
+def handle_internal_server_error(error):
+    """Return JSON for API failures without exposing traceback or server details."""
+    if request.path.startswith("/api/"):
+        original = getattr(error, "original_exception", None)
+        if original is not None:
+            app.logger.error(
+                "Unhandled API exception",
+                exc_info=(type(original), original, original.__traceback__),
+            )
+        else:
+            app.logger.error("Unhandled API error: %s", error)
+        return jsonify({"error": "The server could not complete this request. Please try again."}), 500
+    return "Internal server error", 500
+
+
  
 @app.after_request
 def add_security_headers(response):
@@ -262,21 +278,22 @@ def _get_gemini_client() -> genai.Client | None:
 
 
 def _run_gemini_json(prompt: str, schema_cls: type[BaseModel]):
-    client = _get_gemini_client()
-    if client is None:
-        return None, (
-            jsonify(
-                {
-                    "error": (
-                        "GEMINI_API_KEY is not configured. Add it to a .env file or "
-                        "environment variable and restart the Flask server."
-                    )
-                }
-            ),
-            503,
-        )
-
     try:
+        # Include client initialization in the guarded block so setup failures
+        # are logged and converted to a safe API response rather than HTML 500.
+        client = _get_gemini_client()
+        if client is None:
+            return None, (
+                jsonify(
+                    {
+                        "error": (
+                            "AI service is not configured. Please contact the administrator."
+                        )
+                    }
+                ),
+                503,
+            )
+
         interaction = client.interactions.create(
             model=GEMINI_MODEL,
             input=prompt,
