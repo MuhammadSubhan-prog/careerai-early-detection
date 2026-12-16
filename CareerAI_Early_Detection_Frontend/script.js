@@ -998,6 +998,7 @@ document
     try {
       const data = await postJson("/api/learning-hub", {
         career,
+        experience: state.profile.experience || "Beginner / Student",
         focus_area: focusArea,
         skills: state.skills,
       });
