@@ -129,6 +129,44 @@ class PersonalizationRegressionTests(unittest.TestCase):
         self.assertTrue(all(len(phase.milestones) >= 2 for phase in updated.phases))
         self.assertTrue(any("portfolio" in role.casefold() or "developer" in role.casefold() for role in updated.next_roles))
 
+    def test_marketing_custom_skill_is_recognized_and_prioritized(self):
+        from app import _skill_family, _role_skill_items
+
+        self.assertEqual(_skill_family("SEO"), "digital_marketing")
+        self.assertEqual(_skill_family("Google Ads"), "digital_marketing")
+        items = _role_skill_items(
+            "Digital Marketer",
+            [SkillInput(name="SEO", rating=2), SkillInput(name="Figma", rating=1)],
+        )
+        self.assertEqual(items[0]["category"], "core")
+        self.assertEqual(items[1]["category"], "optional")
+
+    def test_learning_hub_uses_selected_experience_target(self):
+        payload = LearningHubRequest(
+            career="Software Developer",
+            experience="3+ years",
+            focus_area="All skill gaps",
+            skills=[SkillInput(name="Problem solving", rating=2),
+                    SkillInput(name="Communication", rating=4)],
+        )
+        result = LearningHubResponse(
+            plan_summary="Generic plan.",
+            modules=[
+                {
+                    "title": f"Generic module {i}",
+                    "skill_focus": "Problem solving",
+                    "estimated_hours": 5,
+                    "level": "Beginner",
+                    "project_idea": "Generic project.",
+                    "study_topics": ["Topic one", "Topic two"],
+                }
+                for i in range(1, 4)
+            ],
+        )
+        updated = _personalize_learning_hub(payload, result)
+        self.assertTrue(updated.modules)
+        self.assertIn("3+ years", updated.plan_summary)
+
     def test_learning_hub_modules_are_tied_to_submitted_skills(self):
         payload = LearningHubRequest(
             career="Digital Marketer",
