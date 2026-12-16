@@ -326,12 +326,12 @@ ROLE_SKILL_GROUPS = {
         "optional": {"programming"},
     },
     "digital marketer": {
-        "core": {"communication", "data_analysis", "digital_literacy"},
+        "core": {"communication", "data_analysis", "digital_literacy", "digital_marketing"},
         "supporting": {"problem_solving", "teamwork"},
         "optional": {"design_tool", "programming"},
     },
     "cybersecurity analyst": {
-        "core": {"problem_solving", "digital_literacy", "programming"},
+        "core": {"problem_solving", "digital_literacy", "programming", "cybersecurity_fundamentals"},
         "supporting": {"data_analysis", "communication", "teamwork"},
         "optional": {"design_tool"},
     },
@@ -345,25 +345,30 @@ ROLE_SKILL_GROUPS = {
 
 def _skill_family(skill_name: str) -> str | None:
     name = " ".join(skill_name.casefold().replace("/", " ").split())
-    if any(term in name for term in ("communication", "copywriting", "content writing", "public speaking")):
+    if any(term in name for term in ("seo", "search engine optimization", "social media marketing", "campaign management", "digital advertising", "paid ads", "google ads", "meta ads", "email marketing", "ppc", "sem", "keyword research")):
+        return "digital_marketing"
+    if any(term in name for term in ("network security", "networking", "linux fundamentals", "siem", "incident response", "vulnerability management", "security monitoring", "soc analyst", "firewall")):
+        return "cybersecurity_fundamentals"
+    if any(term in name for term in ("communication", "copywriting", "content writing", "public speaking", "technical writing")):
         return "communication"
-    if any(term in name for term in ("problem", "troubleshooting", "debugging", "critical thinking")):
+    if any(term in name for term in ("problem", "troubleshooting", "debugging", "critical thinking", "analytical reasoning")):
         return "problem_solving"
-    if any(term in name for term in ("python", "programming", "coding", "software development", "javascript", "react", "java", "c++")):
+    if any(term in name for term in ("python", "programming", "coding", "software development", "javascript", "react", "java", "c++", "git", "version control", "api development")):
         return "programming"
-    if any(term in name for term in ("data", "analytics", "sql", "spreadsheet", "excel", "tableau", "power bi", "reporting")):
+    if any(term in name for term in ("data", "analytics", "sql", "spreadsheet", "excel", "tableau", "power bi", "reporting", "google analytics")):
         return "data_analysis"
     if any(term in name for term in ("team", "collaboration", "stakeholder coordination")):
         return "teamwork"
     if any(term in name for term in ("digital literacy", "digital skills", "digital tools", "online tools")):
         return "digital_literacy"
-    if any(term in name for term in ("figma", "canva", "visual design", "ui design", "photoshop", "illustrator", "wireframing", "prototyping")):
+    if any(term in name for term in ("figma", "canva", "visual design", "ui design", "photoshop", "illustrator", "wireframing", "prototyping", "user research", "usability testing")):
         return "design_tool"
     return None
 
 
 ROLE_SKILL_CONTEXT = {
     "digital marketer": {
+        "digital_marketing": "planning, launching, and measuring channel-specific campaigns such as SEO, paid search, or social media",
         "communication": "writing audience-specific campaign messages, benefits, and calls to action",
         "data_analysis": "reading campaign metrics such as click-through and conversion rates",
         "digital_literacy": "working confidently with digital publishing, analytics, and campaign tools",
@@ -395,6 +400,7 @@ ROLE_SKILL_CONTEXT = {
         "data_analysis": "interpreting usability findings and basic product behaviour data",
     },
     "cybersecurity analyst": {
+        "cybersecurity_fundamentals": "understanding network events, security monitoring, and safe incident-response workflows",
         "problem_solving": "triaging alerts and following evidence when investigating incidents",
         "digital_literacy": "understanding system, network, identity, and security-tool workflows",
         "programming": "using scripts to parse logs or automate repeatable checks",
@@ -414,6 +420,10 @@ ROLE_SKILL_CONTEXT = {
 
 ROLE_ACTIONS = {
     "digital marketer": {
+        "digital_marketing": (
+            "Plan and measure one focused digital campaign",
+            "Choose one channel and a clearly defined audience for a mock product. Set one measurable campaign objective, choose two or three relevant keywords or audience criteria, draft the required assets, and build a tracking sheet. State the metric, baseline, and decision rule you would use to evaluate the campaign."
+        ),
         "communication": (
             "Draft and evaluate three campaign-copy variants",
             "Choose one clearly labelled mock product and audience segment. Write three headline, benefit, and call-to-action combinations. Check each against audience fit, clarity, one supported benefit, and one unambiguous action; keep the strongest version and explain why."
@@ -514,6 +524,10 @@ ROLE_ACTIONS = {
         ),
     },
     "cybersecurity analyst": {
+        "cybersecurity_fundamentals": (
+            "Analyse a safe sample network-security event",
+            "Use a fictional or public training log to identify the event type, source, destination, timestamp, and outcome. Write a short evidence note separating observed facts from assumptions, then list the next safe verification steps."
+        ),
         "problem_solving": (
             "Triage a simulated security alert",
             "Use a safe, fictional alert scenario. Record the alert, affected asset, timeline, evidence, severity rationale, and next containment step. Check that every conclusion is tied to a stated log or indicator."
@@ -1144,6 +1158,8 @@ def _personalize_career_path(
 
 
 ROLE_LEARNING_TOPICS = {
+    "digital_marketing": ["Define an audience and a measurable campaign objective", "Choose a suitable channel and keyword or targeting approach", "Create campaign assets and tracking measures", "Review channel results and choose one evidence-based optimization"],
+    "cybersecurity_fundamentals": ["Identify the relevant asset, event, and security context", "Read a safe sample log or network event", "Separate observed facts from assumptions", "Document a safe verification and escalation path"],
     "communication": ["Role-specific task and audience", "Message or explanation structure", "Draft, review, and revise", "Clarity and evidence checklist"],
     "problem_solving": ["Define expected versus observed behaviour", "Break the task into testable steps", "Compare possible causes or approaches", "Verify the fix or decision with evidence"],
     "programming": ["Inputs, outputs, and edge cases", "Implementation structure and error handling", "Testing with normal and invalid cases", "Readable code and run instructions"],
@@ -1197,7 +1213,11 @@ def _personalize_learning_hub(
     if not candidates:
         return result
 
+    for item in candidates:
+        item["target"] = _experience_target(item["category"], payload.experience)
+        item["gap"] = item["target"] - item["rating"]
     candidates.sort(key=lambda item: (
+        0 if item["gap"] > 0 else 1,
         {"core": 0, "supporting": 1, "optional": 2, None: 3}.get(item["category"], 3),
         item["rating"],
         item["name"].casefold(),
