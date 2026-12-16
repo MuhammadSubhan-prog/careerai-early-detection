@@ -830,74 +830,72 @@ footer{padding-top:25px;padding-bottom:8px}
 
 
 /* =========================================================
-   Mobile results flow — stack insight/results beneath inputs
-   Applies consistently to Overview, Early Detection,
-   Skill Analyzer, Career Path and Learning Hub.
-   Keep the mobile navigation drawer and desktop layout intact.
+
+/* =========================================================
+   Universal form-first / results-below layout
+   Use the same clear reading order on desktop, laptop, tablet,
+   and mobile: inputs first, generated results underneath.
    ========================================================= */
-@media(max-width:700px){
-  /* Every split form/results layout becomes one vertical flow. */
-  .tab-view .lower-grid{
-    display:flex !important;
-    flex-direction:column !important;
-    align-items:stretch !important;
-    gap:14px !important;
-    width:100%;
-  }
-  .tab-view .lower-grid > .panel,
-  .tab-view .lower-grid > .assessment-panel,
-  .tab-view .lower-grid > .right-column{
-    order:0;
-    flex:0 0 auto;
-    width:100% !important;
-    max-width:none !important;
-    min-width:0 !important;
-    margin:0 !important;
-  }
+.tab-view .lower-grid{
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:stretch !important;
+  gap:20px !important;
+  width:100%;
+}
+.tab-view .lower-grid > .panel,
+.tab-view .lower-grid > .assessment-panel,
+.tab-view .lower-grid > .right-column{
+  order:0;
+  flex:0 0 auto;
+  width:100% !important;
+  max-width:none !important;
+  min-width:0 !important;
+  margin:0 !important;
+}
+#view-early-detection .assessment-panel{order:0}
+#view-early-detection .right-column{
+  order:1;
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:start;
+  gap:18px !important;
+  width:100% !important;
+}
+#view-early-detection .right-column > .panel{
+  width:100% !important;
+  min-width:0 !important;
+  margin:0 !important;
+}
+#view-skill-analyzer .lower-grid > .panel:first-child,
+#view-career-path .lower-grid > .panel:first-child,
+#view-overview .lower-grid > .panel:first-child{order:0}
+#view-skill-analyzer .lower-grid > .panel:last-child,
+#view-career-path .lower-grid > .panel:last-child,
+#view-overview .lower-grid > .panel:last-child{order:1}
+#view-learning-hub .learning-controls,
+#view-learning-hub #lhSummary,
+#view-learning-hub #lhModules{
+  width:100%;
+  max-width:none;
+  min-width:0;
+}
+#view-learning-hub #lhModules{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:16px;
+}
+#view-learning-hub #lhModules > *{
+  min-width:0;
+  grid-column:auto;
+}
 
-  /* Early Detection: show the complete assessment form first,
-     then the Early Warning Center and Recommended for You. */
-  #view-early-detection .assessment-panel{order:0}
+@media(max-width:1050px){
   #view-early-detection .right-column{
-    order:1;
-    display:flex !important;
-    flex-direction:column !important;
+    grid-template-columns:minmax(0,1fr);
     gap:14px !important;
   }
-  #view-early-detection .right-column > .panel{
-    width:100% !important;
-    min-width:0 !important;
-    margin:0 !important;
-  }
-
-  /* Skill Analyzer: configuration first, benchmark results below. */
-  #view-skill-analyzer .lower-grid > .panel:first-child{order:0}
-  #view-skill-analyzer .lower-grid > .panel:last-child{order:1}
-
-  /* Career Path: roadmap inputs first, generated roadmap below. */
-  #view-career-path .lower-grid > .panel:first-child{order:0}
-  #view-career-path .lower-grid > .panel:last-child{order:1}
-
-  /* Overview: history first, quick-launch tools below. */
-  #view-overview .lower-grid > .panel:first-child{order:0}
-  #view-overview .lower-grid > .panel:last-child{order:1}
-
-  /* Learning Hub: study controls and summary first, modules next. */
-  #view-learning-hub .learning-controls,
-  #view-learning-hub #lhSummary,
   #view-learning-hub #lhModules{
-    width:100%;
-    max-width:none;
-    min-width:0;
-  }
-  #view-learning-hub #lhModules{
-    display:grid;
     grid-template-columns:minmax(0,1fr);
-    gap:12px;
-  }
-  #view-learning-hub #lhModules > *{
-    width:100%;
-    min-width:0;
-    grid-column:auto;
   }
 }
