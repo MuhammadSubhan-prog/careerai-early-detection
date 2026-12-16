@@ -382,15 +382,23 @@ def index():
     return send_from_directory(app.static_folder, "index.html")
 
 
+@app.get("/healthz")
+def healthz():
+    """Lightweight readiness probe; never initializes external AI clients."""
+    return jsonify({"status": "ok"}), 200
+
+
 @app.get("/api/health")
 def health():
-    configured = _get_gemini_client() is not None
+    # Check configuration without constructing the Gemini SDK client.
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    configured = bool(api_key and api_key != "your_gemini_api_key_here")
     return jsonify(
         {
             "status": "ok",
             "ai_configured": configured,
         }
-    )
+    ), 200
 
 
 @app.post("/api/analyze")
