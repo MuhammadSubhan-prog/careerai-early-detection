@@ -595,30 +595,49 @@ def _personalize_early_analysis(payload: CareerAssessmentRequest, analysis: Care
         ),
     )
 
+    # Compare each self-rating with the same experience-adjusted target used
+    # by Skill Analyzer. A rating of 2/5 is not a gap when the current role
+    # expectation for that supporting skill is also 2/5.
+    for item in relevant_sorted:
+        item["target"] = _experience_target(
+            item["category"], payload.experience
+        )
+        item["gap"] = item["target"] - item["rating"]
+
     warnings = []
     for item in relevant_sorted:
-        if item["rating"] > 2 or len(warnings) >= 4:
+        if item["gap"] <= 0 or len(warnings) >= 4:
             continue
         family = item["family"]
         role_context = contexts.get(family, "completing tasks in this target role")
         detail = (
-            f"You self-rated {item['name']} at {item['rating']}/5. For a {payload.career}, "
-            f"this skill supports {role_context}. Treat this as a development signal to check with a practical task, "
-            "not proof that you cannot perform the work."
+            f"You self-rated {item['name']} at {item['rating']}/5 against an "
+            f"experience-adjusted target of {item['target']}/5. For a {payload.career}, "
+            f"this skill supports {role_context}. Validate the development area with a practical task; "
+            "a self-rating is not proof of inability."
         )
         warnings.append(
             WarningItem(
                 title=f"{item['name']} development priority",
                 detail=detail,
-                severity="high" if item["category"] == "core" else "medium",
+                severity="high" if item["category"] == "core" and item["gap"] >= 2 else "medium",
             )
         )
     analysis.early_warnings = warnings
 
     recommendation_candidates = [
         item for item in relevant_sorted
-        if item["rating"] <= 3 and item["family"] in actions
+        if item["gap"] > 0 and item["family"] in actions
     ]
+    if len(recommendation_candidates) < 2:
+        # Add core skills near target as maintenance/practice areas only after
+        # all actual role-relevant gaps have been included.
+        maintenance = [
+            item for item in relevant_sorted
+            if item["gap"] <= 0 and item["category"] == "core"
+            and item["family"] in actions
+        ]
+        recommendation_candidates.extend(maintenance)
     recommendations = []
     seen_families = set()
     for item in recommendation_candidates:
@@ -644,8 +663,11 @@ def _personalize_early_analysis(payload: CareerAssessmentRequest, analysis: Care
 
     # Use the same role-priority ordering for the summary as for warnings:
     # core skills first, then supporting skills; optional tools stay excluded.
-    low_priority = [item for item in relevant_sorted if item["rating"] <= 2]
-    strongest = [item for item in relevant_sorted if item["rating"] >= 4]
+    low_priority = [item for item in relevant_sorted if item["gap"] > 0]
+    strongest = [
+        item for item in relevant_sorted
+        if item["rating"] >= item["target"]
+    ]
     if low_priority:
         primary = low_priority[0]
         summary = (
