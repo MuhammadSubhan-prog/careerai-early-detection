@@ -308,6 +308,359 @@ def _role_guidance(career: str) -> str:
     )
 
 
+
+ROLE_SKILL_GROUPS = {
+    "software developer": {
+        "core": {"programming", "problem_solving"},
+        "supporting": {"data_analysis", "teamwork", "communication", "digital_literacy"},
+        "optional": {"design_tool"},
+    },
+    "data analyst": {
+        "core": {"data_analysis", "programming", "problem_solving"},
+        "supporting": {"communication", "teamwork", "digital_literacy"},
+        "optional": {"design_tool"},
+    },
+    "ui/ux designer": {
+        "core": {"design_tool", "communication", "problem_solving"},
+        "supporting": {"teamwork", "digital_literacy", "data_analysis"},
+        "optional": {"programming"},
+    },
+    "digital marketer": {
+        "core": {"communication", "data_analysis", "digital_literacy"},
+        "supporting": {"problem_solving", "teamwork"},
+        "optional": {"design_tool", "programming"},
+    },
+    "cybersecurity analyst": {
+        "core": {"problem_solving", "digital_literacy", "programming"},
+        "supporting": {"data_analysis", "communication", "teamwork"},
+        "optional": {"design_tool"},
+    },
+    "business analyst": {
+        "core": {"communication", "problem_solving", "data_analysis"},
+        "supporting": {"teamwork", "digital_literacy"},
+        "optional": {"programming", "design_tool"},
+    },
+}
+
+
+def _skill_family(skill_name: str) -> str | None:
+    name = " ".join(skill_name.casefold().replace("/", " ").split())
+    if "communication" in name or "copywriting" in name or "content writing" in name:
+        return "communication"
+    if "problem" in name or "troubleshooting" in name:
+        return "problem_solving"
+    if "python" in name or "programming" in name or "coding" in name or "software development" in name:
+        return "programming"
+    if "data" in name and ("analysis" in name or "analytics" in name):
+        return "data_analysis"
+    if "team" in name or "collaboration" in name:
+        return "teamwork"
+    if "digital literacy" in name or "digital skills" in name:
+        return "digital_literacy"
+    if "figma" in name or "canva" in name or "visual design" in name or "ui design" in name:
+        return "design_tool"
+    return None
+
+
+ROLE_SKILL_CONTEXT = {
+    "digital marketer": {
+        "communication": "writing audience-specific campaign messages, benefits, and calls to action",
+        "data_analysis": "reading campaign metrics such as click-through and conversion rates",
+        "digital_literacy": "working confidently with digital publishing, analytics, and campaign tools",
+        "problem_solving": "diagnosing where a campaign funnel is underperforming and selecting a test",
+        "teamwork": "coordinating campaign briefs, approvals, and feedback with others",
+    },
+    "software developer": {
+        "programming": "writing, testing, and maintaining code for the target application",
+        "problem_solving": "breaking down bugs and tracing their causes systematically",
+        "data_analysis": "working with data structures, queries, and application data",
+        "teamwork": "using code reviews and shared version-control workflows",
+        "communication": "explaining technical decisions and documenting implementation",
+        "digital_literacy": "using development environments and collaboration tools effectively",
+    },
+    "data analyst": {
+        "data_analysis": "cleaning data, querying it, interpreting measures, and communicating findings",
+        "programming": "using Python or similar tools to prepare and analyse datasets",
+        "problem_solving": "checking data quality and investigating unexpected results",
+        "communication": "explaining analytical findings in clear, decision-ready language",
+        "teamwork": "clarifying stakeholder questions and validating analysis requirements",
+        "digital_literacy": "working with spreadsheets, databases, and analysis tools",
+    },
+    "ui/ux designer": {
+        "design_tool": "creating user flows, wireframes, and interactive prototypes",
+        "communication": "explaining design decisions and gathering usable feedback",
+        "problem_solving": "identifying user friction and testing alternative interaction patterns",
+        "teamwork": "handing off design specifications and collaborating with developers",
+        "digital_literacy": "using digital collaboration and prototyping workflows",
+        "data_analysis": "interpreting usability findings and basic product behaviour data",
+    },
+    "cybersecurity analyst": {
+        "problem_solving": "triaging alerts and following evidence when investigating incidents",
+        "digital_literacy": "understanding system, network, identity, and security-tool workflows",
+        "programming": "using scripts to parse logs or automate repeatable checks",
+        "data_analysis": "reviewing event patterns and distinguishing anomalies from routine activity",
+        "communication": "writing clear incident notes and escalation summaries",
+        "teamwork": "following incident handoff and response procedures",
+    },
+    "business analyst": {
+        "communication": "eliciting requirements and confirming stakeholder understanding",
+        "problem_solving": "mapping a process issue and comparing possible improvements",
+        "data_analysis": "checking process measures and interpreting business data",
+        "teamwork": "validating requirements with users and delivery teams",
+        "digital_literacy": "using documentation, modelling, and collaboration tools",
+    },
+}
+
+
+ROLE_ACTIONS = {
+    "digital marketer": {
+        "communication": (
+            "Draft and evaluate three campaign-copy variants",
+            "Choose one clearly labelled mock product and audience segment. Write three headline, benefit, and call-to-action combinations. Check each against audience fit, clarity, one supported benefit, and one unambiguous action; keep the strongest version and explain why."
+        ),
+        "data_analysis": (
+            "Diagnose a mock campaign using channel metrics",
+            "Create or use a small practice table with impressions, clicks, spend, and conversions. Calculate click-through rate, cost per click, and conversion rate; identify the weakest funnel stage and write one change to test with the metric that would show improvement."
+        ),
+        "problem_solving": (
+            "Troubleshoot a digital campaign funnel",
+            "Work through two mock cases: high impressions with few clicks, and many clicks with few conversions. For each, identify the likely bottleneck, propose one test, and state the metric and comparison you would use to decide whether the test worked."
+        ),
+        "teamwork": (
+            "Prepare a campaign handoff brief",
+            "Write a one-page brief for a mock campaign with its audience, objective, key message, asset list, owner, and review steps. Check that each deliverable has an owner and that the copy, visual, and measurement requirements agree."
+        ),
+        "digital_literacy": (
+            "Build a basic campaign tracking sheet",
+            "Create a spreadsheet with campaign name, channel, audience, impressions, clicks, spend, and conversions. Add formulas for click-through rate and cost per click, then verify the formulas on one manually calculated row."
+        ),
+    },
+    "software developer": {
+        "programming": (
+            "Build and test one small role-relevant feature",
+            "Implement a small function or API endpoint with input validation and clear error handling. Add tests for a normal case, an invalid input, and an edge case; confirm all tests pass and document how to run them."
+        ),
+        "problem_solving": (
+            "Debug a reproducible software defect",
+            "Choose a small failing test or documented bug, reproduce it, write down the observed and expected behaviour, fix the root cause, and add a regression test that fails before the fix and passes after it."
+        ),
+        "data_analysis": (
+            "Inspect and query a small application dataset",
+            "Load a sample dataset, write a query or script that answers one specific question, and record the result. Verify the output with a second query or a manually checked sample."
+        ),
+        "teamwork": (
+            "Complete a review-ready code change",
+            "Create a small branch, make one focused change, and write a pull-request description with purpose, implementation, and test evidence. Ask for or simulate a review checklist and resolve each item."
+        ),
+        "communication": (
+            "Write a concise technical implementation note",
+            "Document one feature's purpose, inputs, outputs, and failure cases in a short README section. Check that another developer could run and test it without asking you for missing steps."
+        ),
+        "digital_literacy": (
+            "Set up a repeatable development workflow",
+            "Create a repository with a clear README, dependency instructions, and version-control history. Verify that the project can be installed and run from a clean environment by following only the README."
+        ),
+    },
+    "data analyst": {
+        "data_analysis": (
+            "Complete a small end-to-end data analysis",
+            "Use a public or clearly labelled practice CSV. Clean missing or inconsistent values, calculate three relevant measures, create one chart, and write three evidence-based findings. Check that every finding can be traced to a query or calculation."
+        ),
+        "programming": (
+            "Write a reproducible data-cleaning script",
+            "Use Python to load a practice CSV, standardise column names, handle missing values, and export a clean file. Run it twice and verify the output row count and key summary values."
+        ),
+        "problem_solving": (
+            "Investigate an unexpected data result",
+            "Select one unusual value or trend in a practice dataset. Trace it back to source rows, test at least two possible explanations, and record the evidence supporting the explanation you retain."
+        ),
+        "communication": (
+            "Turn an analysis into a decision brief",
+            "Write a one-page summary with the business question, method, three findings, one limitation, and one recommended next step. Check that every conclusion is supported by a displayed measure."
+        ),
+        "teamwork": (
+            "Translate a stakeholder question into an analysis plan",
+            "Draft a short brief that defines the question, required fields, metric definitions, and output format. Check the brief against a sample stakeholder request and list any unresolved assumptions."
+        ),
+        "digital_literacy": (
+            "Build a traceable spreadsheet analysis",
+            "Create a spreadsheet with clearly named source data, calculations, and a summary view. Verify two calculated cells manually and label the data source and refresh date."
+        ),
+    },
+    "ui/ux designer": {
+        "design_tool": (
+            "Create and test a focused Figma prototype",
+            "Design a two-screen flow for one user task, link the screens into a clickable prototype, and run a short task test with a reviewer. Record where the reviewer hesitates and revise one observed issue."
+        ),
+        "communication": (
+            "Validate a design decision with user feedback",
+            "Write three neutral usability questions for one prototype task, collect feedback from a reviewer, and summarize the observed issue and design change without leading the participant."
+        ),
+        "problem_solving": (
+            "Redesign one point of user friction",
+            "Map the current steps for one user task, identify one unnecessary or confusing step, and create an alternative flow. Compare both flows against task completion and clarity."
+        ),
+        "teamwork": (
+            "Prepare a developer-ready design handoff",
+            "Annotate one screen with spacing, states, component behaviour, and responsive notes. Check that a developer can identify default, hover, focus, error, and loading states."
+        ),
+        "digital_literacy": (
+            "Create a reusable component and style guide",
+            "Build a small set of typography, colour, and button components in a design file. Check naming consistency and reuse the components across two screens."
+        ),
+        "data_analysis": (
+            "Summarize a usability test",
+            "Record task success, completion issues, and observed hesitation for a small usability test. Summarize the top two patterns and link each proposed change to an observed finding."
+        ),
+    },
+    "cybersecurity analyst": {
+        "problem_solving": (
+            "Triage a simulated security alert",
+            "Use a safe, fictional alert scenario. Record the alert, affected asset, timeline, evidence, severity rationale, and next containment step. Check that every conclusion is tied to a stated log or indicator."
+        ),
+        "digital_literacy": (
+            "Trace a basic authentication event",
+            "Use a sample authentication log to identify timestamps, account, source, and outcome. Produce a short table of failed and successful events and explain one pattern without asserting an attack from a single event."
+        ),
+        "programming": (
+            "Write a small log-parsing script",
+            "Use a synthetic log file and write a script that extracts timestamps, event types, and source addresses. Test it against malformed and empty lines and verify the parsed record count."
+        ),
+        "data_analysis": (
+            "Summarize patterns in a sample security log",
+            "Group synthetic events by type and time window, identify the largest change, and write a concise finding with the supporting counts. State what additional evidence would be needed before escalation."
+        ),
+        "communication": (
+            "Write an evidence-based incident note",
+            "Prepare a short incident note with observed facts, unknowns, actions taken, and recommended next checks. Separate confirmed observations from hypotheses."
+        ),
+        "teamwork": (
+            "Run a tabletop incident handoff",
+            "Use a fictional incident and prepare a handoff with timeline, affected systems, current evidence, owner, and next action. Check that another responder could continue without repeating discovery."
+        ),
+    },
+    "business analyst": {
+        "communication": (
+            "Elicit and document a set of requirements",
+            "Use a mock stakeholder brief to write five clarification questions, three user stories, and measurable acceptance criteria. Check that each criterion is testable and maps to a stated business need."
+        ),
+        "problem_solving": (
+            "Map and improve one business process",
+            "Draw the current steps for a simple process, mark one bottleneck, and propose a revised flow. Compare the two using a stated measure such as handoff count or processing time."
+        ),
+        "data_analysis": (
+            "Create a small KPI analysis",
+            "Use a sample business dataset to calculate three defined KPIs and identify one trend. Show the formula, source fields, and one limitation for each KPI."
+        ),
+        "teamwork": (
+            "Validate a requirements pack with stakeholders",
+            "Prepare a requirements summary and review checklist for a mock project. Record each comment as accepted, rejected with a reason, or requiring clarification."
+        ),
+        "digital_literacy": (
+            "Create a clear process and requirements workspace",
+            "Organise a small requirements pack with process map, glossary, user stories, and decision log. Check that each item has a version, owner, and link to the business objective."
+        ),
+    },
+}
+
+
+def _personalize_early_analysis(payload: CareerAssessmentRequest, analysis: CareerAnalysis) -> CareerAnalysis:
+    role = " ".join(payload.career.casefold().split())
+    groups = ROLE_SKILL_GROUPS.get(role)
+    actions = ROLE_ACTIONS.get(role, {})
+    contexts = ROLE_SKILL_CONTEXT.get(role, {})
+    submitted = []
+    for skill in payload.skills:
+        family = _skill_family(skill.name)
+        category = None
+        if groups and family:
+            for group_name in ("core", "supporting", "optional"):
+                if family in groups[group_name]:
+                    category = group_name
+                    break
+        submitted.append({
+            "name": skill.name,
+            "rating": skill.rating,
+            "family": family,
+            "category": category,
+        })
+
+    relevant = [item for item in submitted if item["category"] in ("core", "supporting")]
+    relevant_sorted = sorted(
+        relevant,
+        key=lambda item: (
+            0 if item["category"] == "core" else 1,
+            item["rating"],
+            item["name"].casefold(),
+        ),
+    )
+
+    warnings = []
+    for item in relevant_sorted:
+        if item["rating"] > 2 or len(warnings) >= 4:
+            continue
+        family = item["family"]
+        role_context = contexts.get(family, "completing tasks in this target role")
+        detail = (
+            f"You self-rated {item['name']} at {item['rating']}/5. For a {payload.career}, "
+            f"this skill supports {role_context}. Treat this as a development signal to check with a practical task, "
+            "not proof that you cannot perform the work."
+        )
+        warnings.append(
+            WarningItem(
+                title=f"{item['name']} development priority",
+                detail=detail,
+                severity="high" if item["category"] == "core" else "medium",
+            )
+        )
+    analysis.early_warnings = warnings
+
+    recommendation_candidates = [
+        item for item in relevant_sorted
+        if item["rating"] <= 3 and item["family"] in actions
+    ]
+    recommendations = []
+    seen_families = set()
+    for item in recommendation_candidates:
+        family = item["family"]
+        if family in seen_families:
+            continue
+        title, detail = actions[family]
+        recommendations.append(RecommendationItem(title=title, detail=detail))
+        seen_families.add(family)
+        if len(recommendations) >= 4:
+            break
+
+    if len(recommendations) < 2:
+        submitted_names = [item["name"].casefold() for item in submitted]
+        for suggestion in analysis.recommendations:
+            text = f"{suggestion.title} {suggestion.detail}".casefold()
+            if any(name and name in text for name in submitted_names):
+                if len(recommendations) >= 4:
+                    break
+                recommendations.append(suggestion)
+
+    analysis.recommendations = recommendations[:4]
+
+    low_priority = [item for item in relevant if item["rating"] <= 2]
+    strongest = [item for item in relevant_sorted if item["rating"] >= 4]
+    if low_priority:
+        primary = low_priority[0]
+        summary = (
+            f"For your {payload.career} goal, {primary['name']} is the clearest development priority "
+            f"from your self-ratings ({primary['rating']}/5)."
+        )
+    else:
+        summary = f"Your submitted ratings show no role-relevant skill at 2/5 or below for your {payload.career} goal."
+    if strongest:
+        best = max(strongest, key=lambda item: item["rating"])
+        summary += f" {best['name']} is a relative strength at {best['rating']}/5."
+    summary += " These are self-reported ratings, not verified practical test results."
+    analysis.summary = summary
+    analysis.skills_to_improve_count = len(low_priority)
+    return analysis
+
+
 def _get_gemini_client() -> genai.Client | None:
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
     if not api_key or api_key == "your_gemini_api_key_here":
@@ -373,7 +726,15 @@ def _build_prompt(payload: CareerAssessmentRequest) -> str:
         "(2) a concrete output to create, and (3) how the candidate can check completion or quality. Tie each action "
         "to a named submitted skill and this target role. Avoid vague advice such as 'keep learning', 'practice more', "
         "'build projects', or 'improve communication' unless the exact exercise, deliverable, and success check are stated. "
-        "Do not repeat the same advice in different words. Use concise, direct language."
+        "Do not repeat the same advice in different words. Use concise, direct language.\\n\\n"
+        "Important interpretation limits: a self-rating of 1 or 2 is not proof of inability, failure, or lack of a capability. "
+        "Use language such as 'development priority' or 'area to validate', never 'cannot', 'unable', 'lacks the ability', "
+        "'current inability', or 'immediate failure'. A tool such as Figma is not a universal requirement for every "
+        "Digital Marketer; only flag it when the candidate's stated role focus makes design production central. "
+        "For Digital Marketer, prioritize communication/copywriting and campaign data analysis; treat problem solving "
+        "and teamwork as supporting capabilities, and Figma/Python as optional unless the profile specifies a design "
+        "or technical-marketing focus. Distinguish core role skills from optional tools. "
+        "Prefer fewer relevant warnings over a long list of weakly relevant ones."
     )
 
 
@@ -416,6 +777,8 @@ def analyze():
     analysis, err_resp = _run_gemini_json(_build_prompt(payload), CareerAnalysis)
     if err_resp is not None:
         return err_resp
+
+    analysis = _personalize_early_analysis(payload, analysis)
 
     return jsonify(
         {
