@@ -738,3 +738,92 @@ footer{padding-top:25px;padding-bottom:8px}
     transform:scale(.82);
   }
 }
+
+
+/* Mobile hero layout fix: keep illustration away from the headline and CTA.
+   The orbit background remains as a subtle visual accent on phones. */
+@media(max-width:700px){
+  .hero{
+    min-height:0;
+    height:auto;
+    padding:28px 21px 30px;
+    overflow:hidden;
+    align-items:flex-start;
+    border-radius:16px;
+  }
+  .hero-copy{
+    position:relative;
+    z-index:4;
+    width:100%;
+    max-width:none;
+  }
+  .hero-copy h2{
+    max-width:100%;
+    margin:17px 0 12px;
+    font-size:clamp(25px,7.2vw,30px);
+    line-height:1.18;
+    letter-spacing:-.7px;
+  }
+  .hero-copy p{
+    max-width:100%;
+    margin-bottom:20px;
+    font-size:13px;
+    line-height:1.65;
+  }
+  .hero .primary-btn{
+    position:relative;
+    z-index:5;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:auto;
+    max-width:100%;
+    min-height:46px;
+    padding:12px 16px;
+    white-space:normal;
+  }
+  /* On narrow screens the floating cards caused visual overlap with the CTA.
+     Hide only the decorative illustration; retain the banner's radial glow. */
+  .hero-art{
+    display:none !important;
+  }
+  .hero::after{
+    width:230px;
+    height:230px;
+    right:-125px;
+    top:auto;
+    bottom:-115px;
+    transform:none;
+    opacity:.65;
+  }
+  .hero::before{
+    opacity:.2;
+    mask-image:linear-gradient(90deg,transparent 0%,#000 100%);
+  }
+}
+@media(min-width:701px) and (max-width:900px){
+  .hero{
+    min-height:285px;
+    padding:30px 28px;
+  }
+  .hero-copy{
+    max-width:68%;
+  }
+  .hero-copy h2{
+    max-width:460px;
+    font-size:29px;
+  }
+  .hero-copy p{
+    max-width:390px;
+    font-size:13px;
+  }
+  .hero-art{
+    right:-112px;
+    width:310px;
+    opacity:.28;
+    transform:scale(.82);
+  }
+  .float-card{
+    display:none;
+  }
+}
