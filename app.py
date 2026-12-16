@@ -651,13 +651,26 @@ def _personalize_early_analysis(payload: CareerAssessmentRequest, analysis: Care
             break
 
     if len(recommendations) < 2:
-        submitted_names = [item["name"].casefold() for item in submitted]
-        for suggestion in analysis.recommendations:
-            text = f"{suggestion.title} {suggestion.detail}".casefold()
-            if any(name and name in text for name in submitted_names):
-                if len(recommendations) >= 4:
-                    break
-                recommendations.append(suggestion)
+        # Add distinct core-skill maintenance actions before using any model fallback.
+        maintenance_candidates = [
+            item for item in relevant_sorted
+            if item["category"] == "core" and item["family"] in actions
+            and item["family"] not in seen_families
+        ]
+        for item in maintenance_candidates:
+            title, detail = actions[item["family"]]
+            recommendations.append(
+                RecommendationItem(
+                    title=f"Maintain {item['name']}: {title[0].lower() + title[1:]}",
+                    detail=(
+                        f"Your current self-rating is {item['rating']}/5. "
+                        f"Complete this role-specific maintenance task: {detail}"
+                    ),
+                )
+            )
+            seen_families.add(item["family"])
+            if len(recommendations) >= 2:
+                break
 
     analysis.recommendations = recommendations[:4]
 
@@ -675,7 +688,10 @@ def _personalize_early_analysis(payload: CareerAssessmentRequest, analysis: Care
             f"from your self-ratings ({primary['rating']}/5)."
         )
     else:
-        summary = f"Your submitted ratings show no role-relevant skill at 2/5 or below for your {payload.career} goal."
+        summary = (
+            f"Your submitted core and supporting skills meet their current experience-adjusted "
+            f"benchmarks for your {payload.career} goal."
+        )
     if strongest:
         best = max(strongest, key=lambda item: item["rating"])
         summary += f" {best['name']} is a relative strength at {best['rating']}/5."
@@ -1132,7 +1148,16 @@ def _personalize_learning_hub(
         item["rating"],
         item["name"].casefold(),
     ))
-    selected = candidates[:5]
+    selected = []
+    selected_families = set()
+    for item in candidates:
+        family_key = item["family"] or item["name"].casefold()
+        if family_key in selected_families:
+            continue
+        selected.append(item)
+        selected_families.add(family_key)
+        if len(selected) >= 5:
+            break
     modules = []
     used_titles = set()
     for item in selected:
@@ -1206,7 +1231,7 @@ def _personalize_learning_hub(
     )
     result.plan_summary = (
         f"This {payload.career} study plan is based on your submitted ratings. "
-        f"Start with {target_list}; these are the lowest-rated role-relevant skills in the selected profile. "
+        f"Start with {target_list}; these are prioritized by role importance, with lower ratings considered first within each priority group. "
         "Each module produces an artifact you can review rather than relying on time spent alone."
     )
     result.modules = modules[:5]
