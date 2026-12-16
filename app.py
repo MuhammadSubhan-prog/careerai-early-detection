@@ -605,6 +605,8 @@ def _personalize_early_analysis(payload: CareerAssessmentRequest, analysis: Care
         })
 
     relevant = [item for item in submitted if item["category"] in ("core", "supporting")]
+    if not relevant:
+        return analysis
     relevant_sorted = sorted(
         relevant,
         key=lambda item: (
@@ -854,6 +856,10 @@ def _personalize_skill_analyzer(
         item for item in normalized_items
         if item["category"] in ("core", "supporting")
     ]
+    if not role_relevant:
+        result.benchmarks = benchmarks
+        return result
+
     strengths = [
         f"{item['name']} ({item['rating']}/5) meets the experience-adjusted target of {item['target']}/5."
         for item in role_relevant
@@ -1185,6 +1191,7 @@ def _personalize_learning_hub(
     candidates = [
         item for item in items
         if item["category"] in ("core", "supporting")
+        or (focus_is_all and item["category"] is None)
     ]
 
     if not focus_is_all:
@@ -1218,8 +1225,8 @@ def _personalize_learning_hub(
         item["target"] = _experience_target(item["category"], payload.experience)
         item["gap"] = item["target"] - item["rating"]
     candidates.sort(key=lambda item: (
-        0 if item["gap"] > 0 else 1,
         {"core": 0, "supporting": 1, "optional": 2, None: 3}.get(item["category"], 3),
+        0 if item["gap"] > 0 else 1,
         item["rating"],
         item["name"].casefold(),
     ))
@@ -1305,8 +1312,9 @@ def _personalize_learning_hub(
         f"{item['name']} ({item['rating']}/5)" for item in selected[:3]
     )
     result.plan_summary = (
-        f"This {payload.career} study plan is based on your submitted ratings. "
-        f"Start with {target_list}; these are prioritized by role importance, with lower ratings considered first within each priority group. "
+        f"This {payload.career} study plan is based on the skills and ratings you submitted. "
+        f"Start with {target_list}; mapped core skills come first, followed by supporting and custom skills. "
+        "A custom or unmapped skill is included for practice, not treated as a verified job requirement. "
         "Each module produces an artifact you can review rather than relying on time spent alone."
         + focus_fallback_note
     )
