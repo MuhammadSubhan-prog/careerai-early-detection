@@ -899,3 +899,31 @@ footer{padding-top:25px;padding-bottom:8px}
     grid-template-columns:minmax(0,1fr);
   }
 }
+
+
+/* All result cards vertical — no side-by-side result panels
+   Keep every results/insights card in a clear vertical reading order
+   on desktop, laptop, tablet and mobile. */
+#view-early-detection .right-column{
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:stretch !important;
+  gap:18px !important;
+  width:100% !important;
+}
+#view-early-detection .right-column > .panel{
+  width:100% !important;
+  max-width:none !important;
+  min-width:0 !important;
+}
+#view-learning-hub #lhModules{
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) !important;
+  gap:16px !important;
+}
+#view-learning-hub #lhModules > *{
+  width:100% !important;
+  max-width:none !important;
+  min-width:0 !important;
+  grid-column:1 / -1 !important;
+}
