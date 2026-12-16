@@ -726,7 +726,7 @@ def _build_prompt(payload: CareerAssessmentRequest) -> str:
         "(2) a concrete output to create, and (3) how the candidate can check completion or quality. Tie each action "
         "to a named submitted skill and this target role. Avoid vague advice such as 'keep learning', 'practice more', "
         "'build projects', or 'improve communication' unless the exact exercise, deliverable, and success check are stated. "
-        "Do not repeat the same advice in different words. Use concise, direct language.\\n\\n"
+        "Do not repeat the same advice in different words. Use concise, direct language.\n\n"
         "Important interpretation limits: a self-rating of 1 or 2 is not proof of inability, failure, or lack of a capability. "
         "Use language such as 'development priority' or 'area to validate', never 'cannot', 'unable', 'lacks the ability', "
         "'current inability', or 'immediate failure'. A tool such as Figma is not a universal requirement for every "
