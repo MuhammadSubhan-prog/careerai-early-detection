@@ -1,0 +1,164 @@
+import unittest
+
+from app import (
+    CareerAssessmentRequest,
+    CareerAnalysis,
+    CareerPathRequest,
+    CareerPathResponse,
+    LearningHubRequest,
+    LearningHubResponse,
+    RoadmapPhase,
+    SkillAnalyzerRequest,
+    SkillAnalyzerResponse,
+    SkillBenchmark,
+    SkillInput,
+    SkillPriorityGap,
+    WarningItem,
+    RecommendationItem,
+    _personalize_early_analysis,
+    _personalize_skill_analyzer,
+    _personalize_career_path,
+    _personalize_learning_hub,
+)
+
+
+def sample_skills():
+    return [
+        SkillInput(name="Communication", rating=2),
+        SkillInput(name="Problem solving", rating=2),
+        SkillInput(name="Python / Programming", rating=3),
+        SkillInput(name="Data analysis", rating=3),
+        SkillInput(name="Teamwork", rating=3),
+        SkillInput(name="Digital literacy", rating=4),
+        SkillInput(name="Figma", rating=2),
+    ]
+
+
+class PersonalizationRegressionTests(unittest.TestCase):
+    def test_early_detection_prioritizes_role_core_skills_and_ignores_optional_figma(self):
+        payload = CareerAssessmentRequest(
+            education="Undergraduate",
+            field="Computer Science",
+            career="Software Developer",
+            experience="Beginner / Student",
+            skills=sample_skills(),
+        )
+        analysis = CareerAnalysis(
+            readiness_score=50,
+            career_match_percent=50,
+            skills_to_improve_count=0,
+            summary="Generic summary.",
+            early_warnings=[
+                WarningItem(title="Generic", detail="Generic.", severity="low")
+            ],
+            recommendations=[
+                RecommendationItem(title="Generic task", detail="Generic detail."),
+                RecommendationItem(title="Generic task 2", detail="Generic detail 2."),
+            ],
+        )
+
+        result = _personalize_early_analysis(payload, analysis)
+
+        self.assertIn("Problem solving", result.summary)
+        self.assertEqual(result.early_warnings[0].title, "Problem solving development priority")
+        self.assertFalse(any("Figma" in item.title for item in result.early_warnings))
+        self.assertGreaterEqual(len(result.recommendations), 2)
+        self.assertTrue(0 <= result.readiness_score <= 100)
+        self.assertTrue(0 <= result.career_match_percent <= 100)
+
+    def test_skill_analyzer_returns_one_benchmark_per_submitted_skill_and_consistent_status(self):
+        payload = SkillAnalyzerRequest(
+            career="Software Developer",
+            experience="Beginner / Student",
+            skills=sample_skills(),
+        )
+        result = SkillAnalyzerResponse(
+            overall_fit="Generic fit.",
+            career_match_percent=50,
+            strengths=["Generic strength"],
+            priority_gaps=[],
+            benchmarks=[
+                SkillBenchmark(
+                    skill=item.name,
+                    current_rating=item.rating,
+                    target_rating=3,
+                    status="Developing",
+                    advice="Generic advice.",
+                )
+                for item in payload.skills
+            ],
+            roadmap_30_days=["One", "Two", "Three"],
+            roadmap_60_days=["One", "Two", "Three"],
+        )
+
+        updated = _personalize_skill_analyzer(payload, result)
+
+        self.assertEqual([b.skill for b in updated.benchmarks], [s.name for s in payload.skills])
+        for benchmark in updated.benchmarks:
+            gap = benchmark.target_rating - benchmark.current_rating
+            expected = "Strong" if gap <= 0 else ("Developing" if gap == 1 else "Priority Gap")
+            self.assertEqual(benchmark.status, expected)
+        self.assertTrue(updated.priority_gaps)
+        self.assertTrue(all(g.skill in [s.name for s in payload.skills] for g in updated.priority_gaps))
+        self.assertGreaterEqual(len(updated.roadmap_30_days), 3)
+        self.assertGreaterEqual(len(updated.roadmap_60_days), 3)
+
+    def test_career_path_uses_profile_skills_and_builds_three_phases(self):
+        payload = CareerPathRequest(
+            education="Undergraduate",
+            field="Computer Science",
+            career="Software Developer",
+            experience="Beginner / Student",
+            skills=sample_skills(),
+        )
+        result = CareerPathResponse(
+            target_role="Software Developer",
+            next_roles=["Role A", "Role B"],
+            positioning_note="Generic positioning.",
+            phases=[
+                RoadmapPhase(phase=f"Phase {i}", duration="Weeks 1-2", focus="Generic", milestones=["A", "B"])
+                for i in range(1, 4)
+            ],
+        )
+
+        updated = _personalize_career_path(payload, result)
+
+        self.assertEqual(len(updated.phases), 3)
+        self.assertIn("Problem solving", updated.positioning_note)
+        self.assertEqual(updated.phases[0].phase, "Phase 1: Close the highest-priority skill gaps")
+        self.assertTrue(all(len(phase.milestones) >= 2 for phase in updated.phases))
+        self.assertTrue(any("portfolio" in role.casefold() or "developer" in role.casefold() for role in updated.next_roles))
+
+    def test_learning_hub_modules_are_tied_to_submitted_skills(self):
+        payload = LearningHubRequest(
+            career="Digital Marketer",
+            focus_area="All skill gaps",
+            skills=sample_skills(),
+        )
+        result = LearningHubResponse(
+            plan_summary="Generic plan.",
+            modules=[
+                {
+                    "title": f"Generic module {i}",
+                    "skill_focus": "Communication",
+                    "estimated_hours": 5,
+                    "level": "Beginner",
+                    "project_idea": "Generic project.",
+                    "study_topics": ["Topic one", "Topic two"],
+                }
+                for i in range(1, 4)
+            ],
+        )
+
+        updated = _personalize_learning_hub(payload, result)
+
+        submitted_names = {item.name for item in payload.skills}
+        self.assertGreaterEqual(len(updated.modules), 3)
+        self.assertLessEqual(len(updated.modules), 5)
+        self.assertTrue(all(module.skill_focus in submitted_names for module in updated.modules))
+        self.assertIn("Digital Marketer", updated.plan_summary)
+        self.assertEqual(len({module.title for module in updated.modules}), len(updated.modules))
+
+
+if __name__ == "__main__":
+    unittest.main()
