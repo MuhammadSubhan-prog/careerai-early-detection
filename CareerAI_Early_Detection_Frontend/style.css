@@ -221,3 +221,132 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{
   .skill-row label{font-size:12px}
   .empty-state p{font-size:11px}
 }
+
+
+/* =========================================================
+   CareerAI readability pass 2 — stronger ink and accents
+   Specifically lifts secondary copy away from pale grey.
+   ========================================================= */
+:root{
+  --ink:#17243d;
+  --muted:#43536f;
+  --line:#e2e7f0;
+}
+body{font-size:15px;color:#263650}
+
+/* Replace washed-out grey copy with readable blue-slate. */
+.workspace-label,.step-label,.eyebrow,.crumb,.status,
+.updated,.metric-top,.metric-foot,.section-heading p,
+.panel-title p,.subhead,.skills-heading p,.scale-note,
+.form-note,.profile small,.help-card p,.empty-state p,
+.float-card small,.recommend-item small,.alert-row small,
+.benchmark-meta,.gap-score-card small,.gap-insight-section li span,
+.phase-focus,.phase-list,.module-meta,.history-row small,
+.notif-item small,.notif-empty,.early-skills-empty{
+  color:#465773;
+}
+
+/* Give section markers a subtle brand accent rather than grey. */
+.eyebrow,.step-label{
+  color:#6751cd;
+  font-size:11px;
+  font-weight:750;
+  letter-spacing:1.35px;
+}
+.workspace-label{
+  color:#53627e;
+  font-size:11px;
+  font-weight:750;
+}
+.brand small{
+  color:#596782;
+  font-size:10px;
+}
+.crumb{font-size:13px}
+.status{font-size:13px}
+.subhead{font-size:15px;line-height:1.65}
+.updated{font-size:12px}
+
+/* Make metric and card labels easy to scan. */
+.metric-top{font-size:13px;color:#40516d}
+.metric-value{font-size:29px;color:#17243d}
+.metric-value small{font-size:13px;color:#4b5b76}
+.metric-foot{font-size:12px;color:#4b5b76}
+.section-heading h3,.panel h3{font-size:17px;color:#1c2b47}
+.section-heading p,.panel-title p{font-size:13px;line-height:1.6;color:#4b5b76}
+
+/* Improve form labels, helper text, and entered values. */
+.form-grid label,.learning-form-row label,
+.skill-row label{
+  color:#344560;
+  font-size:13px;
+  font-weight:650;
+}
+.form-grid input,.form-grid select,
+.learning-form-row input,.learning-form-row select,
+.custom-skill-row input,.custom-skill-row select,
+.skill-row select,.early-skill-controls select,
+.skill-rating-select{
+  color:#263650;
+  font-size:12px;
+}
+.form-grid input::placeholder,.custom-skill-row input::placeholder{
+  color:#5e6e88;
+}
+.scale-note,.form-note{font-size:11px;color:#4b5b76}
+.rating-guidance{font-size:13px;color:#40516d;line-height:1.65}
+
+/* Stronger readable text for dynamic output and learning content. */
+.ai-summary{font-size:14px;color:#293a57;line-height:1.7}
+.empty-state b{font-size:14px;color:#20304c}
+.empty-state p{font-size:12px;color:#4b5b76}
+.alert-row b{font-size:12px;color:#263650}
+.alert-row small{font-size:11px;color:#4b5b76;line-height:1.65}
+.recommend-item b{font-size:13px;color:#263650}
+.recommend-item small{font-size:11px;color:#4b5b76}
+.benchmark-top b{font-size:13px;color:#263650}
+.benchmark-meta{font-size:12px;color:#4b5b76}
+.benchmark-advice{font-size:13px;color:#344560;line-height:1.7}
+.gap-insight-section h4{font-size:13px;color:#263650}
+.gap-insight-section li{font-size:12px;color:#40516d;line-height:1.7}
+.phase-head b{font-size:13px;color:#263650}
+.phase-time{font-size:11px}
+.phase-focus{font-size:13px;color:#40516d}
+.phase-list{font-size:12px;color:#344560}
+.role-chip{font-size:11px}
+.module-meta{font-size:11px;color:#4b5b76}
+.module-card h4{font-size:15px;color:#263650}
+.module-project{font-size:12px;color:#344560}
+.topic-chip{font-size:10px}
+.module-check{font-size:12px;color:#344560}
+.history-row b{font-size:13px;color:#263650}
+.history-row small{font-size:11px;color:#4b5b76}
+.notif-item{font-size:12px;color:#293a57}
+.notif-item small{font-size:11px;color:#4b5b76}
+.notif-empty{font-size:12px;color:#4b5b76}
+.guide-steps{font-size:13px;color:#344560;line-height:1.7}
+.toast{font-size:13px}
+
+/* Slightly clearer active and secondary controls without changing layout. */
+.nav-item{font-size:14px;color:#465773}
+.nav-item.active{color:#543fc4;background:#f0edff}
+.icon-btn,.dots{color:#53627e}
+.help-card b{font-size:14px;color:#243451}
+.help-card p{font-size:13px;color:#465773}
+.help-card button{font-size:12px}
+.demo-pill{font-size:10px;color:#5640c2}
+.float-card b{font-size:11px;color:#263650}
+.float-card small{font-size:10px;color:#465773}
+.primary-btn{font-size:13px}
+.secondary-btn{font-size:12px}
+.remove-benchmark-btn{font-size:11px;color:#65728a}
+
+/* Preserve the compact grid while keeping mobile text legible. */
+@media(max-width:700px){
+  body{font-size:14px}
+  .subhead{font-size:14px}
+  .section-heading p,.panel-title p{font-size:12px}
+  .metric-top{font-size:12px}
+  .form-grid label,.learning-form-row label,.skill-row label{font-size:12px}
+  .empty-state p{font-size:12px}
+}
