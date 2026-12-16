@@ -238,8 +238,8 @@ class RoadmapPhase(BaseModel):
 
 class CareerPathResponse(BaseModel):
     target_role: str
-    next_roles: List[str] = Field(description="2-3 realistic entry or progression job titles.")
-    market_note: str = Field(description="Concise 1-2 sentence outlook and positioning advice.")
+    next_roles: List[str] = Field(min_length=2, max_length=3, description="2-3 realistic role titles based on stated experience.")
+    positioning_note: str = Field(description="Concise candidate-specific positioning advice, not a live market forecast.")
     phases: List[RoadmapPhase] = Field(min_length=3, max_length=3)
 
 
@@ -248,6 +248,7 @@ class CareerPathRequest(BaseModel):
     field: str = Field(min_length=1, max_length=150)
     career: str = Field(min_length=1, max_length=120)
     experience: str = Field(min_length=1, max_length=100)
+    skills: List[SkillInput] = Field(default_factory=list, max_length=20)
 
 
 class LearningModule(BaseModel):
@@ -268,6 +269,43 @@ class LearningHubRequest(BaseModel):
     career: str = Field(min_length=1, max_length=120)
     focus_area: str = Field(default="All skill gaps", max_length=120)
     skills: List[SkillInput] = Field(min_length=1, max_length=20)
+
+
+ROLE_GUIDANCE = {
+    "software developer": (
+        "software development: programming-language fluency, problem decomposition, data structures "
+        "and algorithms, debugging, version control, testing, APIs, databases, and maintainable code."
+    ),
+    "data analyst": (
+        "data analysis: spreadsheet and SQL work, data cleaning, descriptive statistics, exploratory "
+        "analysis, visualization, dashboard interpretation, and explaining findings to stakeholders."
+    ),
+    "ui/ux designer": (
+        "UI/UX design: user research, information architecture, user flows, wireframing, interaction "
+        "design, prototyping, visual hierarchy, accessibility, usability testing, and design handoff."
+    ),
+    "digital marketer": (
+        "digital marketing: audience research, positioning, content planning, SEO, campaign execution, "
+        "conversion-focused copy, channel analytics, and measurement of campaign outcomes."
+    ),
+    "cybersecurity analyst": (
+        "cybersecurity analysis: networking and operating-system fundamentals, identity and access "
+        "controls, security monitoring, log analysis, vulnerability handling, incident triage, and safe scripting."
+    ),
+    "business analyst": (
+        "business analysis: stakeholder discovery, requirements elicitation, process mapping, user stories, "
+        "acceptance criteria, documentation, data literacy, and communicating trade-offs."
+    ),
+}
+
+
+def _role_guidance(career: str) -> str:
+    normalized = " ".join(career.casefold().split())
+    return ROLE_GUIDANCE.get(
+        normalized,
+        f"Assess the specific target role '{career}' using only the profile and skills provided. "
+        "Do not assume unlisted skills, credentials, or experience."
+    )
 
 
 def _get_gemini_client() -> genai.Client | None:
@@ -311,20 +349,31 @@ def _run_gemini_json(prompt: str, schema_cls: type[BaseModel]):
 
 
 def _build_prompt(payload: CareerAssessmentRequest) -> str:
-    skills_lines = "\n".join(f"- {s.name}: {s.rating}/5" for s in payload.skills)
+    skills_lines = "\\n".join(f"- {s.name}: {s.rating}/5" for s in payload.skills)
+    role_lens = _role_guidance(payload.career)
     return (
-        "You are an expert career advisor and technical skills evaluator.\n"
-        "Analyze the candidate's profile and self-rated skills against real-world expectations "
-        "for their target career goal. Be constructive, specific, and realistic.\n\n"
-        f"Education level: {payload.education}\n"
-        f"Field of study: {payload.field}\n"
-        f"Target career goal: {payload.career}\n"
-        f"Experience level: {payload.experience}\n\n"
-        "Self-rated skills (1 = Beginner, 5 = Advanced):\n"
-        f"{skills_lines}\n\n"
-        "Evaluate how well these ratings and background align with the target career goal. "
-        "Identify early warning skill gaps (especially skills critical for the target role even if rated 3/5, "
-        "or any low ratings <= 2/5) and provide concrete, prioritized next best actions."
+        "You are assessing one candidate, not writing a general career article. "
+        "Use the exact profile and self-ratings below as the only candidate evidence.\\n"
+        f"Education: {payload.education}\\n"
+        f"Field of study: {payload.field}\\n"
+        f"Target role: {payload.career}\\n"
+        f"Experience: {payload.experience}\\n"
+        f"Role-specific assessment lens: {role_lens}\\n"
+        f"Skills actually rated by this candidate (1=Beginner, 5=Advanced):\\n{skills_lines}\\n\\n"
+        "Assessment rules: assess only the skills listed above; an unlisted skill is unknown, not a proven weakness. "
+        "Interpret ratings as self-reported, not as verified test results. Calibrate expectations to the stated "
+        "experience level. Do not invent work history, projects, certifications, personality traits, or achievements. "
+        "Do not claim live hiring demand, salary, or employer requirements.\\n\\n"
+        "Write a 1-2 sentence summary that names this target role, refers to at least one actual rating, and identifies "
+        "the most important strength or gap visible in the submitted data. Create no more than four warnings. "
+        "Each warning must name a supplied skill, cite its exact rating, explain why that skill matters for this role, "
+        "and describe the specific capability that is currently underdeveloped. Do not create warnings about skills "
+        "the candidate did not submit.\\n\\n"
+        "Provide 2-4 prioritized recommendations. Every recommendation must specify: (1) the exact task to do, "
+        "(2) a concrete output to create, and (3) how the candidate can check completion or quality. Tie each action "
+        "to a named submitted skill and this target role. Avoid vague advice such as 'keep learning', 'practice more', "
+        "'build projects', or 'improve communication' unless the exact exercise, deliverable, and success check are stated. "
+        "Do not repeat the same advice in different words. Use concise, direct language."
     )
 
 
@@ -377,30 +426,54 @@ def skill_analyzer():
         return jsonify({"error": "Invalid JSON request body."}), 400
     try:
         payload = SkillAnalyzerRequest.model_validate(raw_json)
-    except Exception as exc:
+    except Exception:
         return jsonify({"error": "Invalid Skill Analyzer input. Check the required fields and value limits."}), 400
 
-    skills_lines = "\n".join(f"- {s.name}: {s.rating}/5" for s in payload.skills)
+    skills_lines = "\\n".join(f"- {s.name}: {s.rating}/5" for s in payload.skills)
+    role_lens = _role_guidance(payload.career)
     prompt = (
-        "You are a senior career skills assessor and practical learning coach.\\n"
-        f"Target career: {payload.career}\\n"
+        "You are producing a role-specific competency assessment for one candidate.\\n"
+        f"Target role: {payload.career}\\n"
         f"Experience level: {payload.experience}\\n"
-        f"Current self-rated skills (1-5):\\n{skills_lines}\\n\\n"
-        "Assess every supplied skill against realistic expectations for this exact role and experience level. "
-        "Treat ratings as self-reported estimates, not verified tests. For each benchmark, choose a realistic "
-        "target rating and classify it Strong when current rating meets or exceeds target, Developing when one "
-        "point below target, or Priority Gap when two or more points below target. Give specific improvement advice. "
-        "Estimate career_match_percent from 0 to 100 using the profile and supplied skills. Identify 1 to 5 "
-        "strengths supported by the submitted ratings. Rank important skill gaps first and label each High, "
-        "Medium, or Low priority with a concise reason. Create a practical 30-day plan and a further 60-day "
-        "growth plan, each with 3 to 5 specific milestones. Do not invent credentials, test results, salary figures, "
-        "or job-market statistics. Return every requested response field."
+        f"Role-specific assessment lens: {role_lens}\\n"
+        f"Only skills supplied by the candidate (self-rated 1-5):\\n{skills_lines}\\n\\n"
+        "Benchmarking rules: return exactly one benchmark for each supplied skill, in the same order and with the same "
+        "skill name. Never add an unsubmitted skill and never treat an unlisted skill as missing. Ratings are self-reported, "
+        "not verified. Calibrate target_rating to experience: for a beginner/student, use 2-3 for foundations; for less "
+        "than one year, normally 3 for core skills; for 1-3 years, normally 3-4; for 3+ years, normally 4 for core skills. "
+        "Use 5 only when expert-level capability is genuinely central to this specific role. Do not set every target to 5. "
+        "Prioritize role-critical skills over generic soft skills.\\n\\n"
+        "For each skill, status must follow this exact rule: Strong if current_rating >= target_rating; Developing if "
+        "the gap is exactly one point; Priority Gap if the gap is two or more points. The backend will verify these labels. "
+        "Each advice sentence must name a concrete exercise or task for this skill, a small artifact/output, and a check "
+        "that demonstrates progress. Avoid generic phrases like 'practice regularly' or 'gain more experience'.\\n\\n"
+        "career_match_percent must be a cautious 0-100 estimate based on the supplied ratings, target expectations, "
+        "role criticality, and stated experience. It is not a validated employability test. Strengths must be skills whose "
+        "ratings meet or exceed their role-calibrated targets. priority_gaps must include only supplied skills below target, "
+        "ranked by role importance and size of gap; explain the role-specific consequence in each reason.\\n\\n"
+        "The 30-day roadmap must contain 3-5 ordered weekly actions. The 60-day roadmap must contain 3-5 next-stage "
+        "actions that build on the first month. Every item must mention a concrete task and deliverable (for example, "
+        "a tested API, SQL analysis with documented queries, usability-tested prototype, campaign measurement report, "
+        "security log triage exercise, or requirements/user-story pack as appropriate to the supplied skill). Select "
+        "examples only when they match the target role and supplied skills. Do not invent completed work, credentials, "
+        "test results, salary information, or live labour-market facts. No motivational filler; return concise, "
+        "candidate-specific content in every field."
     )
     result, err_resp = _run_gemini_json(prompt, SkillAnalyzerResponse)
     if err_resp is not None:
         return err_resp
 
-    # Calculate readiness from AI-benchmarked ratings; it is an estimate, not a validated test.
+    # Enforce consistent benchmark status labels from the returned ratings.
+    for benchmark in result.benchmarks:
+        gap = benchmark.target_rating - benchmark.current_rating
+        if gap <= 0:
+            benchmark.status = "Strong"
+        elif gap == 1:
+            benchmark.status = "Developing"
+        else:
+            benchmark.status = "Priority Gap"
+
+    # Calculate readiness from role-calibrated benchmark ratings.
     target_points = sum(item.target_rating for item in result.benchmarks)
     achieved_points = sum(
         min(item.current_rating, item.target_rating) for item in result.benchmarks
@@ -421,16 +494,37 @@ def career_path():
         return jsonify({"error": "Invalid JSON request body."}), 400
     try:
         payload = CareerPathRequest.model_validate(raw_json)
-    except Exception as exc:
+    except Exception:
         return jsonify({"error": "Invalid Career Path input. Check the required fields and value limits."}), 400
 
+    skills_lines = (
+        "\\n".join(f"- {skill.name}: {skill.rating}/5" for skill in payload.skills)
+        if payload.skills
+        else "No current skill ratings were supplied."
+    )
+    role_lens = _role_guidance(payload.career)
     prompt = (
-        "You are a career strategist.\n"
-        f"Education: {payload.education}\n"
-        f"Field of study: {payload.field}\n"
-        f"Target career: {payload.career}\n"
-        f"Experience level: {payload.experience}\n\n"
-        "Create a realistic 3-phase career roadmap with concrete milestones, timelines, and entry/progression role titles."
+        "You are building a practical progression plan for this one candidate, not a generic career ladder.\\n"
+        f"Education: {payload.education}\\n"
+        f"Field: {payload.field}\\n"
+        f"Target role: {payload.career}\\n"
+        f"Experience: {payload.experience}\\n"
+        f"Role-specific assessment lens: {role_lens}\\n"
+        f"Candidate's self-rated skills: {skills_lines}\\n\\n"
+        "Use the field, experience and supplied ratings to choose an appropriate starting point. If ratings are absent, "
+        "say the plan is based on profile and experience only; do not pretend skills were assessed. Ratings are self-reported. "
+        "Do not invent internships, projects, employment history, certificates, or achievements.\\n\\n"
+        "Create exactly three sequential phases: (1) close the most important foundations visible in the profile, "
+        "(2) apply those skills in a role-relevant portfolio project, and (3) prepare for the next realistic role step "
+        "through review, evidence, and interview practice. Adapt the details to the target role; do not use the same "
+        "generic phase text for every career. Give each phase a realistic duration and 2-4 milestones. Each milestone "
+        "must specify an action plus an observable deliverable or completion check.\\n\\n"
+        "Return 2-3 specific, plausible role titles appropriate to the candidate's stated experience. Do not promise "
+        "a job outcome. The positioning note must explain how this candidate can demonstrate fit using the stated field "
+        "and rated skills; do not make unsupported claims about current market demand, salary, or employer preferences. "
+        "Avoid vague phrases like 'build your skills', 'gain experience', 'network more', or 'create a portfolio' unless "
+        "you specify exactly what to build, where relevant, and what evidence it should contain. No generic motivational "
+        "filler. Keep all details linked to the supplied profile."
     )
     result, err_resp = _run_gemini_json(prompt, CareerPathResponse)
     if err_resp is not None:
@@ -446,16 +540,37 @@ def learning_hub():
         return jsonify({"error": "Invalid JSON request body."}), 400
     try:
         payload = LearningHubRequest.model_validate(raw_json)
-    except Exception as exc:
+    except Exception:
         return jsonify({"error": "Invalid Learning Hub input. Check the required fields and value limits."}), 400
 
-    skills_lines = "\n".join(f"- {s.name}: {s.rating}/5" for s in payload.skills)
+    skills_lines = "\\n".join(f"- {skill.name}: {skill.rating}/5" for skill in payload.skills)
+    role_lens = _role_guidance(payload.career)
+    focus_is_all = payload.focus_area.strip().casefold() in {"all skill gaps", "all", ""}
+    focus_instruction = (
+        "Prioritize the candidate's lowest-rated skills that matter most for this target role. "
+        "Do not assume any unlisted skill is missing."
+        if focus_is_all
+        else f"Keep every module directly within this requested focus: '{payload.focus_area}'. "
+             "Select only matching skills from the submitted list; do not add unrelated topics."
+    )
     prompt = (
-        "You are a curriculum designer.\n"
-        f"Target career: {payload.career}\n"
-        f"Requested focus area: {payload.focus_area}\n"
-        f"Current skills (1-5):\n{skills_lines}\n\n"
-        "Generate 3 to 4 focused, hands-on learning modules with realistic study hours, topics, and mini-project ideas."
+        "You are designing a practical, individualized study plan for one learner.\\n"
+        f"Target role: {payload.career}\\n"
+        f"Role-specific assessment lens: {role_lens}\\n"
+        f"Requested focus area: {payload.focus_area}\\n"
+        f"Self-rated skills (1=Beginner, 5=Advanced):\\n{skills_lines}\\n\\n"
+        f"{focus_instruction}\\n"
+        "Treat ratings as self-reported. Choose 3-5 modules that address distinct, concrete sub-skills. "
+        "Set each module's level from the candidate's rating: low ratings should start with foundations; higher "
+        "ratings should move to applied or advanced work. Avoid repeating the same module with a different title.\\n\\n"
+        "For each module, provide: a precise title; one named skill from the supplied list; realistic hours; "
+        "a level; 2-4 specific study topics; and a small project with a clear deliverable and acceptance check. "
+        "The project must use the target career context and the selected skill, not a generic to-do app or generic "
+        "portfolio task unless that example genuinely fits the chosen skill.\\n\\n"
+        "The summary must state which submitted skill gaps this plan targets and why they come first. Avoid generic "
+        "advice such as 'watch tutorials', 'practice daily', or 'keep learning'. Do not invent the learner's prior "
+        "experience, certifications, resources, or completed projects. No motivational filler or unsupported job-market "
+        "claims. Make the plan specific enough that the learner can start the first task without guessing."
     )
     result, err_resp = _run_gemini_json(prompt, LearningHubResponse)
     if err_resp is not None:
