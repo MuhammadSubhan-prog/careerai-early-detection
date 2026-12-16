@@ -61,3 +61,163 @@
 .early-add-skill-btn:hover{background:#efecff}
 .early-skills-empty{grid-column:1/-1;margin:0;padding:10px;border:1px dashed #dfe3ed;border-radius:8px;color:#8791a7;font-size:9px;text-align:center}
 @media(max-width:700px){.early-skill-controls select{width:105px}.early-skill-add-row{gap:5px}.early-add-skill-btn{padding:0 8px}}
+
+
+/* =========================================================
+   CareerAI typography & contrast refinement
+   Keeps the existing purple/blue visual identity while
+   improving legibility across all tabs and screen sizes.
+   ========================================================= */
+:root{
+  --ink:#17243d;
+  --muted:#5f6c83;
+  --line:#e5e9f1;
+}
+
+/* Global reading comfort */
+body{
+  color:#26344e;
+  font-size:14px;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+h1{font-size:clamp(30px,3vw,36px);line-height:1.18;color:#17243d}
+h2{font-size:clamp(23px,2.2vw,27px);line-height:1.32}
+h3{color:#202e49}
+h4{color:#263550}
+
+/* Sidebar and primary navigation */
+.workspace-label,.step-label{
+  color:#65728a;
+  font-size:10px;
+  letter-spacing:1.25px;
+}
+.brand small{color:#69758a;font-size:9px;letter-spacing:1.2px}
+.nav-item{color:#59677f;font-size:14px;font-weight:600}
+.nav-item.active{color:#5f46d2}
+.profile small{color:#64718a;font-size:11px}
+.profile b{font-size:12px;color:#25334d}
+.dots,.icon-btn{color:#65728a}
+.help-card b{font-size:13px;color:#24324d}
+.help-card p{font-size:12px;line-height:1.55;color:#5f6c83}
+.help-card button{font-size:11px;color:#604bd0}
+
+/* Top bar and page introductions */
+.crumb{font-size:12px;color:#66738a}
+.crumb b{color:#263550}
+.status{font-size:12px;color:#586780}
+.eyebrow{font-size:10px;letter-spacing:1.45px;color:#66738a}
+.subhead{font-size:14px;line-height:1.55;color:#5e6b83}
+.updated{font-size:11px;color:#65728a}
+.updated b{color:#3f4e69}
+
+/* Hero: brighter supporting text against the dark gradient */
+.hero-tag{font-size:9px;color:#e0e3ff;letter-spacing:1.5px}
+.hero-copy p{font-size:13px;line-height:1.7;color:#e0e6f4}
+.art-core small{font-size:9px;color:#f0eeff}
+.float-card b{font-size:10px}
+.float-card small{font-size:9px;color:#65728a}
+
+/* Section headings and explanatory copy */
+.section-heading h3,.panel h3{font-size:16px;color:#202e49}
+.section-heading p,.panel-title p{font-size:12px;line-height:1.5;color:#637089}
+.demo-pill{font-size:9px;color:#604bcf}
+.panel-title p{max-width:62ch}
+
+/* Metrics and dashboards */
+.metric-top{font-size:12px;color:#596780}
+.metric-value{font-size:27px;color:#17243d}
+.metric-value small{font-size:12px;color:#65728a}
+.metric-foot{font-size:11px;color:#65728a}
+.section-heading{margin-bottom:15px}
+.metric-card{padding:17px 18px 15px}
+
+/* Forms, labels, fields and skill ratings */
+.form-grid label,.learning-form-row label{
+  font-size:12px;
+  color:#43516b;
+  font-weight:650;
+}
+.form-grid input,.form-grid select,
+.learning-form-row input,.learning-form-row select,
+.custom-skill-row input,.custom-skill-row select{
+  font-size:12px;
+  color:#34425d;
+}
+.form-grid input::placeholder,.custom-skill-row input::placeholder{
+  color:#78849a;
+  opacity:1;
+}
+.skills-heading h3{font-size:16px}
+.skills-heading p{font-size:12px;color:#64718a}
+.scale-note{font-size:10px;color:#65728a}
+.skill-row label{font-size:12px;color:#43516b}
+.skill-row select{font-size:11px;color:#35435d}
+.early-skill-controls select,.skill-rating-select{font-size:11px;color:#35435d}
+.rating-guidance{font-size:12px;line-height:1.55;color:#52617a}
+.early-skill-add-row input{font-size:11px;color:#34425d}
+.early-add-skill-btn{font-size:11px;color:#5741c4}
+.early-remove-skill-btn{color:#748097}
+.form-note{font-size:10px;color:#66738a}
+
+/* Buttons and interactive controls */
+.primary-btn{font-size:12px;font-weight:700}
+.secondary-btn{font-size:11px}
+.remove-benchmark-btn{font-size:10px;color:#758198}
+.early-remove-skill-btn{font-size:16px}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{
+  outline:2px solid #8064e8;
+  outline-offset:2px;
+}
+
+/* Result cards, benchmarks and empty states */
+.metric-symbol{font-size:16px}
+.ai-summary{font-size:13px;line-height:1.65;color:#35435f}
+.empty-state b{font-size:13px;color:#263550}
+.empty-state p{font-size:11px;line-height:1.6;color:#65728a}
+.alert-row b{font-size:11px;color:#2f3d58}
+.alert-row small{font-size:10px;line-height:1.55;color:#5e6b82}
+.recommend-item b{font-size:12px;color:#2d3b56}
+.recommend-item small{font-size:10px;color:#65728a}
+.benchmark-top b{font-size:12px;color:#263550}
+.badge{font-size:9px}
+.benchmark-meta{font-size:11px;color:#5f6c83}
+.benchmark-advice{font-size:12px;line-height:1.6;color:#43516b}
+.gap-score-card small{font-size:10px;color:#5f6c83}
+.gap-insight-section h4{font-size:12px;color:#263550}
+.gap-insight-section li{font-size:11px;line-height:1.6;color:#526079}
+.gap-insight-section li span{color:#5f6c83}
+.phase-head b{font-size:12px}
+.phase-time{font-size:10px}
+.phase-focus{font-size:12px;line-height:1.55;color:#526079}
+.phase-list{font-size:11px;line-height:1.65;color:#43516b}
+.role-chip{font-size:10px}
+.module-meta{font-size:10px;color:#5f6c83}
+.module-card h4{font-size:14px}
+.module-project{font-size:11px;color:#43516b}
+.topic-chip{font-size:9px}
+.module-check{font-size:11px;color:#43516b}
+.history-row b{font-size:12px;color:#263550}
+.history-row small{font-size:10px;color:#5f6c83}
+.notif-head{font-size:12px;color:#263550}
+.notif-head button{font-size:11px}
+.notif-item{font-size:11px;color:#34425d}
+.notif-item small{font-size:10px;color:#65728a}
+.notif-empty{font-size:11px;color:#65728a}
+.guide-steps{font-size:12px;line-height:1.65;color:#43516b}
+.dialog-head h3{font-size:17px}
+.toast{font-size:12px;line-height:1.45}
+
+/* Keep the interface compact on phones without making text tiny. */
+@media(max-width:700px){
+  body{font-size:14px}
+  .subhead{font-size:13px}
+  .hero-copy p{font-size:12px}
+  .metric-top{font-size:11px}
+  .metric-value{font-size:25px}
+  .panel{padding:16px}
+  .form-grid label,.learning-form-row label{font-size:12px}
+  .skill-row label{font-size:12px}
+  .empty-state p{font-size:11px}
+}
