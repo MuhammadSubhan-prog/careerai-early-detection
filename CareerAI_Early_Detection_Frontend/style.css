@@ -350,3 +350,95 @@ body{font-size:15px;color:#263650}
   .form-grid label,.learning-form-row label,.skill-row label{font-size:12px}
   .empty-state p{font-size:12px}
 }
+
+
+/* =========================================================
+   Final typography coverage — every CareerAI workspace tab
+   Overview • Early Detection • Skill Analyzer • Career Path
+   • Learning Hub. Small metadata labels remain intentionally
+   compact; all reading copy uses a comfortable text scale.
+   ========================================================= */
+body{font-size:15px}
+p{font-size:13px;line-height:1.65;color:#465773}
+small{font-size:11px;color:#53627b}
+label{font-size:13px;color:#344560}
+input,select,textarea{font-size:12px;color:#263650}
+button{font-size:12px}
+
+/* Overview */
+footer{font-size:11px;color:#53627b;line-height:1.5}
+.metric-top{font-size:13px}
+.metric-value{font-size:29px}
+.metric-foot{font-size:12px}
+.rec-number{font-size:11px}
+.recommend-item b{font-size:13px}
+.recommend-item small{font-size:11px}
+.alert-row b{font-size:12px}
+.alert-row small{font-size:11px}
+
+/* Early Detection */
+.hero-tag{font-size:10px}
+.hero-copy p{font-size:13px;line-height:1.7}
+.skills-heading h3{font-size:16px}
+.skills-heading p{font-size:12px}
+.skill-row label{font-size:13px}
+.skill-row select{font-size:11px}
+.early-skill-add-row input{font-size:12px}
+.early-add-skill-btn{font-size:12px}
+.scale-note{font-size:11px}
+.form-note{font-size:11px}
+
+/* Skill Analyzer */
+.custom-skill-row input,.custom-skill-row select{font-size:12px}
+.skill-bar-top{font-size:12px}
+.skill-rating-select{font-size:12px}
+.remove-benchmark-btn{font-size:11px}
+.gap-score-card small{font-size:11px}
+.gap-score-card strong{font-size:22px}
+.gap-insight-section h4{font-size:13px}
+.gap-insight-section li{font-size:12px;line-height:1.65}
+.benchmark-top b{font-size:13px}
+.badge{font-size:10px}
+.benchmark-meta{font-size:12px}
+.benchmark-advice{font-size:13px}
+
+/* Career Path */
+.role-chip{font-size:11px}
+.phase-head b{font-size:13px}
+.phase-time{font-size:11px}
+.phase-focus{font-size:13px;line-height:1.65}
+.phase-list{font-size:12px;line-height:1.7}
+
+/* Learning Hub */
+.learning-form-row label{font-size:13px}
+.learning-form-row input,.learning-form-row select{font-size:12px}
+.module-meta{font-size:11px}
+.module-card h4{font-size:15px}
+.module-project{font-size:12px;line-height:1.65}
+.topic-chip{font-size:10px}
+.module-check{font-size:12px}
+
+/* Shared workspace components */
+.workspace-label{font-size:11px}
+.step-label,.eyebrow{font-size:11px}
+.crumb{font-size:13px}
+.status{font-size:13px}
+.profile b{font-size:12px}
+.profile small{font-size:11px}
+.help-card b{font-size:14px}
+.help-card p{font-size:13px}
+.help-card button{font-size:12px}
+.notif-head{font-size:13px}
+.notif-head button{font-size:12px}
+.notif-item{font-size:12px;line-height:1.55}
+.notif-item small{font-size:11px}
+.notif-empty{font-size:12px}
+.guide-steps{font-size:13px;line-height:1.7}
+.dialog-head h3{font-size:17px}
+.toast{font-size:13px}
+
+/* Keep the dark hero copy and accent chips high contrast. */
+.float-card b{font-size:11px}
+.float-card small{font-size:10px;color:#465773}
+.art-core small{font-size:10px}
+.demo-pill{font-size:10px}
