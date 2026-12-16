@@ -891,11 +891,23 @@ document
     btn.textContent = "Generating roadmap...";
 
     try {
+      const ratedSkills = state.skills
+        .filter((skill) =>
+          Number.isInteger(Number(skill.rating)) &&
+          Number(skill.rating) >= 1 &&
+          Number(skill.rating) <= 5
+        )
+        .map((skill) => ({
+          name: skill.name.trim(),
+          rating: Number(skill.rating),
+        }));
+
       const data = await postJson("/api/career-path", {
         education,
         field,
         career,
         experience,
+        skills: ratedSkills,
       });
       const res = data.result;
       const out = document.getElementById("cpResults");
@@ -904,7 +916,7 @@ document
 
       const summary = document.createElement("div");
       summary.className = "ai-summary";
-      summary.textContent = res.market_note;
+      summary.textContent = res.positioning_note || "This roadmap is based on the profile and rated skills you provided.";
       out.appendChild(summary);
 
       const tags = document.createElement("div");
@@ -917,7 +929,9 @@ document
       });
       out.appendChild(tags);
 
-      (res.phases || []).forEach((p) => {
+      (res.phases || []).filter((p) =>
+        p && p.phase && p.duration && p.focus && Array.isArray(p.milestones)
+      ).forEach((p) => {
         const card = document.createElement("div");
         card.className = "phase-card";
         const head = document.createElement("div");
