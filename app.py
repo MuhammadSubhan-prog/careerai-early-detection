@@ -885,7 +885,12 @@ def _personalize_skill_analyzer(
                 "Keep it in your profile when it is relevant to a specific job description."
             )
         else:
-            status = "Strong" if gap <= 0 else ("Developing" if gap == 1 else "Priority Gap")
+            status = (
+                "Above target" if gap < 0
+                else "Meets target" if gap == 0
+                else "Developing" if gap == 1
+                else "Priority Gap"
+            )
             title, detail = _skill_action(payload.career, item["name"], item["family"])
             advice = f"{title}. {detail}"
         benchmark = SkillBenchmark(
@@ -1539,8 +1544,8 @@ def skill_analyzer():
         "than one year, normally 3 for core skills; for 1-3 years, normally 3-4; for 3+ years, normally 4 for core skills. "
         "Use 5 only when expert-level capability is genuinely central to this specific role. Do not set every target to 5. "
         "Prioritize role-critical skills over generic soft skills.\n\n"
-        "For each skill, status must follow this exact rule: Strong if current_rating >= target_rating; Developing if "
-        "the gap is exactly one point; Priority Gap if the gap is two or more points. The backend will verify these labels. "
+        "For each skill, use status Above target when current_rating > target_rating; Meets target when equal; Developing if "
+        "the gap is exactly one point; Priority Gap if the gap is two or more points. Optional and unmapped skills must use "
         "Each advice sentence must name a concrete exercise or task for this skill, a small artifact/output, and a check "
         "that demonstrates progress. Avoid generic phrases like 'practice regularly' or 'gain more experience'.\n\n"
         "career_match_percent must be a cautious 0-100 estimate based on the supplied ratings, target expectations, "
