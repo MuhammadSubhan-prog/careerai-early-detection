@@ -789,7 +789,7 @@ document
       const scoreGrid = document.createElement("div");
       scoreGrid.className = "gap-score-grid";
       [
-        ["Job readiness", res.job_readiness_score, "/100"],
+        ["Self-rated skill score", res.job_readiness_score, "/100"],
         ["Career match", res.career_match_percent, "%"],
         ["Priority gaps", (res.priority_gaps || []).length, ""],
       ].forEach(([label, value, suffix]) => {
@@ -803,6 +803,12 @@ document
         scoreGrid.appendChild(card);
       });
       out.appendChild(scoreGrid);
+
+      const scoreNote = document.createElement("p");
+      scoreNote.className = "score-note";
+      scoreNote.textContent =
+        "Weighted score from your self-reported ratings for role-relevant skills; it is not a practical exam or validated hiring-readiness test.";
+      out.appendChild(scoreNote);
 
       const addInsightSection = (headingText, items, kind) => {
         const section = document.createElement("section");
@@ -829,7 +835,7 @@ document
         out.appendChild(section);
       };
 
-      addInsightSection("Your strongest skills", res.strengths, "gap-strengths");
+      addInsightSection("Skills meeting current targets", res.strengths, "gap-strengths");
       addInsightSection("Skills to improve first", res.priority_gaps, "gap-priorities");
       addInsightSection("Your 30-day action plan", res.roadmap_30_days, "gap-roadmap");
       addInsightSection("Your 60-day growth plan", res.roadmap_60_days, "gap-roadmap");
@@ -844,11 +850,17 @@ document
         title.textContent = b.skill;
         const badge = document.createElement("span");
         const cls =
-          b.status === "Strong"
+          b.status === "Above target"
             ? "strong"
-            : b.status === "Developing"
-              ? "developing"
-              : "gap";
+            : b.status === "Meets target"
+              ? "meets"
+              : b.status === "Developing"
+                ? "developing"
+                : b.status === "Priority Gap"
+                  ? "gap"
+                  : b.status === "Optional"
+                    ? "optional"
+                    : "unmapped";
         badge.className = `badge ${cls}`;
         badge.textContent = b.status;
         top.append(title, badge);
