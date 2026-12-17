@@ -95,9 +95,29 @@ class PersonalizationRegressionTests(unittest.TestCase):
 
         self.assertEqual([b.skill for b in updated.benchmarks], [s.name for s in payload.skills])
         for benchmark in updated.benchmarks:
+            item = next(skill for skill in payload.skills if skill.name == benchmark.skill)
             gap = benchmark.target_rating - benchmark.current_rating
-            expected = "Strong" if gap <= 0 else ("Developing" if gap == 1 else "Priority Gap")
+            from app import _skill_family, _role_skill_items
+            category = next(
+                entry["category"]
+                for entry in _role_skill_items(payload.career, [item])
+            )
+            if category == "optional":
+                expected = "Optional"
+            elif category is None:
+                expected = "Not mapped"
+            elif gap < 0:
+                expected = "Above target"
+            elif gap == 0:
+                expected = "Meets target"
+            elif gap == 1:
+                expected = "Developing"
+            else:
+                expected = "Priority Gap"
             self.assertEqual(benchmark.status, expected)
+        figma = next(item for item in updated.benchmarks if item.skill == "Figma")
+        self.assertEqual(figma.status, "Optional")
+        self.assertTrue(any("Figma" not in gap.skill for gap in updated.priority_gaps))
         self.assertTrue(updated.priority_gaps)
         self.assertTrue(all(g.skill in [s.name for s in payload.skills] for g in updated.priority_gaps))
         self.assertGreaterEqual(len(updated.roadmap_30_days), 3)
