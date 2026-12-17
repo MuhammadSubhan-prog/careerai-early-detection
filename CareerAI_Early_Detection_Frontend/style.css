@@ -927,3 +927,15 @@ footer{padding-top:25px;padding-bottom:8px}
   min-width:0 !important;
   grid-column:1 / -1 !important;
 }
+
+
+/* Skill Analyzer: distinguish benchmark attainment from skill mastery. */
+.badge.meets{background:#edf3ff;color:#476bb5}
+.badge.optional{background:#f3f1f8;color:#746d88}
+.badge.unmapped{background:#f1f3f6;color:#687387}
+.score-note{
+  margin:8px 2px 14px;
+  color:#69758b;
+  font-size:11px;
+  line-height:1.5;
+}
