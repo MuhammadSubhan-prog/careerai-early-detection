@@ -725,9 +725,19 @@ def _personalize_early_analysis(payload: CareerAssessmentRequest, analysis: Care
     # against the full 5-point scale; career match reflects ratings relative
     # to the role-calibrated target. Core skills carry more weight than support
     # or optional tools, so optional design tools do not dominate unrelated roles.
-    weights = {"core": 3, "supporting": 2, "optional": 1, None: 1}
+    # Score only mapped core/supporting capabilities. Optional tools such as
+    # Figma must not increase or decrease a candidate's fit for an unrelated role.
+    weights = {"core": 3, "supporting": 2}
+    role_scored = [
+        item for item in submitted
+        if item["category"] in ("core", "supporting")
+    ]
+    if not role_scored:
+        role_scored = submitted
+        weights = {"core": 1, "supporting": 1, "optional": 1, None: 1}
+
     all_scored = []
-    for item in submitted:
+    for item in role_scored:
         item_target = _experience_target(item["category"], payload.experience)
         all_scored.append({
             **item,
@@ -777,6 +787,27 @@ def _role_skill_items(career: str, skills: List[SkillInput]):
             "category": category,
         })
     return items
+
+
+def _current_skill_score(career: str, skills: List[SkillInput]) -> int:
+    """Return a role-weighted self-rating score, not a validated readiness test."""
+    items = _role_skill_items(career, skills)
+    relevant = [
+        item for item in items
+        if item["category"] in ("core", "supporting")
+    ]
+    if not relevant:
+        relevant = items
+        weights = {"core": 1, "supporting": 1, "optional": 1, None: 1}
+    else:
+        weights = {"core": 3, "supporting": 2}
+
+    total_weight = sum(weights.get(item["category"], 1) for item in relevant)
+    achieved = sum(
+        item["rating"] * weights.get(item["category"], 1)
+        for item in relevant
+    )
+    return round((achieved / (5 * total_weight)) * 100) if total_weight else 0
 
 
 def _experience_target(category: str | None, experience: str, fallback: int = 3) -> int:
@@ -839,9 +870,24 @@ def _personalize_skill_analyzer(
         fallback_target = ai_benchmark.target_rating if ai_benchmark else 3
         target = _experience_target(item["category"], payload.experience, fallback_target)
         gap = target - item["rating"]
-        status = "Strong" if gap <= 0 else ("Developing" if gap == 1 else "Priority Gap")
-        title, detail = _skill_action(payload.career, item["name"], item["family"])
-        advice = f"{title}. {detail}"
+        if item["category"] == "optional":
+            status = "Optional"
+            advice = (
+                f"{item['name']} is an optional tool for many {payload.career} roles. "
+                "It is excluded from core role-fit scoring and priority-gap counts. "
+                "Develop it when a target job description or chosen specialization specifically requires it."
+            )
+        elif item["category"] is None:
+            status = "Not mapped"
+            advice = (
+                f"{item['name']} has no curated core/supporting benchmark for {payload.career}. "
+                "It is not treated as a confirmed role requirement or included in role-fit scoring. "
+                "Keep it in your profile when it is relevant to a specific job description."
+            )
+        else:
+            status = "Strong" if gap <= 0 else ("Developing" if gap == 1 else "Priority Gap")
+            title, detail = _skill_action(payload.career, item["name"], item["family"])
+            advice = f"{title}. {detail}"
         benchmark = SkillBenchmark(
             skill=item["name"],
             current_rating=item["rating"],
@@ -902,12 +948,16 @@ def _personalize_skill_analyzer(
             "Use the first priority-gap exercise to establish a practical baseline."
         ]
 
-    weighted_total = 0
-    weighted_achieved = 0
-    for item in normalized_items:
-        weight = {"core": 3, "supporting": 2, "optional": 1, None: 1}[item["category"]]
-        weighted_total += item["target"] * weight
-        weighted_achieved += min(item["rating"], item["target"]) * weight
+    # Career match compares role-relevant ratings with role/experience targets.
+    # Optional and unmapped tools are not used as evidence of fit for this role.
+    weighted_total = sum(
+        item["target"] * {"core": 3, "supporting": 2}[item["category"]]
+        for item in role_relevant
+    )
+    weighted_achieved = sum(
+        min(item["rating"], item["target"]) * {"core": 3, "supporting": 2}[item["category"]]
+        for item in role_relevant
+    )
     match_percent = round((weighted_achieved / weighted_total) * 100) if weighted_total else 0
 
     if priority_gaps:
@@ -924,10 +974,24 @@ def _personalize_skill_analyzer(
             f"benchmarks for {payload.career}. These are self-reported ratings, not practical test results."
         )
 
-    action_items = sorted(
+    ranked_action_candidates = sorted(
         [item for item in role_relevant if item["family"] in ROLE_ACTIONS.get(role, {})],
         key=_skill_priority_order,
-    )[:4]
+    )
+    action_items = []
+    seen_action_families = set()
+    seen_action_titles = set()
+    for item in ranked_action_candidates:
+        family = item["family"]
+        title, _ = _skill_action(payload.career, item["name"], family)
+        title_key = title.casefold().strip()
+        if family in seen_action_families or title_key in seen_action_titles:
+            continue
+        action_items.append(item)
+        seen_action_families.add(family)
+        seen_action_titles.add(title_key)
+        if len(action_items) >= 4:
+            break
 
     roadmap_30 = []
     roadmap_60 = []
@@ -1497,16 +1561,12 @@ def skill_analyzer():
 
     result = _personalize_skill_analyzer(payload, result)
 
-    # Readiness is calculated from the final, role-calibrated submitted benchmarks.
-    target_points = sum(item.target_rating for item in result.benchmarks)
-    achieved_points = sum(
-        min(item.current_rating, item.target_rating) for item in result.benchmarks
-    )
-    readiness_score = (
-        round((achieved_points / target_points) * 100) if target_points else 0
-    )
+    # A self-rating score is the weighted current skill level on a 5-point
+    # scale. Career match is separately calculated against role-specific targets.
     result_data = result.model_dump()
-    result_data["job_readiness_score"] = readiness_score
+    result_data["job_readiness_score"] = _current_skill_score(
+        payload.career, payload.skills
+    )
     return jsonify({"model": GEMINI_MODEL, "result": result_data})
 
 
