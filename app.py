@@ -201,7 +201,7 @@ class SkillBenchmark(BaseModel):
     skill: str = Field(description="Name of the skill.")
     current_rating: int = Field(ge=1, le=5)
     target_rating: int = Field(ge=1, le=5, description="Expected rating for the target career.")
-    status: Literal["Strong", "Developing", "Priority Gap", "Optional", "Not mapped"]
+    status: Literal["Above target", "Meets target", "Developing", "Priority Gap", "Optional", "Not mapped"]
     advice: str = Field(description="Concrete 1-sentence improvement tip.")
 
 
