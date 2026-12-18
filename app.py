@@ -1572,7 +1572,7 @@ def _personalize_learning_hub(
                         "running total with the overall sales total."
                     ),
                     study_topics=[
-                        "Use OVER with PARTITION BY and ORDER BY.",
+                        "Use SQL window functions with OVER, PARTITION BY, and ORDER BY.",
                         "Apply ROW_NUMBER and RANK to grouped business questions.",
                         "Calculate running totals with SUM OVER.",
                         "Validate window results against GROUP BY summaries.",
