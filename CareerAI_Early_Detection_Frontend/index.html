@@ -189,13 +189,33 @@
 
       <!-- CAREER PATH TAB -->
       <section class="tab-view" id="view-career-path" hidden>
-        <div class="welcome-row">
-          <div><div class="eyebrow"><span class="spark">✦</span> STEP-BY-STEP ROADMAP</div><h1>Career <span>Path</span></h1><p class="subhead">Build a structured 3-phase progression plan from your current background to your target role.</p></div>
+        <div class="welcome-row career-path-hero">
+          <div class="career-path-hero-copy">
+            <div class="eyebrow"><span class="spark">✦</span> YOUR NEXT THREE MILESTONES</div>
+            <h1>Build your next <span>career move.</span></h1>
+            <p class="subhead">Turn your education, experience and rated skills into a practical roadmap with clear actions and evidence to build.</p>
+            <div class="career-path-hero-tags" aria-label="Roadmap stages">
+              <span><b>01</b> Build foundations</span>
+              <span><b>02</b> Create portfolio proof</span>
+              <span><b>03</b> Prepare your evidence</span>
+            </div>
+          </div>
+          <div class="career-path-hero-visual" aria-hidden="true">
+            <div class="career-path-orbit orbit-one"></div>
+            <div class="career-path-orbit orbit-two"></div>
+            <div class="career-path-route">
+              <div class="career-path-route-node"><b>01</b><span>FOUNDATION</span></div>
+              <div class="career-path-route-line"></div>
+              <div class="career-path-route-node"><b>02</b><span>PORTFOLIO</span></div>
+              <div class="career-path-route-line"></div>
+              <div class="career-path-route-node"><b>03</b><span>PROGRESSION</span></div>
+            </div>
+          </div>
         </div>
 
-        <div class="lower-grid">
-          <section class="panel">
-            <div class="panel-title"><div><span class="step-label">ROADMAP INPUTS</span><h3>Your direction</h3><p>Synced with your profile — customize any field to explore another path.</p></div><span class="panel-icon">◎</span></div>
+        <div class="lower-grid career-path-layout">
+          <section class="panel career-path-input-panel">
+            <div class="panel-title"><div><span class="step-label">STEP 01 · YOUR PROFILE</span><h3>Set your career direction</h3><p>These details shape the roadmap. Your saved skill ratings are included automatically.</p></div><span class="panel-icon">◎</span></div>
             <form id="careerPathForm">
               <div class="form-grid">
                 <label>Education level<select id="cpEducation" required><option>Intermediate</option><option selected>Undergraduate</option><option>Graduate</option><option>Postgraduate</option><option>Other</option></select></label>
@@ -207,9 +227,9 @@
             </form>
           </section>
 
-          <section class="panel">
-            <div class="panel-title"><div><span class="step-label">PROGRESSION PLAN</span><h3>3-phase roadmap</h3><p>Experience-informed role options, practical milestones, and evidence to build.</p></div><span class="panel-icon">↗</span></div>
-            <div id="cpResults" class="empty-state"><div class="empty-illustration">◎</div><b>No roadmap generated yet</b><p>Click "Generate career roadmap" to build a personalized 3-phase plan.</p></div>
+          <section class="panel career-path-results-panel">
+            <div class="panel-title"><div><span class="step-label">STEP 02 · YOUR PROGRESSION PLAN</span><h3>Your 3-phase roadmap</h3><p>Practical milestones, suggested role directions and evidence you can show.</p></div><span class="panel-icon">↗</span></div>
+            <div id="cpResults" class="empty-state"><div class="empty-illustration">◎</div><b>Your roadmap will appear here</b><p>Complete your profile above, then generate a practical plan built around your target role and rated skills.</p></div>
           </section>
         </div>
       </section>
