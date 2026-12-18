@@ -941,6 +941,12 @@ document
       });
       out.appendChild(tags);
 
+      const roleNote = document.createElement("p");
+      roleNote.className = "roadmap-note";
+      roleNote.textContent =
+        "These are suggested progression options based on your selected experience level, not a guarantee of eligibility or a live vacancy forecast. Review each job description before applying.";
+      out.appendChild(roleNote);
+
       (res.phases || []).filter((p) =>
         p && p.phase && p.duration && p.focus && Array.isArray(p.milestones)
       ).forEach((p) => {
