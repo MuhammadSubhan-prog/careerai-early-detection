@@ -314,33 +314,33 @@ def _role_guidance(career: str) -> str:
 ROLE_SKILL_GROUPS = {
     "software developer": {
         "core": {"programming", "problem_solving"},
-        "supporting": {"data_analysis", "teamwork", "communication", "digital_literacy"},
+        "supporting": {"data_analysis", "sql", "teamwork", "communication", "digital_literacy"},
         "optional": {"design_tool"},
     },
     "data analyst": {
-        "core": {"data_analysis", "programming", "problem_solving"},
+        "core": {"data_analysis", "programming", "problem_solving", "sql"},
         "supporting": {"communication", "teamwork", "digital_literacy"},
         "optional": {"design_tool"},
     },
     "ui/ux designer": {
         "core": {"design_tool", "communication", "problem_solving"},
         "supporting": {"teamwork", "digital_literacy", "data_analysis"},
-        "optional": {"programming"},
+        "optional": {"programming", "sql"},
     },
     "digital marketer": {
         "core": {"communication", "data_analysis", "digital_literacy", "digital_marketing"},
         "supporting": {"problem_solving", "teamwork"},
-        "optional": {"design_tool", "programming"},
+        "optional": {"design_tool", "programming", "sql"},
     },
     "cybersecurity analyst": {
         "core": {"problem_solving", "digital_literacy", "programming", "cybersecurity_fundamentals"},
         "supporting": {"data_analysis", "communication", "teamwork"},
-        "optional": {"design_tool"},
+        "optional": {"design_tool", "sql"},
     },
     "business analyst": {
         "core": {"communication", "problem_solving", "data_analysis"},
         "supporting": {"teamwork", "digital_literacy"},
-        "optional": {"programming", "design_tool"},
+        "optional": {"programming", "design_tool", "sql"},
     },
 }
 
@@ -357,6 +357,8 @@ def _skill_family(skill_name: str) -> str | None:
         return "problem_solving"
     if any(term in name for term in ("python", "programming", "coding", "software development", "javascript", "react", "java", "c++", "git", "version control", "api development")):
         return "programming"
+    if re.search(r"\\bsql\\b|structured query language", name, re.IGNORECASE):
+        return "sql"
     if any(term in name for term in ("data", "analytics", "sql", "spreadsheet", "excel", "tableau", "power bi", "reporting", "google analytics")):
         return "data_analysis"
     if any(term in name for term in ("team", "collaboration", "stakeholder coordination")):
@@ -384,8 +386,10 @@ ROLE_SKILL_CONTEXT = {
         "teamwork": "using code reviews and shared version-control workflows",
         "communication": "explaining technical decisions and documenting implementation",
         "digital_literacy": "using development environments and collaboration tools effectively",
+        "sql": "querying relational application data and verifying joins, constraints, and transaction results",
     },
     "data analyst": {
+        "sql": "querying, joining, aggregating, and validating relational datasets for analysis",
         "data_analysis": "cleaning data, querying it, interpreting measures, and communicating findings",
         "programming": "using Python or similar tools to prepare and analyse datasets",
         "problem_solving": "checking data quality and investigating unexpected results",
@@ -456,6 +460,10 @@ ROLE_ACTIONS = {
             "Debug a reproducible software defect",
             "Choose a small failing test or documented bug, reproduce it, write down the observed and expected behaviour, fix the root cause, and add a regression test that fails before the fix and passes after it."
         ),
+        "sql": (
+            "Query and validate an application's relational data",
+            "Use a sample application database with related tables. Write parameterized SELECT and JOIN queries for one feature, handle empty results safely, and verify that the result count and key fields match the source records. Save the query and a short test note."
+        ),
         "data_analysis": (
             "Inspect and query a small application dataset",
             "Load a sample dataset, write a query or script that answers one specific question, and record the result. Verify the output with a second query or a manually checked sample."
@@ -474,6 +482,10 @@ ROLE_ACTIONS = {
         ),
     },
     "data analyst": {
+        "sql": (
+            "Write and validate SQL queries for a business question",
+            "Use a relational practice database with Customers, Orders, OrderItems, and Products. Write queries with SELECT, WHERE, JOIN, GROUP BY, and HAVING to answer a stated business question. Save the SQL script and result table; verify join keys, row counts, and totals against an independent query."
+        ),
         "data_analysis": (
             "Complete a small end-to-end data analysis",
             "Use a public or clearly labelled practice CSV. Clean missing or inconsistent values, calculate three relevant measures, create one chart, and write three evidence-based findings. Check that every finding can be traced to a query or calculation."
@@ -1293,6 +1305,7 @@ ROLE_LEARNING_TOPICS = {
     "communication": ["Role-specific task and audience", "Message or explanation structure", "Draft, review, and revise", "Clarity and evidence checklist"],
     "problem_solving": ["Define expected versus observed behaviour", "Break the task into testable steps", "Compare possible causes or approaches", "Verify the fix or decision with evidence"],
     "programming": ["Inputs, outputs, and edge cases", "Implementation structure and error handling", "Testing with normal and invalid cases", "Readable code and run instructions"],
+    "sql": ["Relational tables, primary keys, and foreign keys", "SELECT, WHERE, and sorting", "JOIN, GROUP BY, and aggregate functions", "Data-quality checks and query-result validation"],
     "data_analysis": ["Define the question and measures", "Clean and validate source data", "Calculate and visualize the result", "Explain findings and limitations"],
     "teamwork": ["Clarify roles and shared outcome", "Prepare a review or handoff artifact", "Resolve feedback and track decisions", "Check completeness and ownership"],
     "digital_literacy": ["Choose the relevant tool workflow", "Organize files and source information", "Complete the task using a repeatable process", "Verify output and document the steps"],
