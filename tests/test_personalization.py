@@ -423,6 +423,44 @@ class PersonalizationRegressionTests(unittest.TestCase):
 
         self.assertIn("SQL rating (4/5)", updated.plan_summary)
         self.assertNotIn("Data analysis rating (2/5)", updated.plan_summary)
+        self.assertTrue(all(module.level == "Intermediate" for module in updated.modules))
+        self.assertIn("early-career", updated.plan_summary)
+        combined = " ".join(
+            module.title + " " + module.project_idea + " " + " ".join(module.study_topics)
+            for module in updated.modules
+        ).casefold()
+        self.assertIn("subqueries", combined)
+        self.assertIn("multi-table", combined)
+        self.assertIn("window", combined)
+
+    def test_learning_hub_allows_advanced_sql_for_experienced_candidate(self):
+        payload = LearningHubRequest(
+            career="Data Analyst",
+            experience="3+ years",
+            focus_area="SQL",
+            skills=[
+                SkillInput(name="Data analysis", rating=2),
+                SkillInput(name="SQL", rating=4),
+            ],
+        )
+        result = LearningHubResponse(
+            plan_summary="Generic plan.",
+            modules=[
+                {
+                    "title": f"Generic module {i}",
+                    "skill_focus": "SQL",
+                    "estimated_hours": 5,
+                    "level": "Beginner",
+                    "project_idea": "Generic project.",
+                    "study_topics": ["Topic one", "Topic two"],
+                }
+                for i in range(1, 4)
+            ],
+        )
+
+        updated = _personalize_learning_hub(payload, result)
+
+        self.assertIn("SQL rating (4/5)", updated.plan_summary)
         self.assertTrue(all(module.level == "Advanced" for module in updated.modules))
         combined = " ".join(
             module.title + " " + module.project_idea + " " + " ".join(module.study_topics)
