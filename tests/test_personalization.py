@@ -624,6 +624,13 @@ class PersonalizationRegressionTests(unittest.TestCase):
         self.assertIn("Complete a small end-to-end data analysis", advice["Data analysis"])
         self.assertIn("Build a traceable spreadsheet analysis", advice["Digital literacy"])
         self.assertIn("Write and validate SQL queries", advice["SQL"])
+
+        benchmark_by_skill = {benchmark.skill: benchmark for benchmark in updated.benchmarks}
+        self.assertEqual(benchmark_by_skill["Digital literacy"].target_rating, 2)
+        self.assertEqual(benchmark_by_skill["Digital literacy"].status, "Above target")
+        self.assertEqual(benchmark_by_skill["Python / Programming"].target_rating, 3)
+        self.assertEqual(benchmark_by_skill["Python / Programming"].status, "Meets target")
+
         self.assertEqual(
             len({advice[skill.name] for skill in skills}),
             len(skills),
