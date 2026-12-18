@@ -171,3 +171,148 @@ footer{color:#8490a6}
 #view-career-path .career-path-hero-copy,
 #view-learning-hub .learning-hero-copy{max-width:850px;width:100%}
 #view-early-detection .hero{min-height:220px}
+
+
+/* CareerAI visual design expansion — styling only; no copy, markup, or behaviour changes */
+:root{
+ --ca-ink:#17213b;--ca-muted:#64718a;--ca-purple:#7053dc;--ca-lilac:#eeeaff;
+ --ca-border:#e5e8f1;--ca-shadow:0 12px 30px rgba(34,43,82,.07);
+}
+.content{max-width:1540px}
+.section-heading{margin:28px 0 14px}
+.section-heading h3,.panel-title h3,.learning-controls-heading h3{font-size:17px;letter-spacing:-.25px}
+.section-heading p,.panel-title p{font-size:12px;color:#78839a}
+.metric-card{padding:18px 19px 15px;min-height:136px;border-radius:15px;box-shadow:var(--ca-shadow);transition:transform .2s ease,box-shadow .2s ease}
+.metric-card:hover,.module-card:hover,.panel:hover{box-shadow:0 16px 34px rgba(34,43,82,.10)}
+.metric-card:hover{transform:translateY(-2px)}
+.metric-top{font-size:11px;color:#65718a}
+.metric-value{font-size:28px;color:var(--ca-ink)}
+.metric-foot{font-size:10px;color:#77839a}
+.metric-symbol{width:32px;height:32px;border-radius:10px;font-size:17px}
+.mini-line{height:5px;margin-top:14px;background:#f0eef9}
+.panel{border-radius:15px;box-shadow:var(--ca-shadow);padding:22px}
+.panel-title{margin-bottom:18px}
+.panel-icon{width:34px;height:34px;border-radius:11px;background:#f0edff;color:#7053dc}
+.primary-btn{min-height:44px;padding:0 19px;border-radius:9px;font-size:12px;font-weight:700}
+.secondary-btn,.early-add-skill-btn{border-radius:9px}
+.form-grid input,.form-grid select,.learning-form-row input,.learning-form-row select,.custom-skill-row input,.custom-skill-row select{height:44px;border-radius:9px;font-size:12px}
+.form-grid label,.learning-form-row label{font-size:11px}
+.hero,.overview-hero,.skill-analyzer-hero,.career-path-hero,.learning-hero{
+ border-radius:18px;box-shadow:0 10px 28px rgba(49,48,105,.045)
+}
+#view-overview .overview-hero{
+ background:linear-gradient(115deg,#f2efff 0%,#f8f8ff 55%,#edf3ff 100%);
+ border:1px solid #e4e0fa;min-height:240px;padding:34px 38px;
+}
+#view-overview .overview-hero::after{
+ content:"";position:absolute;right:29%;bottom:-105px;width:310px;height:210px;
+ border:1px solid #dcd5fb;border-radius:50%;transform:rotate(-18deg);
+ box-shadow:0 0 0 24px rgba(112,83,220,.035),0 0 0 50px rgba(112,83,220,.025);
+ pointer-events:none;
+}
+#view-overview .overview-hero h1{font-size:clamp(30px,3vw,40px);letter-spacing:-1.3px}
+#view-overview .overview-hero-action{min-width:250px;border-radius:15px;padding:17px}
+#view-overview .overview-hero-mini{margin-bottom:15px}
+#view-overview .overview-hero .primary-btn{width:100%;justify-content:center}
+#view-early-detection .hero{
+ position:relative;min-height:260px;padding:34px 40px;
+ background:linear-gradient(112deg,#f1efff 0%,#f9f9ff 60%,#edf3ff 100%) !important;
+}
+#view-early-detection .hero:after{
+ content:"";position:absolute;right:8%;top:50%;transform:translateY(-50%);
+ width:230px;height:170px;border-radius:22px;
+ background:
+ radial-gradient(circle at 50% 50%,#fff 0 22%,transparent 23%),
+ linear-gradient(135deg,transparent 48%,rgba(112,83,220,.16) 49% 51%,transparent 52%),
+ radial-gradient(circle at 50% 50%,rgba(112,83,220,.12),rgba(112,83,220,.035) 68%,transparent 69%);
+ border:1px solid rgba(112,83,220,.13);
+ box-shadow:0 16px 36px rgba(72,64,145,.07);
+ pointer-events:none;
+}
+#view-early-detection .hero-copy{max-width:660px;position:relative;z-index:1}
+#view-early-detection .hero h2{font-size:clamp(27px,3vw,36px);line-height:1.2;letter-spacing:-.9px}
+#view-early-detection .hero .primary-btn{margin-top:8px}
+#view-skill-analyzer .skill-analyzer-hero,
+#view-career-path .career-path-hero,
+#view-learning-hub .learning-hero{
+ display:flex;min-height:245px;padding:32px 36px;
+ background:linear-gradient(112deg,#f1efff 0%,#fafaff 60%,#edf3ff 100%);
+ border:1px solid #e5e1f8;box-shadow:0 10px 28px rgba(49,48,105,.045);
+}
+#view-skill-analyzer .skill-analyzer-hero-copy,
+#view-career-path .career-path-hero-copy,
+#view-learning-hub .learning-hero-copy{max-width:640px}
+#view-skill-analyzer .skill-analyzer-hero h1,
+#view-career-path .career-path-hero h1,
+#view-learning-hub .learning-hero h1{font-size:clamp(30px,3vw,39px);line-height:1.15;letter-spacing:-1.1px}
+#view-skill-analyzer .skill-analyzer-hero-visual,
+#view-career-path .career-path-hero-visual,
+#view-learning-hub .learning-hero-visual{display:flex !important;flex:0 0 290px;opacity:1 !important;min-height:190px}
+#view-skill-analyzer .skill-analyzer-orbit,
+#view-career-path .career-path-orbit,
+#view-learning-hub .learning-hero-orbit{border-color:#d9d2f5}
+#view-skill-analyzer .skill-score-card,
+#view-career-path .career-path-route,
+#view-learning-hub .learning-visual-card{
+ background:#fff;border:1px solid #e5e1f5;box-shadow:0 14px 30px rgba(48,48,104,.10);
+ backdrop-filter:none;
+}
+#view-skill-analyzer .skill-score-card-top,
+#view-learning-hub .learning-visual-card-top{color:#5e4ac0}
+#view-skill-analyzer .skill-score-row{color:#58647d}
+#view-skill-analyzer .skill-score-row b{color:#7053dc}
+#view-skill-analyzer .skill-score-meter{background:#eeeaff}
+#view-skill-analyzer .skill-score-meter i{background:linear-gradient(90deg,#8064e8,#a18cf1)}
+#view-career-path .career-path-route-node b{background:#eeeaff;color:#7053dc;border:1px solid #ddd5ff}
+#view-career-path .career-path-route-node span{color:#5c6680}
+#view-career-path .career-path-route-line{background:#dcd5f7}
+#view-learning-hub .learning-visual-row{color:#44516b}
+#view-learning-hub .learning-visual-row b{background:#eeeaff;color:#7053dc}
+#view-learning-hub .learning-visual-row small{color:#7053dc}
+#view-learning-hub .learning-visual-progress{background:#eeeaff}
+#view-learning-hub .learning-visual-progress i{background:linear-gradient(90deg,#8064e8,#a18cf1)}
+.skill-analyzer-layout,.career-path-layout{align-items:start;gap:18px}
+.skill-bars{display:grid;gap:10px}
+.skill-bar-item{padding:13px 14px;border:1px solid #e9eaf3;border-radius:11px;background:#fff}
+.skill-bar-top{font-size:11px;color:#35415c}
+.skill-bar-track{height:8px;background:#f0eef9;border-radius:10px}
+.skill-bar-fill{background:linear-gradient(90deg,#7658e3,#a18cf1)}
+.benchmark-row{padding:14px 2px}
+.benchmark-top b{font-size:12px;color:#27334d}
+.badge{font-size:9px;padding:5px 9px}
+.phase-card{padding:16px;border-radius:12px;background:linear-gradient(135deg,#fff,#fbfaff);border-color:#e8e5f5}
+.phase-head b{font-size:12px;color:#28344e}
+.phase-list{font-size:11px;line-height:1.75}
+.roadmap-tags{gap:7px}
+#view-learning-hub .learning-controls{padding:23px;border-radius:15px}
+#view-learning-hub .modules-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#view-learning-hub .module-card{padding:19px;border-radius:14px;border-color:#e6e7f0;box-shadow:0 8px 22px rgba(34,43,82,.045);transition:transform .2s ease,box-shadow .2s ease}
+#view-learning-hub .module-card:hover{transform:translateY(-3px)}
+#view-learning-hub .module-card h4{font-size:15px;color:#202b48}
+#view-learning-hub .module-meta{font-size:10px}
+#view-learning-hub .module-project{font-size:11px;background:#f7f5ff;border:1px solid #efebff}
+#view-learning-hub .topic-chip{font-size:9px;padding:5px 9px}
+#view-learning-hub .module-check{font-size:11px}
+#view-learning-hub .learning-controls-foot{font-size:11px}
+.empty-state{border:1px dashed #dedaf2;border-radius:13px;background:#fbfaff;padding:28px}
+.empty-illustration{background:#eeeaff;color:#7053dc}
+@media(max-width:1050px){
+ #view-skill-analyzer .skill-analyzer-hero-visual,
+ #view-career-path .career-path-hero-visual,
+ #view-learning-hub .learning-hero-visual{flex-basis:230px}
+}
+@media(max-width:760px){
+ #view-overview .overview-hero{padding:25px 22px;min-height:0}
+ #view-overview .overview-hero-action{min-width:0;width:100%}
+ #view-overview .overview-hero::after{display:none}
+ #view-early-detection .hero{padding:25px 22px;min-height:0}
+ #view-early-detection .hero:after{display:none}
+ #view-skill-analyzer .skill-analyzer-hero,
+ #view-career-path .career-path-hero,
+ #view-learning-hub .learning-hero{padding:25px 22px;min-height:0}
+ #view-skill-analyzer .skill-analyzer-hero-visual,
+ #view-career-path .career-path-hero-visual,
+ #view-learning-hub .learning-hero-visual{display:none !important}
+ #view-learning-hub .modules-grid{grid-template-columns:1fr}
+ .panel{padding:17px}
+}
