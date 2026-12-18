@@ -345,5 +345,44 @@ class PersonalizationRegressionTests(unittest.TestCase):
         self.assertEqual(len({module.title for module in updated.modules}), len(updated.modules))
 
 
+    def test_learning_hub_sql_focus_creates_distinct_data_analyst_sql_modules(self):
+        payload = LearningHubRequest(
+            career="Data Analyst",
+            experience="Beginner / Student",
+            focus_area="SQL",
+            skills=[],
+        )
+        result = LearningHubResponse(
+            plan_summary="Generic plan.",
+            modules=[
+                {
+                    "title": f"Generic module {i}",
+                    "skill_focus": "SQL",
+                    "estimated_hours": 5,
+                    "level": "Beginner",
+                    "project_idea": "Generic project.",
+                    "study_topics": ["Topic one", "Topic two"],
+                }
+                for i in range(1, 4)
+            ],
+        )
+
+        updated = _personalize_learning_hub(payload, result)
+
+        self.assertEqual(len(updated.modules), 3)
+        self.assertEqual(len({module.title for module in updated.modules}), 3)
+        self.assertTrue(all(module.skill_focus == "SQL" for module in updated.modules))
+        self.assertIn("starter plan", updated.plan_summary.casefold())
+        combined = " ".join(
+            [module.title + " " + module.project_idea + " " + " ".join(module.study_topics)
+             for module in updated.modules]
+        ).casefold()
+        self.assertIn("where", combined)
+        self.assertIn("join", combined)
+        self.assertIn("group by", combined)
+        self.assertIn("null", combined)
+        self.assertIn("sqlite", combined)
+
+
 if __name__ == "__main__":
     unittest.main()
