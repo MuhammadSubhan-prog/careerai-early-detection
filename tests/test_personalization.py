@@ -532,6 +532,11 @@ class PersonalizationRegressionTests(unittest.TestCase):
         sql_benchmark = next(item for item in skill.benchmarks if item.skill == "SQL")
         self.assertEqual(sql_benchmark.status, "Developing")
         self.assertEqual(sql_benchmark.target_rating, 3)
+        # The Early Detection dashboard and Skill Analyzer must use the same
+        # role-weighted self-rating score and career-match calculation.
+        from app import _current_skill_score
+        self.assertEqual(early.readiness_score, _current_skill_score("Data Analyst", skills))
+        self.assertEqual(early.career_match_percent, skill.career_match_percent)
 
         path_payload = CareerPathRequest(
             education="Undergraduate",
