@@ -1054,3 +1054,40 @@ footer{padding-top:25px;padding-bottom:8px}
 @media(max-width:1050px){.overview-hero-art{right:1%;width:30%;opacity:.8}.overview-feature-grid{grid-template-columns:1fr}}
 @media(max-width:700px){.overview-hero{padding:24px 20px;min-height:230px}.overview-hero-art{right:-35px;opacity:.22;width:58%;min-width:190px}.overview-hero-copy{max-width:100%}.overview-hero h1{font-size:27px}.overview-hero-actions{flex-wrap:wrap}.readiness-content{gap:14px;padding-left:0;padding-right:0}.readiness-ring{width:116px;height:116px;flex-basis:116px}.readiness-ring strong{font-size:25px}.overview-quick-grid{grid-template-columns:1fr}.journey-steps{grid-template-columns:repeat(2,1fr);row-gap:18px}.journey-steps:before{display:none}}
 @media(prefers-reduced-motion:reduce){.hero-float,.readiness-ring{animation:none}.overview-quick-item,.overview-secondary-btn{transition:none}}
+
+
+/* Approved Early Detection visual refresh — existing assessment IDs and logic retained */
+#view-early-detection .welcome-row{margin-bottom:16px}
+#view-early-detection .welcome-row h1{font-size:32px;letter-spacing:-1px}
+#view-early-detection .hero{border:1px solid #e9e0ff;border-radius:18px;background:linear-gradient(110deg,#f5f0ff 0%,#eee7ff 58%,#e5dcff 100%);box-shadow:0 8px 24px rgba(68,48,130,.045);overflow:hidden}
+#view-early-detection .hero h2{color:#192542}
+#view-early-detection .hero h2 i{color:#7654e8}
+#view-early-detection .hero-art .art-core{box-shadow:0 12px 32px rgba(100,70,190,.2)}
+#view-early-detection .updated{border:1px solid #e9e4f4;border-radius:30px;padding:8px 12px;background:#fff}
+#view-early-detection .early-progress-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;position:relative;margin:18px 0;padding:16px 14px;background:#fff;border:1px solid #ece8f7;border-radius:15px;box-shadow:0 5px 18px rgba(31,45,83,.035)}
+#view-early-detection .early-progress-steps:before{content:"";position:absolute;left:12%;right:12%;top:31px;height:2px;background:#e8e2f7}
+#view-early-detection .early-progress-step{position:relative;z-index:1;display:flex;align-items:center;flex-direction:column;gap:7px;text-align:center;color:#758099}
+#view-early-detection .early-progress-step span{width:32px;height:32px;display:grid;place-items:center;border:2px solid #ded8ee;border-radius:50%;background:#fff;color:#77819a;font-weight:700;font-size:12px}
+#view-early-detection .early-progress-step b{font-size:11px;font-weight:700}
+#view-early-detection .early-progress-step.is-current span{border-color:#7955e8;background:#7955e8;color:#fff;box-shadow:0 4px 12px rgba(121,85,232,.22)}
+#view-early-detection .early-progress-step.is-current b{color:#49328e}
+#view-early-detection .metric-card{border:1px solid #ece8f7;border-radius:15px;box-shadow:0 5px 18px rgba(31,45,83,.035);transition:transform .2s,border-color .2s,box-shadow .2s}
+#view-early-detection .metric-card:hover{transform:translateY(-2px);border-color:#d9cdfb;box-shadow:0 9px 22px rgba(77,57,145,.08)}
+#view-early-detection .panel{border:1px solid #ece8f7;border-radius:16px;box-shadow:0 5px 18px rgba(31,45,83,.035)}
+#view-early-detection .panel-title h3{color:#202b49}
+#view-early-detection #careerForm select,#view-early-detection #careerForm input{border-radius:9px;border-color:#e5e2ed;transition:border-color .2s,box-shadow .2s}
+#view-early-detection #careerForm select:focus,#view-early-detection #careerForm input:focus{border-color:#9679ed;box-shadow:0 0 0 3px rgba(121,85,232,.1);outline:none}
+#view-early-detection .primary-btn{box-shadow:0 7px 18px rgba(112,81,220,.17);transition:transform .2s,box-shadow .2s}
+#view-early-detection .primary-btn:hover{transform:translateY(-1px);box-shadow:0 10px 22px rgba(112,81,220,.23)}
+#view-early-detection .ai-summary{border:1px solid #e8ddff;border-left:4px solid #8055eb;border-radius:12px;background:linear-gradient(110deg,#f7f3ff,#fff);padding:15px;color:#3b4561;line-height:1.65}
+#view-early-detection .alert-row{border:1px solid #f0edf5;border-radius:10px;padding:11px;margin:8px 0;background:#fff}
+#view-early-detection .recommend-item{border:1px solid #efebf7;border-radius:11px;padding:12px;margin:8px 0;background:#fff;transition:border-color .2s,transform .2s}
+#view-early-detection .recommend-item:hover{border-color:#d9cdfb;transform:translateX(2px)}
+@media(max-width:700px){
+ #view-early-detection .early-progress-steps{grid-template-columns:repeat(2,1fr);row-gap:16px}
+ #view-early-detection .early-progress-steps:before{display:none}
+ #view-early-detection .welcome-row h1{font-size:27px}
+}
+@media(prefers-reduced-motion:reduce){
+ #view-early-detection .metric-card,#view-early-detection .primary-btn,#view-early-detection .recommend-item{transition:none}
+}
