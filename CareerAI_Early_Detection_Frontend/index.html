@@ -217,12 +217,13 @@
       <!-- LEARNING HUB TAB -->
       <section class="tab-view" id="view-learning-hub" hidden>
         <div class="welcome-row">
-          <div><div class="eyebrow"><span class="spark">✦</span> GUIDED PRACTICE</div><h1>Learning <span>Hub</span></h1><p class="subhead">Focused study modules and hands-on mini-projects tailored to your skill gaps.</p></div>
+          <div><div class="eyebrow"><span class="spark">✦</span> GUIDED PRACTICE</div><h1>Learning <span>Hub</span></h1><p class="subhead">Role-specific learning modules, practical projects, and clear checks to track real progress.</p></div>
         </div>
 
         <div class="panel learning-controls">
           <form id="learningHubForm" class="learning-form-row">
             <label>Target career<select id="lhCareer" required><option>Software Developer</option><option>Data Analyst</option><option>UI/UX Designer</option><option>Digital Marketer</option><option>Cybersecurity Analyst</option><option>Business Analyst</option></select></label>
+            <label>Experience level<select id="lhExperience" required><option>Beginner / Student</option><option>Less than 1 year</option><option>1–3 years</option><option>3+ years</option></select></label>
             <label>Focus area<input id="lhFocus" value="All skill gaps" placeholder="e.g. Python, SQL, Communication"></label>
             <button class="primary-btn" id="runLearningHubBtn" type="submit">Generate study plan <span>→</span></button>
           </form>
@@ -230,7 +231,7 @@
 
         <div id="lhSummary" class="ai-summary" hidden></div>
         <div id="lhModules" class="modules-grid">
-          <div class="panel empty-state full-span"><div class="empty-illustration">▤</div><b>Your study modules will appear here</b><p>Select your target career and focus area, then generate a personalized study plan.</p></div>
+          <div class="panel empty-state full-span"><div class="empty-illustration">▤</div><b>Your study modules will appear here</b><p>Select your career, experience level, and focus. Rated skills personalize the plan; without ratings, you receive a clearly labelled foundation plan.</p></div>
         </div>
       </section>
 
