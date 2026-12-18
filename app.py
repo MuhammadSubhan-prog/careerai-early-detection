@@ -1317,6 +1317,102 @@ def _personalize_learning_hub(
         if term.strip() and term.strip().casefold() not in ("all", "all skill gaps")
     ]
 
+    # SQL is a distinct, practical learning track for Data Analyst candidates.
+    # Do not collapse an explicit SQL focus into broad, repeated data-analysis tasks.
+    sql_focus = any(
+        re.search(r"\\bsql\\b|structured query language", term, re.IGNORECASE)
+        for term in focus_terms
+    )
+    if role == "data analyst" and sql_focus:
+        assessed_data_skill = next(
+            (skill for skill in payload.skills if _skill_family(skill.name) == "data_analysis"),
+            None,
+        )
+        rating = assessed_data_skill.rating if assessed_data_skill else None
+        level = (
+            "Beginner" if rating is None or rating <= 2
+            else "Intermediate" if rating == 3
+            else "Advanced"
+        )
+        if rating is None:
+            result.plan_summary = (
+                "This is a beginner SQL starter plan for a Data Analyst. No skill ratings were supplied, "
+                "so this is a learning sequence, not an assessment of your current ability. It moves from "
+                "filtering rows, to joining and aggregating tables, then validating data and reporting findings."
+            )
+        else:
+            result.plan_summary = (
+                f"This SQL plan is tailored to a Data Analyst at {payload.experience} experience level. "
+                f"Your submitted {assessed_data_skill.name} rating ({rating}/5) is used only as a "
+                "self-reported starting-level cue, not proof of practical proficiency. The three modules "
+                "progress from filtering data, to joining and aggregating tables, then validating results "
+                "and reporting evidence-based findings."
+            )
+
+        result.modules = [
+            LearningModule(
+                title="SQL foundations: select, filter, and sort records",
+                skill_focus="SQL",
+                estimated_hours=4,
+                level=level,
+                project_idea=(
+                    "Create a small SQLite practice database with an Orders table "
+                    "(order_id, customer_id, order_date, status, total_amount). Write at least six queries "
+                    "using SELECT, WHERE, AND/OR, ORDER BY, LIMIT, and DISTINCT to answer questions such as "
+                    "which orders were completed and which five orders had the highest value. Deliverable: "
+                    "a saved .sql file plus the query result tables. Check: each query returns the expected "
+                    "rows for a few records you verify manually."
+                ),
+                study_topics=[
+                    "Create a SQLite database and inspect table columns and data types.",
+                    "Write SELECT and FROM queries to choose only the required columns.",
+                    "Filter records with WHERE, comparison operators, AND, and OR.",
+                    "Sort and limit results with ORDER BY and LIMIT; remove duplicates with DISTINCT.",
+                ],
+            ),
+            LearningModule(
+                title="SQL analysis: join tables and calculate business metrics",
+                skill_focus="SQL",
+                estimated_hours=6,
+                level=level,
+                project_idea=(
+                    "Add Customers and Products tables linked to Orders. Use INNER JOIN and LEFT JOIN "
+                    "to combine records, then calculate order counts, total sales, and average order value "
+                    "with COUNT, SUM, and AVG. Group results by product category or month with GROUP BY, "
+                    "and filter grouped results with HAVING. Deliverable: a query file and a result table "
+                    "showing sales by category. Check: reconcile the overall SUM(total_amount) with the "
+                    "sum of the category totals and explain any unmatched join rows."
+                ),
+                study_topics=[
+                    "Identify primary keys, foreign keys, and the columns used in a join.",
+                    "Combine related tables with INNER JOIN and LEFT JOIN.",
+                    "Calculate COUNT, SUM, and AVG measures.",
+                    "Group results with GROUP BY and filter groups with HAVING.",
+                ],
+            ),
+            LearningModule(
+                title="SQL quality checks: validate data and report findings",
+                skill_focus="SQL",
+                estimated_hours=5,
+                level=level,
+                project_idea=(
+                    "Use the practice sales tables to check for missing customer IDs, NULL values, duplicate "
+                    "order IDs, and implausible order totals. Use IS NULL, COUNT, COUNT(DISTINCT ...), and "
+                    "CASE WHEN to document the checks. Then answer three business questions, such as monthly "
+                    "sales, repeat customers, and the highest-revenue category. Deliverable: a validation "
+                    "query file and a short report with three findings. Check: every finding must be supported "
+                    "by a saved query and reproducible result."
+                ),
+                study_topics=[
+                    "Check missing values with IS NULL and compare COUNT(*) with COUNT(column).",
+                    "Detect duplicate records with GROUP BY and HAVING COUNT(*) > 1.",
+                    "Classify records with CASE WHEN and handle missing values deliberately.",
+                    "Turn query results into three concise findings, each linked to its SQL evidence.",
+                ],
+            ),
+        ]
+        return result
+
     def category_for_family(family: str | None):
         if not family:
             return None
