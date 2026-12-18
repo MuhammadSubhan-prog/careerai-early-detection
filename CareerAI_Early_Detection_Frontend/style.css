@@ -1099,3 +1099,62 @@ footer{padding-top:25px;padding-bottom:8px}
 #view-early-detection .hero .hero-copy>p{color:#58647d!important;opacity:1!important;font-size:12px!important;font-weight:500!important;line-height:1.75!important;text-shadow:none!important}
 #view-early-detection .hero .hero-copy h2{color:#192542!important;opacity:1!important}
 #view-early-detection .hero .hero-copy h2 i{color:#7654e8!important;opacity:1!important}
+
+
+/* Approved Skill Analyzer redesign */
+#view-skill-analyzer .sa-hero{position:relative;display:flex;align-items:center;min-height:210px;margin:0 0 24px;padding:28px 34px;overflow:hidden;border:1px solid #e8e1fb;border-radius:18px;background:linear-gradient(112deg,#f6f2ff 0%,#eee8ff 58%,#e4dcff 100%)}
+#view-skill-analyzer .sa-hero-copy{position:relative;z-index:2;max-width:620px}
+#view-skill-analyzer .sa-hero-kicker{font-size:9px;font-weight:800;letter-spacing:1.6px;color:#6c56b3}
+#view-skill-analyzer .sa-hero h2{margin:12px 0 8px;font:800 clamp(25px,3vw,34px)/1.18 Manrope,sans-serif;letter-spacing:-1px;color:#192542}
+#view-skill-analyzer .sa-hero h2 span{color:#7654e8}
+#view-skill-analyzer .sa-hero-copy>p{max-width:540px;margin:0;color:#5e6981;font-size:12px;line-height:1.75}
+#view-skill-analyzer .sa-hero-points{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:15px;color:#51427f;font-size:10px;font-weight:700}
+#view-skill-analyzer .sa-hero-visual{position:absolute;right:6%;top:0;width:260px;height:100%;display:grid;place-items:center;pointer-events:none}
+#view-skill-analyzer .sa-orbit{position:absolute;border:1px solid rgba(117,84,232,.22);border-radius:50%}
+#view-skill-analyzer .sa-orbit-a{width:210px;height:105px;transform:rotate(-24deg)}
+#view-skill-analyzer .sa-orbit-b{width:170px;height:150px;transform:rotate(28deg)}
+#view-skill-analyzer .sa-hero-icon{width:78px;height:78px;display:grid;place-items:center;border-radius:25px;background:linear-gradient(145deg,#a18af4,#7051df);box-shadow:0 12px 25px rgba(93,67,183,.23);color:#fff;font-size:37px}
+#view-skill-analyzer .sa-float{position:absolute;display:grid;place-items:center;width:42px;height:34px;border:1px solid #eee8ff;border-radius:10px;background:#fff;box-shadow:0 6px 15px rgba(60,46,113,.1);color:#6f52d5;font-size:11px;font-weight:800;animation:saFloat 4s ease-in-out infinite}
+#view-skill-analyzer .sa-float-one{top:23%;left:2%}#view-skill-analyzer .sa-float-two{right:0;bottom:21%;animation-delay:-2s}
+@keyframes saFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+#view-skill-analyzer .sa-section-heading{display:flex;justify-content:space-between;align-items:center;gap:15px;margin:0 0 15px}
+#view-skill-analyzer .sa-section-heading h3{margin:5px 0 3px;font:700 19px Manrope;color:#202b49}
+#view-skill-analyzer .sa-section-heading p{margin:0;color:#78839a;font-size:11px}
+#view-skill-analyzer .sa-section-badge{padding:8px 11px;border-radius:30px;background:#f0ebff;color:#7051d4;font-size:9px;font-weight:800;letter-spacing:.6px}
+#view-skill-analyzer .sa-layout{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:start;gap:17px}
+#view-skill-analyzer .sa-config-panel,#view-skill-analyzer .sa-results-panel{border:1px solid #e9eaf2;border-radius:16px;box-shadow:0 6px 20px rgba(31,45,83,.04);padding:21px}
+#view-skill-analyzer .sa-config-panel .panel-title,#view-skill-analyzer .sa-results-panel .panel-title{margin-bottom:18px}
+#view-skill-analyzer #skillAnalyzerForm label{color:#46536e;font-size:11px;font-weight:700}
+#view-skill-analyzer #skillAnalyzerForm input,#view-skill-analyzer #skillAnalyzerForm select{min-height:41px;border:1px solid #e4e5ed;border-radius:9px;background:#fff;color:#26324d;font-size:11px;transition:border-color .2s,box-shadow .2s}
+#view-skill-analyzer #skillAnalyzerForm input:focus,#view-skill-analyzer #skillAnalyzerForm select:focus{outline:none;border-color:#9478eb;box-shadow:0 0 0 3px rgba(121,85,232,.1)}
+#view-skill-analyzer .custom-skill-row{display:grid;grid-template-columns:minmax(0,1fr) 145px auto;gap:8px;align-items:center}
+#view-skill-analyzer .rating-guidance{margin:10px 0 14px;color:#7b8498;font-size:10px;line-height:1.65}
+#view-skill-analyzer .skill-bars{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#view-skill-analyzer .skill-bar-item{min-width:0;padding:12px;border:1px solid #eceaf4;border-radius:12px;background:linear-gradient(150deg,#fff,#fcfbff);transition:border-color .2s,transform .2s,box-shadow .2s}
+#view-skill-analyzer .skill-bar-item:hover{transform:translateY(-2px);border-color:#d8cdfb;box-shadow:0 7px 16px rgba(77,57,145,.06)}
+#view-skill-analyzer .skill-bar-top{display:flex;justify-content:space-between;align-items:center;gap:7px;margin-bottom:8px;color:#27334f;font-weight:700}
+#view-skill-analyzer .skill-bar-top span:last-child{color:#7b63ce;font-size:10px}
+#view-skill-analyzer .skill-rating-select{width:100%;min-height:36px!important;margin-bottom:9px}
+#view-skill-analyzer .skill-bar-track{height:5px;border-radius:10px;background:#eeeaf7;overflow:hidden}
+#view-skill-analyzer .skill-bar-fill{height:100%;border-radius:10px;background:linear-gradient(90deg,#8e70ed,#5d83eb);transition:width .35s ease}
+#view-skill-analyzer .remove-benchmark-btn{margin-top:9px;padding:3px 0;border:0;background:transparent;color:#8a789e;font-size:10px;cursor:pointer}
+#view-skill-analyzer .remove-benchmark-btn:hover{color:#c04e70}
+#view-skill-analyzer .skills-empty-note{grid-column:1/-1;padding:16px;border:1px dashed #d9d2ed;border-radius:11px;color:#78839a;text-align:center;font-size:11px}
+#view-skill-analyzer #runSkillAnalyzerBtn{margin-top:17px;min-height:43px;border-radius:10px;box-shadow:0 7px 16px rgba(112,81,220,.16);transition:transform .2s,box-shadow .2s}
+#view-skill-analyzer #runSkillAnalyzerBtn:hover{transform:translateY(-1px);box-shadow:0 10px 20px rgba(112,81,220,.22)}
+#view-skill-analyzer #saSummary{margin-bottom:14px;padding:14px 15px;border:1px solid #e8ddff;border-left:4px solid #8055eb;border-radius:11px;background:#f8f5ff;color:#46516c;font-size:12px;line-height:1.65}
+#view-skill-analyzer .gap-score-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:13px}
+#view-skill-analyzer .gap-score-card{padding:13px;border:1px solid #ece8f7;border-radius:11px;background:#fff}
+#view-skill-analyzer .gap-score-card small{display:block;color:#77829a;font-size:9px;line-height:1.4}
+#view-skill-analyzer .gap-score-card strong{display:block;margin-top:6px;color:#202b49;font:800 23px Manrope}
+#view-skill-analyzer .gap-insight-section{margin:12px 0;padding:14px;border:1px solid #eceaf4;border-radius:12px;background:#fff}
+#view-skill-analyzer .gap-insight-section h4{margin:0 0 9px;color:#4f3c91;font:700 12px Manrope}
+#view-skill-analyzer .gap-insight-section li{margin:7px 0;color:#59657d;font-size:11px;line-height:1.65}
+#view-skill-analyzer .benchmark-row{margin:9px 0;padding:13px;border:1px solid #eceaf4;border-radius:11px;background:#fff}
+#view-skill-analyzer .benchmark-top{display:flex;justify-content:space-between;gap:10px;align-items:center}
+#view-skill-analyzer .benchmark-top b{color:#26324d;font-size:11px}
+#view-skill-analyzer .benchmark-meta{margin-top:6px;color:#7a859a;font-size:10px}
+#view-skill-analyzer .benchmark-advice{margin-top:7px;color:#58647d;font-size:11px;line-height:1.6}
+@media(max-width:980px){#view-skill-analyzer .sa-layout{grid-template-columns:1fr}}
+@media(max-width:700px){#view-skill-analyzer .sa-hero{min-height:220px;padding:23px 20px}#view-skill-analyzer .sa-hero-visual{right:-75px;opacity:.22}#view-skill-analyzer .sa-hero-copy{max-width:100%}#view-skill-analyzer .sa-hero h2{font-size:26px}#view-skill-analyzer .sa-section-heading{align-items:flex-start;flex-direction:column}#view-skill-analyzer .custom-skill-row{grid-template-columns:1fr 1fr}#view-skill-analyzer .custom-skill-row input{grid-column:1/-1}#view-skill-analyzer .skill-bars{grid-template-columns:1fr}#view-skill-analyzer .sa-config-panel,#view-skill-analyzer .sa-results-panel{padding:15px}}
+@media(prefers-reduced-motion:reduce){#view-skill-analyzer .sa-float{animation:none}#view-skill-analyzer .skill-bar-item,#view-skill-analyzer .skill-bar-fill,#view-skill-analyzer #runSkillAnalyzerBtn{transition:none}}
