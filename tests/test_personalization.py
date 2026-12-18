@@ -471,5 +471,120 @@ class PersonalizationRegressionTests(unittest.TestCase):
         self.assertIn("cohort", combined)
 
 
+    def test_data_analyst_sql_priority_is_consistent_across_all_four_tabs(self):
+        skills = [
+            SkillInput(name="Python / Programming", rating=3),
+            SkillInput(name="Data analysis", rating=2),
+            SkillInput(name="Digital literacy", rating=4),
+            SkillInput(name="SQL", rating=2),
+        ]
+
+        early_payload = CareerAssessmentRequest(
+            education="Undergraduate",
+            field="Computer Science",
+            career="Data Analyst",
+            experience="Beginner / Student",
+            skills=skills,
+        )
+        early_result = CareerAnalysis(
+            readiness_score=50,
+            career_match_percent=50,
+            skills_to_improve_count=0,
+            summary="Generic.",
+            early_warnings=[],
+            recommendations=[
+                RecommendationItem(title="Generic A", detail="Generic A."),
+                RecommendationItem(title="Generic B", detail="Generic B."),
+            ],
+        )
+        early = _personalize_early_analysis(early_payload, early_result)
+        early_warning_names = {item.title.removesuffix(" development priority") for item in early.early_warnings}
+        self.assertIn("Data analysis", early_warning_names)
+        self.assertIn("SQL", early_warning_names)
+
+        skill_payload = SkillAnalyzerRequest(
+            career="Data Analyst",
+            experience="Beginner / Student",
+            skills=skills,
+        )
+        skill_result = SkillAnalyzerResponse(
+            overall_fit="Generic.",
+            career_match_percent=50,
+            strengths=["Generic strength"],
+            priority_gaps=[],
+            benchmarks=[
+                SkillBenchmark(
+                    skill=item.name,
+                    current_rating=item.rating,
+                    target_rating=3,
+                    status="Developing",
+                    advice="Generic advice.",
+                )
+                for item in skills
+            ],
+            roadmap_30_days=["One", "Two", "Three"],
+            roadmap_60_days=["One", "Two", "Three"],
+        )
+        skill = _personalize_skill_analyzer(skill_payload, skill_result)
+        skill_gap_names = {item.skill for item in skill.priority_gaps}
+        self.assertIn("Data analysis", skill_gap_names)
+        self.assertIn("SQL", skill_gap_names)
+        sql_benchmark = next(item for item in skill.benchmarks if item.skill == "SQL")
+        self.assertEqual(sql_benchmark.status, "Developing")
+        self.assertEqual(sql_benchmark.target_rating, 3)
+
+        path_payload = CareerPathRequest(
+            education="Undergraduate",
+            field="Computer Science",
+            career="Data Analyst",
+            experience="Beginner / Student",
+            skills=skills,
+        )
+        path_result = CareerPathResponse(
+            target_role="Data Analyst",
+            next_roles=["Role A", "Role B"],
+            positioning_note="Generic.",
+            phases=[
+                RoadmapPhase(
+                    phase=f"Phase {i}",
+                    duration="Weeks 1-2",
+                    focus="Generic focus",
+                    milestones=["Milestone A", "Milestone B"],
+                )
+                for i in range(1, 4)
+            ],
+        )
+        path = _personalize_career_path(path_payload, path_result)
+        self.assertIn("Data analysis", path.positioning_note)
+        self.assertIn("SQL", path.positioning_note)
+        self.assertIn("SQL", path.phases[0].focus)
+        self.assertIn("Data analysis", path.phases[0].focus)
+
+        learning_payload = LearningHubRequest(
+            career="Data Analyst",
+            experience="Beginner / Student",
+            focus_area="SQL",
+            skills=skills,
+        )
+        learning_result = LearningHubResponse(
+            plan_summary="Generic.",
+            modules=[
+                {
+                    "title": f"Generic module {i}",
+                    "skill_focus": "SQL",
+                    "estimated_hours": 5,
+                    "level": "Beginner",
+                    "project_idea": "Generic project.",
+                    "study_topics": ["Topic one", "Topic two"],
+                }
+                for i in range(1, 4)
+            ],
+        )
+        learning = _personalize_learning_hub(learning_payload, learning_result)
+        self.assertIn("SQL rating (2/5)", learning.plan_summary)
+        self.assertTrue(all(module.skill_focus == "SQL" for module in learning.modules))
+        self.assertTrue(all(module.level == "Beginner" for module in learning.modules))
+
+
 if __name__ == "__main__":
     unittest.main()
