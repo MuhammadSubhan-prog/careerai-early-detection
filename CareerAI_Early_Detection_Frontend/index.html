@@ -236,22 +236,47 @@
 
       <!-- LEARNING HUB TAB -->
       <section class="tab-view" id="view-learning-hub" hidden>
-        <div class="welcome-row">
-          <div><div class="eyebrow"><span class="spark">✦</span> GUIDED PRACTICE</div><h1>Learning <span>Hub</span></h1><p class="subhead">Role-specific learning modules, practical projects, and clear checks to track real progress.</p></div>
+        <div class="learning-hero">
+          <div class="learning-hero-copy">
+            <div class="eyebrow"><span class="spark">✦</span> PERSONALIZED LEARNING PATH</div>
+            <h1>Learn with <span>purpose.</span></h1>
+            <p class="subhead">Turn your career goals into focused practice, useful projects, and progress you can actually demonstrate.</p>
+            <div class="learning-hero-steps" aria-label="Learning plan stages">
+              <span><b>01</b> Choose your focus</span>
+              <span><b>02</b> Practice with projects</span>
+              <span><b>03</b> Track your progress</span>
+            </div>
+          </div>
+          <div class="learning-hero-visual" aria-hidden="true">
+            <div class="learning-hero-orbit learning-orbit-one"></div>
+            <div class="learning-hero-orbit learning-orbit-two"></div>
+            <div class="learning-visual-card">
+              <div class="learning-visual-card-top"><span>YOUR LEARNING PATH</span><b>✦</b></div>
+              <div class="learning-visual-progress"><i></i></div>
+              <div class="learning-visual-row"><b>01</b><span>Build the foundation</span><small>LEARN</small></div>
+              <div class="learning-visual-row"><b>02</b><span>Apply your knowledge</span><small>BUILD</small></div>
+              <div class="learning-visual-row"><b>03</b><span>Show what you know</span><small>PROVE</small></div>
+            </div>
+          </div>
         </div>
 
         <div class="panel learning-controls">
+          <div class="learning-controls-heading">
+            <div><span class="step-label">STEP 01 · PLAN YOUR LEARNING</span><h3>Create your study plan</h3><p>Choose a career and focus area. Your submitted skill ratings help set a suitable starting level.</p></div>
+            <span class="learning-control-icon">▤</span>
+          </div>
           <form id="learningHubForm" class="learning-form-row">
             <label>Target career<select id="lhCareer" required><option>Software Developer</option><option>Data Analyst</option><option>UI/UX Designer</option><option>Digital Marketer</option><option>Cybersecurity Analyst</option><option>Business Analyst</option></select></label>
             <label>Experience level<select id="lhExperience" required><option>Beginner / Student</option><option>Less than 1 year</option><option>1–3 years</option><option>3+ years</option></select></label>
             <label>Focus area<input id="lhFocus" value="All skill gaps" placeholder="e.g. Python, SQL, Communication"></label>
             <button class="primary-btn" id="runLearningHubBtn" type="submit">Generate study plan <span>→</span></button>
           </form>
+          <div class="learning-controls-foot"><span>✦</span> Your plan uses your selected career, experience, and rated skills when available.</div>
         </div>
 
-        <div id="lhSummary" class="ai-summary" hidden></div>
+        <div id="lhSummary" class="ai-summary learning-summary" hidden></div>
         <div id="lhModules" class="modules-grid">
-          <div class="panel empty-state full-span"><div class="empty-illustration">▤</div><b>Your study modules will appear here</b><p>Select your career, experience level, and focus. Rated skills personalize the plan; without ratings, you receive a clearly labelled foundation plan.</p></div>
+          <div class="panel empty-state full-span learning-empty-state"><div class="empty-illustration">▤</div><b>Your learning path starts here</b><p>Choose your target career and focus area to build a practical study plan. Rated skills personalize the difficulty; without ratings, CareerAI provides a clearly labelled foundation plan.</p></div>
         </div>
       </section>
 
