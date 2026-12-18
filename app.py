@@ -1339,9 +1339,16 @@ def _personalize_learning_hub(
         )
         rating_skill = explicit_sql_skill or related_data_skill
         rating = rating_skill.rating if rating_skill else None
+        experience_key = " ".join(payload.experience.casefold().split())
+        early_career = any(
+            marker in experience_key
+            for marker in ("beginner", "student", "less than 1 year", "<1 year")
+        )
+        # Self-ratings set the starting point; early-career status keeps a high
+        # self-rating from jumping directly to advanced material without evidence.
         level = (
             "Beginner" if rating is None or rating <= 2
-            else "Intermediate" if rating == 3
+            else "Intermediate" if rating == 3 or early_career
             else "Advanced"
         )
         if rating is None:
@@ -1350,13 +1357,18 @@ def _personalize_learning_hub(
                 "so this is a learning sequence, not an assessment of your current ability. It moves from "
                 "filtering rows, to joining and aggregating tables, then validating data and reporting findings."
             )
+        elif early_career and rating >= 4:
+            result.plan_summary = (
+                f"This intermediate SQL plan is tailored to a Data Analyst at {payload.experience} experience level. "
+                f"You rated {rating_skill.name} at {rating}/5. Because the selected experience level is early-career, "
+                "the plan uses applied intermediate SQL tasks before advanced performance and analytical techniques. "
+                "The rating is self-reported, not a practical proficiency test."
+            )
         else:
             result.plan_summary = (
-                f"This SQL plan is tailored to a Data Analyst at {payload.experience} experience level. "
-                f"Your submitted {rating_skill.name} rating ({rating}/5) is used only as a "
-                "self-reported starting-level cue, not proof of practical proficiency. The three modules "
-                "progress from filtering data, to joining and aggregating tables, then validating results "
-                "and reporting evidence-based findings."
+                f"This {level.casefold()} SQL plan is tailored to a Data Analyst at {payload.experience} experience level. "
+                f"Your submitted {rating_skill.name} rating ({rating}/5) is a self-reported starting-level cue, "
+                "not proof of practical proficiency. The modules are calibrated to that rating and experience level."
             )
 
         result.modules = [
@@ -1430,7 +1442,7 @@ def _personalize_learning_hub(
         # Calibrate the SQL curriculum to the rating of the explicitly selected
         # SQL skill (or the related Data Analysis rating only when SQL was not rated).
         # Keep the three modules distinct while progressing at the learner's level.
-        if rating is not None and rating >= 4:
+        if rating is not None and rating >= 4 and not early_career:
             result.plan_summary = (
                 f"This advanced SQL plan is tailored to a Data Analyst at {payload.experience} experience level. "
                 f"Your submitted {rating_skill.name} rating ({rating}/5) is a self-reported signal, not a practical "
@@ -1497,11 +1509,20 @@ def _personalize_learning_hub(
                     ],
                 ),
             ]
-        elif rating == 3:
+        elif rating is not None and (rating == 3 or early_career):
+            if rating >= 4:
+                intermediate_explanation = (
+                    f"You rated {rating_skill.name} at {rating}/5; because your selected experience is early-career, "
+                    "the plan emphasizes applied intermediate work before advanced specializations."
+                )
+            else:
+                intermediate_explanation = (
+                    f"Your submitted {rating_skill.name} rating ({rating}/5) is a self-reported starting-level cue."
+                )
             result.plan_summary = (
                 f"This intermediate SQL plan is tailored to a Data Analyst at {payload.experience} experience level. "
-                f"Your submitted {rating_skill.name} rating (3/5) is a self-reported starting-level cue. "
-                "The modules extend basic queries into subqueries, multi-table analysis, and window functions."
+                f"{intermediate_explanation} The modules extend basic queries into subqueries, multi-table analysis, "
+                "and window functions."
             )
             result.modules = [
                 LearningModule(
