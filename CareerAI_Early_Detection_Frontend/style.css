@@ -1010,13 +1010,14 @@ footer{padding-top:25px;padding-bottom:8px}
   transition:background-color .2s ease,color .2s ease;
 }
 #sidebarNav .nav-item span{
-  transition:transform .2s ease,color .2s ease;
+  transition:color .2s ease;
 }
+/* Keep every navigation item at a fixed size; animate only its color/highlight. */
 #sidebarNav .nav-item.active span{
-  transform:translateX(1px);
+  transform:none;
 }
 #sidebarNav .nav-item i{
-  transition:height .2s ease,background-color .2s ease;
+  transition:background-color .2s ease;
 }
 @media(prefers-reduced-motion:reduce){
   .tab-view.active{animation:none}
