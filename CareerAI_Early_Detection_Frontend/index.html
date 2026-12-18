@@ -271,7 +271,17 @@
           <div><div class="eyebrow"><span class="spark">✦</span> GUIDED PRACTICE</div><h1>Learning <span>Hub</span></h1><p class="subhead">Role-specific learning modules, practical projects, and clear checks to track real progress.</p></div>
         </div>
 
-        <div class="panel learning-controls">
+        <section class="lh-hero">
+          <div class="lh-hero-copy">
+            <span class="lh-hero-kicker">✦ YOUR PERSONAL LEARNING SPACE</span>
+            <h2>Turn your skills into<br><span>real-world expertise.</span></h2>
+            <p>Build momentum with a focused study plan, hands-on projects, and clear steps that move your career forward.</p>
+            <div class="lh-hero-points"><span>✓ Role-based learning</span><span>✓ Practical projects</span><span>✓ Track your progress</span></div>
+          </div>
+          <div class="lh-hero-art" aria-hidden="true"><div class="lh-book-stack"><i></i><i></i><i></i></div><div class="lh-orbit lh-orbit-a"></div><div class="lh-orbit lh-orbit-b"></div><div class="lh-learning-star">✦</div></div>
+        </section>
+        <div class="lh-section-heading"><div><span class="step-label">PERSONALIZE YOUR PLAN</span><h3>Set your learning direction</h3><p>Choose a career and focus area to create a practical study plan.</p></div><span class="lh-plan-badge">AI STUDY PLAN</span></div>
+        <div class="panel learning-controls lh-controls">
           <form id="learningHubForm" class="learning-form-row">
             <label>Target career<select id="lhCareer" required><option>Software Developer</option><option>Data Analyst</option><option>UI/UX Designer</option><option>Digital Marketer</option><option>Cybersecurity Analyst</option><option>Business Analyst</option></select></label>
             <label>Experience level<select id="lhExperience" required><option>Beginner / Student</option><option>Less than 1 year</option><option>1–3 years</option><option>3+ years</option></select></label>
@@ -280,8 +290,9 @@
           </form>
         </div>
 
-        <div id="lhSummary" class="ai-summary" hidden></div>
-        <div id="lhModules" class="modules-grid">
+        <div id="lhSummary" class="ai-summary lh-summary" hidden></div>
+        <div class="lh-modules-heading"><div><span class="step-label">YOUR LEARNING JOURNEY</span><h3>Study modules</h3><p>Learn, practice, and mark each module complete as you progress.</p></div><span class="lh-module-mark">▤</span></div>
+        <div id="lhModules" class="modules-grid lh-modules-grid">
           <div class="panel empty-state full-span"><div class="empty-illustration">▤</div><b>Your study modules will appear here</b><p>Select your career, experience level, and focus. Rated skills personalize the plan; without ratings, you receive a clearly labelled foundation plan.</p></div>
         </div>
       </section>
