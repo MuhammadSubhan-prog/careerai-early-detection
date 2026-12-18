@@ -382,6 +382,12 @@ class PersonalizationRegressionTests(unittest.TestCase):
         self.assertIn("group by", combined)
         self.assertIn("null", combined)
         self.assertIn("sqlite", combined)
+        analysis_module = updated.modules[1].project_idea
+        self.assertIn("OrderItems", analysis_module)
+        self.assertIn("customer_id", analysis_module)
+        self.assertIn("product_id", analysis_module)
+        self.assertIn("do not join Products directly to Orders", analysis_module)
+        self.assertIn("quantity * unit_price", analysis_module)
 
 
 if __name__ == "__main__":
