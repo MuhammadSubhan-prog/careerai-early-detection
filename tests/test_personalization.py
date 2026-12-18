@@ -281,9 +281,11 @@ class PersonalizationRegressionTests(unittest.TestCase):
 
         updated = _personalize_learning_hub(payload, result)
 
-        self.assertGreaterEqual(len(updated.modules), 3)
-        self.assertTrue(all(module.skill_focus == "Data analysis" for module in updated.modules))
+        self.assertEqual(len(updated.modules), 3)
+        self.assertTrue(all(module.skill_focus == "SQL" for module in updated.modules))
+        self.assertIn("Data analysis rating (2/5)", updated.plan_summary)
         self.assertNotIn("did not match a submitted skill", updated.plan_summary)
+        self.assertTrue(all(module.level == "Beginner" for module in updated.modules))
 
     def test_learning_hub_builds_foundation_plan_without_skill_ratings(self):
         payload = LearningHubRequest(
