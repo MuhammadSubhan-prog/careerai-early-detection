@@ -1509,11 +1509,12 @@ def _personalize_learning_hub(
                     ],
                 ),
             ]
-        elif rating is not None and (rating == 3 or early_career):
+        elif rating is not None and (rating == 3 or (rating >= 4 and early_career)):
             if rating >= 4:
                 intermediate_explanation = (
-                    f"You rated {rating_skill.name} at {rating}/5; because your selected experience is early-career, "
-                    "the plan emphasizes applied intermediate work before advanced specializations."
+                    f"Your submitted {rating_skill.name} rating ({rating}/5) is self-reported, not a practical "
+                    "proficiency test. Because your selected experience is early-career, the plan emphasizes "
+                    "applied intermediate work before advanced specializations."
                 )
             else:
                 intermediate_explanation = (
