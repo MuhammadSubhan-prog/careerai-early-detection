@@ -164,6 +164,27 @@ async function checkAiHealth() {
   }
 }
 
+/* ---------- Animated Sidebar Indicator ---------- */
+const sidebarNav = document.getElementById("sidebarNav");
+let navIndicator = null;
+
+function updateNavIndicator(tabId) {
+  if (!sidebarNav) return;
+  if (!navIndicator) {
+    navIndicator = document.createElement("span");
+    navIndicator.className = "careerai-nav-indicator";
+    navIndicator.setAttribute("aria-hidden", "true");
+    sidebarNav.appendChild(navIndicator);
+  }
+  const activeLink = sidebarNav.querySelector(`.nav-item[data-tab="${tabId}"]`);
+  if (!activeLink) {
+    navIndicator.style.opacity = "0";
+    return;
+  }
+  navIndicator.style.opacity = "1";
+  navIndicator.style.transform = `translateY(${activeLink.offsetTop + (activeLink.offsetHeight - 22) / 2}px)`;
+}
+
 /* ---------- Tab Routing ---------- */
 function switchTab(tabId) {
   if (!TAB_TITLES[tabId]) return;
@@ -178,6 +199,7 @@ function switchTab(tabId) {
     link.classList.toggle("active", link.dataset.tab === tabId);
   });
 
+  updateNavIndicator(tabId);
   document.getElementById("crumbTitle").textContent = TAB_TITLES[tabId];
   document.getElementById("sidebar").classList.remove("open");
 
@@ -1152,6 +1174,7 @@ if (state.history[0]) {
 renderNotifications();
 checkAiHealth();
 
+updateNavIndicator(document.querySelector("#sidebarNav .nav-item.active")?.dataset.tab || "early-detection");
 const initialHash = window.location.hash.replace("#", "");
 if (TAB_TITLES[initialHash]) {
   switchTab(initialHash);
