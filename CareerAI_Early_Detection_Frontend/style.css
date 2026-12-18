@@ -1158,3 +1158,44 @@ footer{padding-top:25px;padding-bottom:8px}
 @media(max-width:980px){#view-skill-analyzer .sa-layout{grid-template-columns:1fr}}
 @media(max-width:700px){#view-skill-analyzer .sa-hero{min-height:220px;padding:23px 20px}#view-skill-analyzer .sa-hero-visual{right:-75px;opacity:.22}#view-skill-analyzer .sa-hero-copy{max-width:100%}#view-skill-analyzer .sa-hero h2{font-size:26px}#view-skill-analyzer .sa-section-heading{align-items:flex-start;flex-direction:column}#view-skill-analyzer .custom-skill-row{grid-template-columns:1fr 1fr}#view-skill-analyzer .custom-skill-row input{grid-column:1/-1}#view-skill-analyzer .skill-bars{grid-template-columns:1fr}#view-skill-analyzer .sa-config-panel,#view-skill-analyzer .sa-results-panel{padding:15px}}
 @media(prefers-reduced-motion:reduce){#view-skill-analyzer .sa-float{animation:none}#view-skill-analyzer .skill-bar-item,#view-skill-analyzer .skill-bar-fill,#view-skill-analyzer #runSkillAnalyzerBtn{transition:none}}
+
+
+/* Approved Career Path redesign */
+#view-career-path .cp-hero{position:relative;display:flex;align-items:center;min-height:215px;margin:0 0 24px;padding:29px 34px;overflow:hidden;border:1px solid #e8e1fb;border-radius:18px;background:linear-gradient(112deg,#f6f2ff 0%,#eee8ff 58%,#e4dcff 100%)}
+#view-career-path .cp-hero-copy{position:relative;z-index:2;max-width:620px}
+#view-career-path .cp-hero-kicker{font-size:9px;font-weight:800;letter-spacing:1.5px;color:#66509f}
+#view-career-path .cp-hero h2{margin:12px 0 8px;font:800 clamp(26px,3vw,35px)/1.16 Manrope,sans-serif;letter-spacing:-1px;color:#192542}
+#view-career-path .cp-hero h2 span{color:#7654e8}
+#view-career-path .cp-hero-copy>p{max-width:550px;margin:0;color:#5e6981;font-size:12px;line-height:1.75}
+#view-career-path .cp-hero-points{display:flex;flex-wrap:wrap;gap:8px 17px;margin-top:15px;color:#51427f;font-size:10px;font-weight:700}
+#view-career-path .cp-hero-art{position:absolute;right:5%;top:0;width:270px;height:100%;display:grid;place-items:center;pointer-events:none}
+#view-career-path .cp-orbit{position:absolute;border:1px solid rgba(117,84,232,.22);border-radius:50%}
+#view-career-path .cp-orbit-one{width:220px;height:110px;transform:rotate(-25deg)}
+#view-career-path .cp-orbit-two{width:180px;height:160px;transform:rotate(28deg)}
+#view-career-path .cp-route-line{position:absolute;width:155px;height:75px;border-top:3px dashed #a995ed;border-radius:50%;transform:rotate(-17deg)}
+#view-career-path .cp-route-node{position:absolute;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#fff;border:2px solid #a78df1;color:#7051d8;font-size:11px;font-weight:800;box-shadow:0 5px 13px rgba(75,55,145,.12)}
+#view-career-path .cp-node-one{left:14%;bottom:27%}#view-career-path .cp-node-two{left:45%;top:27%}#view-career-path .cp-node-three{right:8%;bottom:35%;background:#7654e8;color:#fff;border-color:#7654e8}
+#view-career-path .cp-route-flag{position:absolute;right:2%;top:14%;font-size:24px;color:#7654e8}
+#view-career-path .cp-section-heading{display:flex;justify-content:space-between;align-items:center;gap:15px;margin:0 0 15px}
+#view-career-path .cp-section-heading h3{margin:5px 0 3px;font:700 19px Manrope;color:#202b49}
+#view-career-path .cp-section-heading p{margin:0;color:#78839a;font-size:11px}
+#view-career-path .cp-heading-badge{padding:8px 11px;border-radius:30px;background:#f0ebff;color:#7051d4;font-size:9px;font-weight:800;letter-spacing:.6px}
+#view-career-path .cp-layout{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);align-items:start;gap:17px}
+#view-career-path .cp-input-panel,#view-career-path .cp-roadmap-panel{border:1px solid #e9eaf2;border-radius:16px;box-shadow:0 6px 20px rgba(31,45,83,.04);padding:21px}
+#view-career-path .cp-input-panel .panel-title,#view-career-path .cp-roadmap-panel .panel-title{margin-bottom:18px}
+#view-career-path #careerPathForm label{color:#46536e;font-size:11px;font-weight:700}
+#view-career-path #careerPathForm input,#view-career-path #careerPathForm select{min-height:42px;border:1px solid #e4e5ed;border-radius:9px;background:#fff;color:#26324d;font-size:11px;transition:border-color .2s,box-shadow .2s}
+#view-career-path #careerPathForm input:focus,#view-career-path #careerPathForm select:focus{outline:none;border-color:#9478eb;box-shadow:0 0 0 3px rgba(121,85,232,.1)}
+#view-career-path #runCareerPathBtn{min-height:44px;margin-top:17px;border-radius:10px;box-shadow:0 7px 16px rgba(112,81,220,.16);transition:transform .2s,box-shadow .2s}
+#view-career-path #runCareerPathBtn:hover{transform:translateY(-1px);box-shadow:0 10px 20px rgba(112,81,220,.22)}
+#view-career-path #cpResults{min-height:210px}
+#view-career-path .cp-phase-card{position:relative;margin:12px 0;padding:16px 16px 16px 48px;border:1px solid #ece8f7;border-radius:13px;background:linear-gradient(120deg,#fff,#fcfbff);transition:transform .2s,border-color .2s,box-shadow .2s}
+#view-career-path .cp-phase-card:hover{transform:translateY(-2px);border-color:#d8cdfb;box-shadow:0 8px 18px rgba(77,57,145,.07)}
+#view-career-path .cp-phase-card:before{content:attr(data-phase);position:absolute;left:14px;top:15px;width:25px;height:25px;display:grid;place-items:center;border-radius:50%;background:#f0ebff;color:#7051d4;font-size:10px;font-weight:800}
+#view-career-path .cp-phase-card h4{margin:0 0 6px;color:#26324d;font:700 13px Manrope}
+#view-career-path .cp-phase-card p,#view-career-path .cp-phase-card li{color:#5e6981;font-size:11px;line-height:1.65}
+#view-career-path .cp-phase-card ul{padding-left:17px;margin:7px 0 0}
+#view-career-path .cp-milestone-chip{display:inline-flex;margin:5px 5px 0 0;padding:5px 8px;border-radius:20px;background:#f1edff;color:#684fc4;font-size:9px;font-weight:700}
+@media(max-width:980px){#view-career-path .cp-layout{grid-template-columns:1fr}}
+@media(max-width:700px){#view-career-path .cp-hero{min-height:220px;padding:23px 20px}#view-career-path .cp-hero-art{right:-85px;opacity:.2}#view-career-path .cp-hero-copy{max-width:100%}#view-career-path .cp-hero h2{font-size:27px}#view-career-path .cp-section-heading{align-items:flex-start;flex-direction:column}#view-career-path .cp-input-panel,#view-career-path .cp-roadmap-panel{padding:15px}}
+@media(prefers-reduced-motion:reduce){#view-career-path .cp-phase-card,#view-career-path #runCareerPathBtn{transition:none}}
