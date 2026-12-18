@@ -1094,7 +1094,8 @@ footer{padding-top:25px;padding-bottom:8px}
 
 
 /* Readability corrections for the Early Detection hero */
-#view-early-detection .hero-copy .hero-tag{color:#7562b8;opacity:1}
-#view-early-detection .hero-copy>p{color:#65718a!important;opacity:1!important;text-shadow:none}
-#view-early-detection .hero-copy h2{color:#192542;opacity:1}
-#view-early-detection .hero-copy .hero-tag span{color:#7654e8}
+#view-early-detection .hero .hero-copy .hero-tag,
+#view-early-detection .hero .hero-copy .hero-tag span{color:#66509f!important;opacity:1!important;text-shadow:none!important}
+#view-early-detection .hero .hero-copy>p{color:#58647d!important;opacity:1!important;font-size:12px!important;font-weight:500!important;line-height:1.75!important;text-shadow:none!important}
+#view-early-detection .hero .hero-copy h2{color:#192542!important;opacity:1!important}
+#view-early-detection .hero .hero-copy h2 i{color:#7654e8!important;opacity:1!important}
