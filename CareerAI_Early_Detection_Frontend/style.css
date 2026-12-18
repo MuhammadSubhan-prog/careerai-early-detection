@@ -1091,3 +1091,10 @@ footer{padding-top:25px;padding-bottom:8px}
 @media(prefers-reduced-motion:reduce){
  #view-early-detection .metric-card,#view-early-detection .primary-btn,#view-early-detection .recommend-item{transition:none}
 }
+
+
+/* Readability corrections for the Early Detection hero */
+#view-early-detection .hero-copy .hero-tag{color:#7562b8;opacity:1}
+#view-early-detection .hero-copy>p{color:#65718a!important;opacity:1!important;text-shadow:none}
+#view-early-detection .hero-copy h2{color:#192542;opacity:1}
+#view-early-detection .hero-copy .hero-tag span{color:#7654e8}
