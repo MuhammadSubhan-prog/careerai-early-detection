@@ -939,3 +939,12 @@ footer{padding-top:25px;padding-bottom:8px}
   font-size:11px;
   line-height:1.5;
 }
+
+
+/* Career Path: clarify suggested roles without implying guaranteed eligibility. */
+.roadmap-note{
+  margin:8px 0 14px;
+  color:#69758b;
+  font-size:11px;
+  line-height:1.55;
+}
