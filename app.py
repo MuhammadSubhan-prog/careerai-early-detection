@@ -1329,7 +1329,7 @@ def _personalize_learning_hub(
         explicit_sql_skill = next(
             (
                 skill for skill in payload.skills
-                if re.search(r"\\bsql\\b|structured query language", skill.name, re.IGNORECASE)
+                if re.search(r"\bsql\b|structured query language", skill.name, re.IGNORECASE)
             ),
             None,
         )
