@@ -47,9 +47,22 @@
     <section class="content">
       <!-- OVERVIEW TAB -->
       <section class="tab-view" id="view-overview" hidden>
-        <div class="welcome-row">
-          <div><div class="eyebrow"><span class="spark">✦</span> WORKSPACE SUMMARY</div><h1>Career <span>Overview</span></h1><p class="subhead">Your progress, readiness metrics, and quick workspace tools in one place.</p></div>
-          <button class="primary-btn" type="button" data-go-tab="early-detection">Run new assessment <span>→</span></button>
+        <div class="overview-hero">
+          <div class="overview-hero-copy">
+            <div class="eyebrow"><span class="spark">✦</span> YOUR CAREER WORKSPACE</div>
+            <h1>Your progress, <span>in focus.</span></h1>
+            <p class="subhead">See your latest assessment, track the work you have completed, and move to the next useful step.</p>
+            <div class="overview-hero-tags">
+              <span><b>01</b> Understand your profile</span>
+              <span><b>02</b> Build role-ready evidence</span>
+              <span><b>03</b> Keep making progress</span>
+            </div>
+          </div>
+          <div class="overview-hero-action">
+            <div class="overview-hero-mini"><span class="overview-mini-icon">✦</span><div><b>Your next step</b><small>Start or update your assessment</small></div></div>
+            <button class="primary-btn" type="button" data-go-tab="early-detection">Run new assessment <span>→</span></button>
+          </div>
+          <div class="overview-hero-glow" aria-hidden="true"></div>
         </div>
 
         <div class="metrics">
@@ -109,8 +122,8 @@
           </div>
         </div>
 
-        <div class="section-heading"><div><h3>Your career snapshot</h3><p>A quick look at your current readiness</p></div><span class="demo-pill" id="snapshotPill">READY FOR ANALYSIS</span></div>
-        <div class="metrics">
+        <div class="section-heading early-snapshot-heading"><div><h3>Your career snapshot</h3><p>A quick look at your current readiness</p></div><span class="demo-pill" id="snapshotPill">READY FOR ANALYSIS</span></div>
+        <div class="metrics early-snapshot-metrics">
           <article class="metric-card"><div class="metric-top"><span>Career readiness</span><span class="metric-symbol violet">◉</span></div><div class="metric-value" id="readinessScore">—<small>/100</small></div><div class="metric-foot">Complete an assessment to see your score</div><div class="mini-line violet-line"></div></article>
           <article class="metric-card"><div class="metric-top"><span>Skills assessed</span><span class="metric-symbol blue">⌁</span></div><div class="metric-value" id="skillsCount">0<small> skills</small></div><div class="metric-foot">Your skills will appear here</div><div class="mini-line blue-line"></div></article>
           <article class="metric-card"><div class="metric-top"><span>Skills to improve</span><span class="metric-symbol orange">↗</span></div><div class="metric-value" id="gapsCount">—</div><div class="metric-foot">Personalized improvement areas</div><div class="mini-line orange-line"></div></article>
@@ -118,7 +131,7 @@
         </div>
 
         <div class="lower-grid">
-          <section class="panel assessment-panel" id="assessment">
+          <section class="panel assessment-panel early-profile-panel" id="assessment">
             <div class="panel-title"><div><span class="step-label">STEP 01</span><h3>Career profile</h3><p>Tell us a little about your direction.</p></div><span class="panel-icon">♙</span></div>
             <form id="careerForm">
               <div class="form-grid">
@@ -139,7 +152,7 @@
             </form>
           </section>
 
-          <div class="right-column">
+          <div class="right-column early-results-stack">
             <section class="panel insight-panel">
               <div class="panel-title"><div><span class="step-label">YOUR INSIGHTS</span><h3>Early warning center</h3><p>Areas that may need your attention.</p></div><span class="panel-icon alert-icon">!</span></div>
               <div id="aiSummary" class="ai-summary" hidden></div>
