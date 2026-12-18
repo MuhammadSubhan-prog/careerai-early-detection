@@ -1772,13 +1772,22 @@ def learning_hub():
     )
     role_lens = _role_guidance(payload.career)
     focus_is_all = payload.focus_area.strip().casefold() in {"all skill gaps", "all", ""}
-    focus_instruction = (
-        "Prioritize the candidate's lowest-rated skills that matter most for this target role. "
-        "Do not assume any unlisted skill is missing."
-        if focus_is_all
-        else f"Keep every module directly within this requested focus: '{payload.focus_area}'. "
-             "Select only matching skills from the submitted list; do not add unrelated topics."
-    )
+    if not payload.skills:
+        focus_instruction = (
+            f"No skill ratings were supplied. Build a foundation-level plan for {payload.career} "
+            f"using the requested focus '{payload.focus_area}'. Do not claim that any skill was assessed."
+        )
+    elif focus_is_all:
+        focus_instruction = (
+            "Prioritize the candidate's lowest-rated skills that matter most for this target role. "
+            "Do not assume any unlisted skill is missing."
+        )
+    else:
+        focus_instruction = (
+            f"Keep every module directly within this requested focus: '{payload.focus_area}'. "
+            "Match related terms to the closest submitted skill family where appropriate. "
+            "If no submitted skill matches, clearly disclose that rather than claiming the topic was assessed."
+        )
     prompt = (
         "You are designing a practical, individualized study plan for one learner.\n"
         f"Target role: {payload.career}\n"
