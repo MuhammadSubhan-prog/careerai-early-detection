@@ -155,13 +155,33 @@
 
       <!-- SKILL ANALYZER TAB -->
       <section class="tab-view" id="view-skill-analyzer" hidden>
-        <div class="welcome-row">
-          <div><div class="eyebrow"><span class="spark">✦</span> COMPETENCY BENCHMARKING</div><h1>Skill <span>Analyzer</span></h1><p class="subhead">Compare your current skill levels against real expectations for your target role.</p></div>
+        <div class="skill-analyzer-hero">
+          <div class="skill-analyzer-hero-copy">
+            <div class="eyebrow"><span class="spark">✦</span> KNOW YOUR SKILLS · TARGET YOUR GROWTH</div>
+            <h1>Understand your <span>skill gaps.</span></h1>
+            <p class="subhead">Compare your self-rated skills with role expectations, identify what to work on first, and turn each gap into a practical next step.</p>
+            <div class="skill-analyzer-hero-tags" aria-label="Skill analysis steps">
+              <span><b>01</b> Rate your skills</span>
+              <span><b>02</b> Compare role targets</span>
+              <span><b>03</b> Prioritize your growth</span>
+            </div>
+          </div>
+          <div class="skill-analyzer-hero-visual" aria-hidden="true">
+            <div class="skill-analyzer-orbit skill-orbit-one"></div>
+            <div class="skill-analyzer-orbit skill-orbit-two"></div>
+            <div class="skill-score-card">
+              <div class="skill-score-card-top"><span>SKILL PROFILE</span><b>✦</b></div>
+              <div class="skill-score-meter"><i></i></div>
+              <div class="skill-score-row"><span>Role alignment</span><b>COMPARE</b></div>
+              <div class="skill-score-row"><span>Priority gaps</span><b>IMPROVE</b></div>
+              <div class="skill-score-row"><span>Next actions</span><b>PROGRESS</b></div>
+            </div>
+          </div>
         </div>
 
-        <div class="lower-grid">
-          <section class="panel">
-            <div class="panel-title"><div><span class="step-label">ROLE &amp; SKILLS</span><h3>Benchmark configuration</h3><p>Adjust your target role or add custom skills to analyze.</p></div><span class="panel-icon">⌁</span></div>
+        <div class="lower-grid skill-analyzer-layout">
+          <section class="panel skill-analyzer-config-panel">
+            <div class="panel-title"><div><span class="step-label">STEP 01 · YOUR PROFILE</span><h3>Set your benchmark</h3><p>Choose a target career, select experience, and rate the skills you want to compare.</p></div><span class="panel-icon">⌁</span></div>
             <form id="skillAnalyzerForm">
               <div class="form-grid">
                 <label>Target career<select id="saCareer" required><option>Software Developer</option><option>Data Analyst</option><option>UI/UX Designer</option><option>Digital Marketer</option><option>Cybersecurity Analyst</option><option>Business Analyst</option></select></label>
@@ -179,8 +199,8 @@
             </form>
           </section>
 
-          <section class="panel">
-            <div class="panel-title"><div><span class="step-label">GAP BREAKDOWN</span><h3>Role readiness benchmarks</h3><p>Target expectations and tailored coaching per skill.</p></div><span class="panel-icon">✓</span></div>
+          <section class="panel skill-analyzer-results-panel">
+            <div class="panel-title"><div><span class="step-label">STEP 02 · YOUR SKILL INSIGHTS</span><h3>Role readiness benchmarks</h3><p>See where your self-ratings meet the target and where focused practice may help.</p></div><span class="panel-icon">✓</span></div>
             <div id="saSummary" class="ai-summary" hidden></div>
             <div id="saResults" class="empty-state"><div class="empty-illustration">⌁</div><b>Ready to benchmark</b><p>Run the skill benchmark to see how each skill compares with your target career.</p></div>
           </section>
