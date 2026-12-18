@@ -1022,3 +1022,16 @@ footer{padding-top:25px;padding-bottom:8px}
   .tab-view.active{animation:none}
   #sidebarNav .nav-item,#sidebarNav .nav-item span,#sidebarNav .nav-item i{transition:none}
 }
+
+/* Shared sliding indicator for sidebar navigation */
+#sidebarNav{position:relative}
+#sidebarNav .nav-item.active i{display:none}
+#sidebarNav .careerai-nav-indicator{
+ position:absolute;right:0;top:0;width:3px;height:22px;border-radius:5px;
+ background:#7859e9;pointer-events:none;opacity:0;
+ transition:transform .24s cubic-bezier(.2,.7,.25,1),opacity .18s ease;
+ z-index:2;
+}
+@media(prefers-reduced-motion:reduce){
+ #sidebarNav .careerai-nav-indicator{transition:none}
+}
