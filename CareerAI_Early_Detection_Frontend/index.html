@@ -269,16 +269,22 @@
   const loader=document.getElementById('careeraiLoader');
   if(!loader) return;
   const started=Date.now();
+  let finished=false;
   function finish(){
-    const delay=Math.max(0,1050-(Date.now()-started));
-    setTimeout(function(){
+    if(finished) return;
+    finished=true;
+    const delay=Math.max(0,450-(Date.now()-started));
+    window.setTimeout(function(){
       loader.classList.add('is-hidden');
-      window.setTimeout(function(){loader.remove();},450);
+      window.setTimeout(function(){loader.remove();},420);
     },delay);
   }
-  if(document.readyState==='complete') finish();
-  else window.addEventListener('load',finish,{once:true});
-  window.setTimeout(finish,6500);
+  if(document.readyState==='loading'){
+    document.addEventListener('DOMContentLoaded',finish,{once:true});
+  }else{
+    finish();
+  }
+  window.setTimeout(finish,4000);
 })();
 </script>
 <script src="script.js"></script>
