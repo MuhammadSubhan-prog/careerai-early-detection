@@ -964,3 +964,28 @@ footer{padding-top:25px;padding-bottom:8px}
   .learning-form-row{grid-template-columns:1fr}
   .modules-grid{grid-template-columns:1fr}
 }
+
+/* CareerAI initial logo loading screen */
+.careerai-loader{
+ position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;gap:17px;background:#fff;
+ opacity:1;visibility:visible;transition:opacity .4s ease,visibility .4s ease;
+}
+.careerai-loader.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+.careerai-loader-brand{display:flex;align-items:center;gap:12px;animation:careeraiBrandIn .65s cubic-bezier(.2,.75,.25,1) both}
+.careerai-loader-mark{
+ width:54px;height:54px;display:grid;place-items:center;border-radius:16px;
+ color:#fff;font-size:27px;background:linear-gradient(140deg,#8065ed,#5d49c6);
+ box-shadow:0 9px 25px rgba(116,87,232,.22);animation:careeraiMarkPulse 1.6s ease-in-out infinite;
+}
+.careerai-loader-wordmark{font:800 30px Manrope,"DM Sans",sans-serif;letter-spacing:-1.2px;color:#18233d}
+.careerai-loader-wordmark span{color:#7457e8}
+.careerai-loader-track{width:148px;height:4px;border-radius:8px;background:#eeeafb;overflow:hidden}
+.careerai-loader-track span{display:block;width:42%;height:100%;border-radius:8px;background:linear-gradient(90deg,#7457e8,#9b88f2);animation:careeraiLoading 1.05s ease-in-out infinite}
+.careerai-loader p{margin:0;color:#8791a7;font:500 11px "DM Sans",sans-serif;letter-spacing:.15px}
+@keyframes careeraiLoading{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
+@keyframes careeraiMarkPulse{0%,100%{transform:scale(1);box-shadow:0 9px 25px rgba(116,87,232,.18)}50%{transform:scale(1.045);box-shadow:0 12px 30px rgba(116,87,232,.3)}}
+@keyframes careeraiBrandIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){
+ .careerai-loader,.careerai-loader-brand,.careerai-loader-mark,.careerai-loader-track span{animation:none;transition:none}
+}
