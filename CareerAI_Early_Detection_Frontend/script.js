@@ -260,6 +260,7 @@ function syncProfileToOtherTabs() {
   if (experience) {
     document.getElementById("saExperience").value = experience;
     document.getElementById("cpExperience").value = experience;
+    document.getElementById("lhExperience").value = experience;
   }
   if (education) {
     document.getElementById("cpEducation").value = education;
@@ -992,6 +993,7 @@ document
   .addEventListener("submit", async (e) => {
     e.preventDefault();
     const career = document.getElementById("lhCareer").value;
+    const experience = document.getElementById("lhExperience").value;
     const focusArea =
       document.getElementById("lhFocus").value.trim() || "All skill gaps";
 
@@ -1000,28 +1002,24 @@ document
     btn.disabled = true;
     btn.textContent = "Building study plan...";
 
-    const hasUnratedSkills = state.skills.some(
-      (skill) =>
-        !Number.isInteger(Number(skill.rating)) ||
-        Number(skill.rating) < 1 ||
-        Number(skill.rating) > 5
-    );
-    if (hasUnratedSkills) {
-      btn.disabled = false;
-      btn.innerHTML = orig;
-      showToast("Please rate your skills in Skill Analyzer before generating a study plan.", true);
-      return;
-    }
+    // Send only skills the learner has actually rated.
+    const ratedSkills = state.skills
+      .filter((skill) =>
+        Number.isInteger(Number(skill.rating)) &&
+        Number(skill.rating) >= 1 &&
+        Number(skill.rating) <= 5
+      )
+      .map((skill) => ({
+        name: skill.name.trim(),
+        rating: Number(skill.rating),
+      }));
 
     try {
       const data = await postJson("/api/learning-hub", {
         career,
-        experience:
-          document.getElementById("saExperience").value ||
-          state.profile.experience ||
-          "Beginner / Student",
+        experience,
         focus_area: focusArea,
-        skills: state.skills,
+        skills: ratedSkills,
       });
       const res = data.result;
       const sumEl = document.getElementById("lhSummary");
@@ -1030,7 +1028,7 @@ document
 
       const grid = document.getElementById("lhModules");
       grid.innerHTML = "";
-      (res.modules || []).forEach((mod) => {
+      (res.modules || []).forEach((mod, index) => {
         const card = document.createElement("article");
         const isDone = state.completedModules.includes(mod.title);
         card.className = `module-card${isDone ? " done" : ""}`;
@@ -1046,18 +1044,18 @@ document
         top.append(badge, meta);
 
         const title = document.createElement("h4");
-        title.textContent = mod.title;
+        title.textContent = `${index + 1}. ${mod.title}`;
 
         const proj = document.createElement("div");
         proj.className = "module-project";
-        proj.textContent = `Project: ${mod.project_idea}`;
+        proj.textContent = `Practical project: ${mod.project_idea}`;
 
         const topics = document.createElement("div");
         topics.className = "module-topics";
-        (mod.study_topics || []).forEach((t) => {
+        (mod.study_topics || []).forEach((topic) => {
           const chip = document.createElement("span");
           chip.className = "topic-chip";
-          chip.textContent = t;
+          chip.textContent = topic;
           topics.appendChild(chip);
         });
 
@@ -1074,7 +1072,7 @@ document
             card.classList.add("done");
           } else {
             state.completedModules = state.completedModules.filter(
-              (t) => t !== mod.title
+              (title) => title !== mod.title
             );
             card.classList.remove("done");
           }
