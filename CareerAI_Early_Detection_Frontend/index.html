@@ -10,6 +10,16 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<!-- CareerAI initial page loader -->
+<div class="careerai-loader" id="careeraiLoader" role="status" aria-label="Loading CareerAI">
+  <div class="careerai-loader-brand">
+    <div class="careerai-loader-mark" aria-hidden="true"><span>✦</span></div>
+    <div class="careerai-loader-wordmark">Career<span>AI</span></div>
+  </div>
+  <div class="careerai-loader-track"><span></span></div>
+  <p>Preparing your career workspace</p>
+</div>
+
 <div class="app-shell">
   <aside class="sidebar" id="sidebar">
     <div class="brand"><div class="brand-mark">✦</div><div><b>Career<span>AI</span></b><small>SMART CAREER PLATFORM</small></div></div>
@@ -254,6 +264,23 @@
 </dialog>
 
 <div class="toast" id="toast">Your career assessment is ready.</div>
+<script>
+(function(){
+  const loader=document.getElementById('careeraiLoader');
+  if(!loader) return;
+  const started=Date.now();
+  function finish(){
+    const delay=Math.max(0,1050-(Date.now()-started));
+    setTimeout(function(){
+      loader.classList.add('is-hidden');
+      window.setTimeout(function(){loader.remove();},450);
+    },delay);
+  }
+  if(document.readyState==='complete') finish();
+  else window.addEventListener('load',finish,{once:true});
+  window.setTimeout(finish,6500);
+})();
+</script>
 <script src="script.js"></script>
 </body>
 </html>
