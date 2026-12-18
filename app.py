@@ -1324,11 +1324,21 @@ def _personalize_learning_hub(
         for term in focus_terms
     )
     if role == "data analyst" and sql_focus:
-        assessed_data_skill = next(
+        # Prefer an explicitly rated SQL skill over a broader Data Analysis rating.
+        # For example, SQL 4/5 must not be downgraded by Data Analysis 2/5.
+        explicit_sql_skill = next(
+            (
+                skill for skill in payload.skills
+                if re.search(r"\\bsql\\b|structured query language", skill.name, re.IGNORECASE)
+            ),
+            None,
+        )
+        related_data_skill = next(
             (skill for skill in payload.skills if _skill_family(skill.name) == "data_analysis"),
             None,
         )
-        rating = assessed_data_skill.rating if assessed_data_skill else None
+        rating_skill = explicit_sql_skill or related_data_skill
+        rating = rating_skill.rating if rating_skill else None
         level = (
             "Beginner" if rating is None or rating <= 2
             else "Intermediate" if rating == 3
@@ -1343,7 +1353,7 @@ def _personalize_learning_hub(
         else:
             result.plan_summary = (
                 f"This SQL plan is tailored to a Data Analyst at {payload.experience} experience level. "
-                f"Your submitted {assessed_data_skill.name} rating ({rating}/5) is used only as a "
+                f"Your submitted {rating_skill.name} rating ({rating}/5) is used only as a "
                 "self-reported starting-level cue, not proof of practical proficiency. The three modules "
                 "progress from filtering data, to joining and aggregating tables, then validating results "
                 "and reporting evidence-based findings."
@@ -1416,6 +1426,139 @@ def _personalize_learning_hub(
                 ],
             ),
         ]
+
+        # Calibrate the SQL curriculum to the rating of the explicitly selected
+        # SQL skill (or the related Data Analysis rating only when SQL was not rated).
+        # Keep the three modules distinct while progressing at the learner's level.
+        if rating is not None and rating >= 4:
+            result.plan_summary = (
+                f"This advanced SQL plan is tailored to a Data Analyst at {payload.experience} experience level. "
+                f"Your submitted {rating_skill.name} rating ({rating}/5) is a self-reported signal, not a practical "
+                "test. The modules focus on advanced querying, performance investigation, and analytical reporting."
+            )
+            result.modules = [
+                LearningModule(
+                    title="Advanced SQL: CTEs and window functions",
+                    skill_focus="SQL",
+                    estimated_hours=6,
+                    level="Advanced",
+                    project_idea=(
+                        "Using the Orders, Customers, Products, and OrderItems practice schema, write a multi-step "
+                        "WITH query to calculate monthly sales by category. Add ROW_NUMBER or RANK to identify the "
+                        "top products in each category, and use SUM(...) OVER (PARTITION BY ... ORDER BY ...) to "
+                        "calculate a running total. Deliverable: a saved SQL script and result tables. Check: compare "
+                        "the window-function totals with an independently grouped query and explain any differences."
+                    ),
+                    study_topics=[
+                        "Build readable multi-step queries with common table expressions (WITH).",
+                        "Use ROW_NUMBER, RANK, and DENSE_RANK with PARTITION BY and ORDER BY.",
+                        "Calculate running totals and moving measures with aggregate window functions.",
+                        "Validate window-function results against a separate GROUP BY query.",
+                    ],
+                ),
+                LearningModule(
+                    title="SQL performance: inspect plans and test indexes",
+                    skill_focus="SQL",
+                    estimated_hours=5,
+                    level="Advanced",
+                    project_idea=(
+                        "Choose two analytical queries on the practice sales schema. Inspect each with SQLite "
+                        "EXPLAIN QUERY PLAN, identify scans and lookup operations, and propose an index only where "
+                        "the filter or join pattern supports it. Compare query timings on the same larger practice "
+                        "dataset before and after the index. Deliverable: the queries, query-plan outputs, index "
+                        "definition, and a short before/after note. Check: confirm results are unchanged and explain "
+                        "the plan difference; do not claim an improvement unless the timings support it."
+                    ),
+                    study_topics=[
+                        "Read SQLite EXPLAIN QUERY PLAN output and identify table scans and index searches.",
+                        "Choose candidate indexes from WHERE, JOIN, and ORDER BY patterns.",
+                        "Compare query timings under the same dataset and test conditions.",
+                        "Explain index trade-offs, including write overhead and storage cost.",
+                    ],
+                ),
+                LearningModule(
+                    title="SQL analytics: build cohort and retention measures",
+                    skill_focus="SQL",
+                    estimated_hours=6,
+                    level="Advanced",
+                    project_idea=(
+                        "Use customer order history to assign each customer a first-purchase month, then calculate "
+                        "the number of customers returning in later months. Create a cohort-month and month-offset "
+                        "table using date functions, conditional aggregation, and window functions where useful. "
+                        "Deliverable: a cohort retention table and a short interpretation of two patterns. Check: "
+                        "verify cohort sizes against distinct first-purchase customers and document how missing or "
+                        "invalid dates were handled."
+                    ),
+                    study_topics=[
+                        "Define a cohort using each customer's first valid purchase date.",
+                        "Calculate month offsets between first purchase and later activity.",
+                        "Aggregate retained customers by cohort and period without double-counting.",
+                        "Check denominators, missing dates, and edge cases before interpreting retention.",
+                    ],
+                ),
+            ]
+        elif rating == 3:
+            result.plan_summary = (
+                f"This intermediate SQL plan is tailored to a Data Analyst at {payload.experience} experience level. "
+                f"Your submitted {rating_skill.name} rating (3/5) is a self-reported starting-level cue. "
+                "The modules extend basic queries into subqueries, multi-table analysis, and window functions."
+            )
+            result.modules = [
+                LearningModule(
+                    title="Intermediate SQL: subqueries and common table expressions",
+                    skill_focus="SQL",
+                    estimated_hours=5,
+                    level="Intermediate",
+                    project_idea=(
+                        "Write subqueries to find customers whose total spend is above the average customer spend, "
+                        "then rewrite the logic with a WITH clause. Deliverable: both query versions and their "
+                        "result sets. Check: confirm both approaches return the same customer IDs."
+                    ),
+                    study_topics=[
+                        "Use scalar and correlated subqueries in SELECT and WHERE clauses.",
+                        "Build reusable query steps with WITH common table expressions.",
+                        "Compare subquery and CTE outputs for the same analysis question.",
+                        "Check duplicates and NULL behaviour in the result set.",
+                    ],
+                ),
+                LearningModule(
+                    title="Intermediate SQL: multi-table joins and conditional aggregation",
+                    skill_focus="SQL",
+                    estimated_hours=5,
+                    level="Intermediate",
+                    project_idea=(
+                        "Join Orders, Customers, OrderItems, and Products through their key columns. Use CASE WHEN "
+                        "with SUM to compare completed and cancelled order values by category. Deliverable: one "
+                        "query and a category-level result table. Check: reconcile the totals against separate "
+                        "queries filtered to each order status."
+                    ),
+                    study_topics=[
+                        "Choose correct join keys and distinguish one-to-one from one-to-many relationships.",
+                        "Combine four related tables without multiplying order values accidentally.",
+                        "Use CASE WHEN inside aggregate expressions for conditional metrics.",
+                        "Reconcile grouped totals against independently filtered totals.",
+                    ],
+                ),
+                LearningModule(
+                    title="Intermediate SQL: ranking and running totals",
+                    skill_focus="SQL",
+                    estimated_hours=5,
+                    level="Intermediate",
+                    project_idea=(
+                        "Rank products by sales within each category and calculate a running monthly sales total. "
+                        "Use ROW_NUMBER or RANK and SUM OVER. Deliverable: a query file with ranked products and "
+                        "monthly running totals. Check: verify ranks within each category and compare the final "
+                        "running total with the overall sales total."
+                    ),
+                    study_topics=[
+                        "Use OVER with PARTITION BY and ORDER BY.",
+                        "Apply ROW_NUMBER and RANK to grouped business questions.",
+                        "Calculate running totals with SUM OVER.",
+                        "Validate window results against GROUP BY summaries.",
+                    ],
+                ),
+            ]
+
         return result
 
     def category_for_family(family: str | None):
