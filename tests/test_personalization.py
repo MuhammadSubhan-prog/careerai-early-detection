@@ -586,5 +586,50 @@ class PersonalizationRegressionTests(unittest.TestCase):
         self.assertTrue(all(module.level == "Beginner" for module in learning.modules))
 
 
+    def test_data_analyst_skill_advice_matches_each_submitted_skill_family(self):
+        skills = [
+            SkillInput(name="Python / Programming", rating=3),
+            SkillInput(name="Data analysis", rating=2),
+            SkillInput(name="Digital literacy", rating=4),
+            SkillInput(name="SQL", rating=2),
+        ]
+        payload = SkillAnalyzerRequest(
+            career="Data Analyst",
+            experience="Beginner / Student",
+            skills=skills,
+        )
+        result = SkillAnalyzerResponse(
+            overall_fit="Generic.",
+            career_match_percent=50,
+            strengths=[],
+            priority_gaps=[],
+            benchmarks=[
+                SkillBenchmark(
+                    skill=skill.name,
+                    current_rating=skill.rating,
+                    target_rating=3,
+                    status="Developing",
+                    advice="Generic advice.",
+                )
+                for skill in skills
+            ],
+            roadmap_30_days=["One", "Two", "Three"],
+            roadmap_60_days=["One", "Two", "Three"],
+        )
+
+        updated = _personalize_skill_analyzer(payload, result)
+        advice = {benchmark.skill: benchmark.advice for benchmark in updated.benchmarks}
+
+        self.assertIn("Write a reproducible data-cleaning script", advice["Python / Programming"])
+        self.assertIn("Complete a small end-to-end data analysis", advice["Data analysis"])
+        self.assertIn("Build a traceable spreadsheet analysis", advice["Digital literacy"])
+        self.assertIn("Write and validate SQL queries", advice["SQL"])
+        self.assertEqual(
+            len({advice[skill.name] for skill in skills}),
+            len(skills),
+            "Each assessed skill should receive its own skill-family action, not a copied recommendation.",
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
