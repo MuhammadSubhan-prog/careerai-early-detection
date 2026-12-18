@@ -156,3 +156,18 @@ footer{color:#8490a6}
  #view-overview .overview-hero-action{background:#fff}
  #view-early-detection .hero .hero-art{display:none}
 }
+
+
+/* Final cleanup: remove low-contrast decorative placeholders that look like faded/missing artwork */
+#view-early-detection .hero:after{display:none !important}
+#view-early-detection .hero .hero-art{display:none !important}
+#view-skill-analyzer .skill-analyzer-hero-visual,
+#view-career-path .career-path-hero-visual,
+#view-learning-hub .learning-hero-visual{display:none !important}
+#view-skill-analyzer .skill-analyzer-hero,
+#view-career-path .career-path-hero,
+#view-learning-hub .learning-hero{justify-content:flex-start}
+#view-skill-analyzer .skill-analyzer-hero-copy,
+#view-career-path .career-path-hero-copy,
+#view-learning-hub .learning-hero-copy{max-width:850px;width:100%}
+#view-early-detection .hero{min-height:220px}
