@@ -149,6 +149,76 @@ class PersonalizationRegressionTests(unittest.TestCase):
         self.assertTrue(all(len(phase.milestones) >= 2 for phase in updated.phases))
         self.assertTrue(any("portfolio" in role.casefold() or "developer" in role.casefold() for role in updated.next_roles))
 
+    def test_career_path_without_ratings_builds_a_transparent_role_foundation_plan(self):
+        payload = CareerPathRequest(
+            education="Undergraduate",
+            field="Computer Science",
+            career="Data Analyst",
+            experience="Beginner / Student",
+            skills=[],
+        )
+        result = CareerPathResponse(
+            target_role="Data Analyst",
+            next_roles=["Generic role A", "Generic role B"],
+            positioning_note="Generic positioning.",
+            phases=[
+                RoadmapPhase(
+                    phase=f"Phase {i}",
+                    duration="Weeks 1-2",
+                    focus="Generic focus",
+                    milestones=["Generic milestone one", "Generic milestone two"],
+                )
+                for i in range(1, 4)
+            ],
+        )
+
+        updated = _personalize_career_path(payload, result)
+
+        self.assertEqual(len(updated.phases), 3)
+        self.assertEqual(
+            updated.phases[0].phase,
+            "Phase 1: Establish a practical skills baseline",
+        )
+        self.assertIn("No role-relevant skills were rated", updated.positioning_note)
+        self.assertIn("Data analysis", updated.positioning_note)
+        self.assertTrue(all(len(phase.milestones) >= 2 for phase in updated.phases))
+
+    def test_career_path_does_not_assume_seniority_from_three_plus_years(self):
+        payload = CareerPathRequest(
+            education="Graduate",
+            field="Computer Science",
+            career="Data Analyst",
+            experience="3+ years",
+            skills=sample_skills(),
+        )
+        result = CareerPathResponse(
+            target_role="Data Analyst",
+            next_roles=["Generic role A", "Generic role B"],
+            positioning_note="Generic positioning.",
+            phases=[
+                RoadmapPhase(
+                    phase=f"Phase {i}",
+                    duration="Weeks 1-2",
+                    focus="Generic focus",
+                    milestones=["Generic milestone one", "Generic milestone two"],
+                )
+                for i in range(1, 4)
+            ],
+        )
+
+        updated = _personalize_career_path(payload, result)
+
+        self.assertEqual(updated.next_roles, [
+            "Data Analyst",
+            "Product Analyst",
+            "Business Intelligence Analyst",
+        ])
+        self.assertFalse(any(
+            "Senior" in role or "Lead" in role
+            for role in updated.next_roles
+        ))
+        self.assertEqual(updated.phases[0].duration, "Weeks 1-2")
+
     def test_marketing_custom_skill_is_recognized_and_prioritized(self):
         from app import _skill_family, _role_skill_items
 
