@@ -995,3 +995,30 @@ footer{padding-top:25px;padding-bottom:8px}
 @media(prefers-reduced-motion:reduce){
  .careerai-loader,.careerai-loader-brand,.careerai-loader-mark,.careerai-loader-track span{animation:none;transition:none}
 }
+
+
+/* Smooth tab switching: subtle fade + upward reveal (no content or logic changes). */
+.tab-view.active{
+  animation:careeraiTabReveal .24s cubic-bezier(.2,.7,.25,1) both;
+}
+@keyframes careeraiTabReveal{
+  from{opacity:0;transform:translateY(8px)}
+  to{opacity:1;transform:translateY(0)}
+}
+/* Sidebar active-state color transition. */
+#sidebarNav .nav-item{
+  transition:background-color .2s ease,color .2s ease;
+}
+#sidebarNav .nav-item span{
+  transition:transform .2s ease,color .2s ease;
+}
+#sidebarNav .nav-item.active span{
+  transform:translateX(1px);
+}
+#sidebarNav .nav-item i{
+  transition:height .2s ease,background-color .2s ease;
+}
+@media(prefers-reduced-motion:reduce){
+  .tab-view.active{animation:none}
+  #sidebarNav .nav-item,#sidebarNav .nav-item span,#sidebarNav .nav-item i{transition:none}
+}
