@@ -1320,7 +1320,7 @@ def _personalize_learning_hub(
     # SQL is a distinct, practical learning track for Data Analyst candidates.
     # Do not collapse an explicit SQL focus into broad, repeated data-analysis tasks.
     sql_focus = any(
-        re.search(r"\\bsql\\b|structured query language", term, re.IGNORECASE)
+        re.search(r"\bsql\b|structured query language", term, re.IGNORECASE)
         for term in focus_terms
     )
     if role == "data analyst" and sql_focus:
