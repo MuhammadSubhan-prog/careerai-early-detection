@@ -269,7 +269,7 @@ class LearningHubRequest(BaseModel):
     career: str = Field(min_length=1, max_length=120)
     experience: str = Field(default="Beginner / Student", max_length=100)
     focus_area: str = Field(default="All skill gaps", max_length=120)
-    skills: List[SkillInput] = Field(min_length=1, max_length=20)
+    skills: List[SkillInput] = Field(default_factory=list, max_length=20)
 
 
 ROLE_GUIDANCE = {
@@ -1308,60 +1308,119 @@ def _personalize_learning_hub(
         return result
 
     items = _role_skill_items(payload.career, payload.skills)
-    focus = " ".join(payload.focus_area.casefold().split())
-    focus_is_all = focus in ("", "all", "all skill gaps")
-    candidates = [
-        item for item in items
-        if item["category"] in ("core", "supporting")
-        or (focus_is_all and item["category"] is None)
+    raw_focus = payload.focus_area.strip()
+    focus_is_all = raw_focus.casefold() in ("", "all", "all skill gaps")
+    focus_terms = [
+        " ".join(term.casefold().split())
+        for term in re.split(r"[,;]", raw_focus)
+        if term.strip() and term.strip().casefold() not in ("all", "all skill gaps")
     ]
 
-    if not focus_is_all:
-        focus_matches = [
-            item for item in items
-            if focus in item["name"].casefold()
-            or item["name"].casefold() in focus
-            or (item["family"] and item["family"].replace("_", " ") in focus)
-        ]
-        candidates = focus_matches
+    def category_for_family(family: str | None):
+        if not family:
+            return None
+        for group_name in ("core", "supporting", "optional"):
+            if family in groups[group_name]:
+                return group_name
+        return None
+
     focus_fallback_note = ""
-    if not candidates and not focus_is_all:
-        # A focus that has not been submitted cannot be reported as assessed.
-        # Fall back to submitted role-relevant skills and explicitly disclose this.
+    if focus_is_all:
         candidates = [
             item for item in items
             if item["category"] in ("core", "supporting")
+            or item["category"] is None
         ]
         if not candidates:
-            return result
-        focus_fallback_note = (
-            f" Your requested focus '{payload.focus_area}' was not among the skills you rated, "
-            "so this plan uses your submitted role-relevant skills instead. Add and rate that skill "
-            "to get a directly focused plan."
-        )
+            candidates = [
+                {
+                    "name": name,
+                    "family": family,
+                    "category": category_for_family(family) or "core",
+                    "rating": None,
+                }
+                for family, name in ROLE_FOUNDATION_SKILLS.get(role, [])
+            ]
+    elif items:
+        matched = []
+        for item in items:
+            item_name = " ".join(item["name"].casefold().split())
+            item_family = item["family"]
+            for term in focus_terms:
+                term_family = _skill_family(term)
+                if (
+                    term == item_name
+                    or term in item_name
+                    or item_name in term
+                    or (term_family is not None and term_family == item_family)
+                ):
+                    matched.append(item)
+                    break
+        candidates = matched
+        if not candidates:
+            candidates = [
+                item for item in items
+                if item["category"] in ("core", "supporting")
+            ] or items
+            focus_fallback_note = (
+                f" Your requested focus '{payload.focus_area}' did not match a submitted skill. "
+                "This plan therefore uses the closest role-relevant skills you did submit. "
+                "Add and rate the requested skill to receive a directly targeted plan."
+            )
+    else:
+        if focus_terms:
+            candidates = [
+                {
+                    "name": term.title(),
+                    "family": _skill_family(term),
+                    "category": category_for_family(_skill_family(term)),
+                    "rating": None,
+                }
+                for term in focus_terms
+            ]
+        else:
+            candidates = [
+                {
+                    "name": name,
+                    "family": family,
+                    "category": category_for_family(family) or "core",
+                    "rating": None,
+                }
+                for family, name in ROLE_FOUNDATION_SKILLS.get(role, [])
+            ]
 
     if not candidates:
         return result
 
     for item in candidates:
-        item["target"] = _experience_target(item["category"], payload.experience)
-        item["gap"] = item["target"] - item["rating"]
+        rating = item.get("rating")
+        if rating is None:
+            item["target"] = None
+            item["gap"] = None
+        else:
+            item["target"] = _experience_target(item["category"], payload.experience)
+            item["gap"] = item["target"] - rating
+
+    category_order = {"core": 0, "supporting": 1, "optional": 2, None: 3}
     candidates.sort(key=lambda item: (
-        {"core": 0, "supporting": 1, "optional": 2, None: 3}.get(item["category"], 3),
-        0 if item["gap"] > 0 else 1,
-        item["rating"],
+        category_order.get(item["category"], 3),
+        0 if item["gap"] is not None and item["gap"] > 0 else 1,
+        -(item["gap"] or 0),
+        item["rating"] if item["rating"] is not None else 0,
         item["name"].casefold(),
     ))
+
     selected = []
-    selected_families = set()
+    selected_keys = set()
     for item in candidates:
         family_key = item["family"] or item["name"].casefold()
-        if family_key in selected_families:
+        if family_key in selected_keys:
             continue
         selected.append(item)
-        selected_families.add(family_key)
+        selected_keys.add(family_key)
         if len(selected) >= 5:
             break
+
     modules = []
     used_titles = set()
     for item in selected:
@@ -1371,16 +1430,23 @@ def _personalize_learning_hub(
             title, detail = action
         else:
             title, detail = _skill_action(payload.career, item["name"], family)
-        level = "Beginner" if item["rating"] <= 2 else ("Intermediate" if item["rating"] == 3 else "Advanced")
-        hours = max(4, 14 - (item["rating"] * 2))
+
+        rating = item["rating"]
+        level = (
+            "Beginner" if rating is None or rating <= 2
+            else "Intermediate" if rating == 3
+            else "Advanced"
+        )
+        hours = max(4, 14 - (rating * 2)) if rating is not None else 8
         context = ROLE_SKILL_CONTEXT.get(role, {}).get(
             family, f"practical work in the {payload.career} role"
         )
         topics = ROLE_LEARNING_TOPICS.get(
             family,
-            ["Define the task and expected output", "Complete a role-specific practice task", "Review the artifact against clear criteria"],
+            ["Define the task and expected output", "Complete a role-specific practice task",
+             "Review the artifact against clear criteria"],
         )
-        module_title = f"{title}"
+        module_title = title
         modules.append(
             LearningModule(
                 title=module_title,
@@ -1391,17 +1457,15 @@ def _personalize_learning_hub(
                     f"{detail} Role connection: {context}. Save the output and use the stated quality check."
                 ),
                 study_topics=[
-                    topics[0],
-                    f"Apply it to {context}.",
-                    f"Practical task: {title}.",
-                    topics[-1],
+                    f"Role context: {context}.",
+                    f"Task setup: define inputs, expected output, and success criteria for {item['name']}.",
+                    f"Applied exercise: {title}.",
+                    f"Evidence review: {topics[-1]}.",
                 ],
             )
         )
         used_titles.add(module_title.casefold())
 
-    # The schema requires at least three modules. When the learner selected
-    # only one or two skills, expand those same skills into progressive stages.
     stage_labels = ["Foundation exercise", "Applied role scenario", "Quality review"]
     while len(modules) < 3 and selected:
         item = selected[(len(modules)) % len(selected)]
@@ -1410,36 +1474,52 @@ def _personalize_learning_hub(
         module_title = f"{item['name']}: {stage}"
         if module_title.casefold() in used_titles:
             module_title += " — next task"
+        rating = item["rating"]
         modules.append(
             LearningModule(
                 title=module_title,
                 skill_focus=item["name"],
-                estimated_hours=max(4, 12 - item["rating"]),
-                level="Beginner" if item["rating"] <= 2 else ("Intermediate" if item["rating"] == 3 else "Advanced"),
+                estimated_hours=max(4, 12 - rating) if rating is not None else 8,
+                level=(
+                    "Beginner" if rating is None or rating <= 2
+                    else "Intermediate" if rating == 3
+                    else "Advanced"
+                ),
                 project_idea=(
-                    f"{stage}: {detail} Use a distinct example from the previous exercise and record "
+                    f"{stage}: {detail} Use a different example from the previous exercise and record "
                     "what improved against the same quality checklist."
                 ),
                 study_topics=[
-                    f"Role context: {ROLE_SKILL_CONTEXT.get(role, {}).get(item['family'], payload.career)}",
-                    f"Skill task: {title}",
-                    "Create a small artifact and record the steps taken",
-                    "Check accuracy, clarity, and completeness",
+                    f"Role context: {ROLE_SKILL_CONTEXT.get(role, {}).get(item['family'], payload.career)}.",
+                    f"Skill task: {title}.",
+                    "Create a small artifact and record the steps taken.",
+                    "Check accuracy, clarity, and completeness.",
                 ],
             )
         )
         used_titles.add(module_title.casefold())
 
     target_list = ", ".join(
-        f"{item['name']} ({item['rating']}/5)" for item in selected[:3]
+        f"{item['name']} ({item['rating']}/5)" if item["rating"] is not None else item["name"]
+        for item in selected[:3]
     )
-    result.plan_summary = (
-        f"This {payload.career} study plan is based on your {payload.experience} experience level and the skills and ratings you submitted. "
-        f"Start with {target_list}; mapped core skills come first, followed by supporting and custom skills. "
-        "A custom or unmapped skill is included for practice, not treated as a verified job requirement. "
-        "Each module produces an artifact you can review rather than relying on time spent alone."
-        + focus_fallback_note
-    )
+    if payload.skills:
+        result.plan_summary = (
+            f"This {payload.career} learning plan is based on your {payload.experience} experience level "
+            f"and submitted self-ratings. It starts with {target_list}; role-critical skills and larger "
+            "experience-adjusted gaps are prioritized before supporting skills. Ratings are self-reported, "
+            "so use each module's deliverable and quality check to verify progress."
+            + focus_fallback_note
+        )
+    else:
+        result.plan_summary = (
+            f"This is a starter learning plan for a {payload.experience} learner targeting {payload.career}. "
+            f"It begins with {target_list}. No skill ratings were supplied, so these are suggested foundations, "
+            "not an assessment of your current ability. Complete the tasks and rate your skills to get a gap-based plan."
+        )
+        if not focus_is_all:
+            result.plan_summary += f" The plan follows your selected focus: {payload.focus_area}."
+
     result.modules = modules[:5]
     return result
 
@@ -1686,7 +1766,10 @@ def learning_hub():
     except Exception:
         return jsonify({"error": "Invalid Learning Hub input. Check the required fields and value limits."}), 400
 
-    skills_lines = "\n".join(f"- {skill.name}: {skill.rating}/5" for skill in payload.skills)
+    skills_lines = (
+        "\n".join(f"- {skill.name}: {skill.rating}/5" for skill in payload.skills)
+        if payload.skills else "No skill ratings supplied."
+    )
     role_lens = _role_guidance(payload.career)
     focus_is_all = payload.focus_area.strip().casefold() in {"all skill gaps", "all", ""}
     focus_instruction = (
@@ -1707,9 +1790,12 @@ def learning_hub():
         "Treat ratings as self-reported. Choose 3-5 modules that address distinct, concrete sub-skills. "
         "Set each module's level from the candidate's rating: low ratings should start with foundations; higher "
         "ratings should move to applied or advanced work. Avoid repeating the same module with a different title.\n\n"
-        "For each module, provide: a precise title; one named skill from the supplied list; realistic hours; "
-        "a level; 2-4 specific study topics; and a small project with a clear deliverable and acceptance check. "
-        "The project must use the target career context and the selected skill, not a generic to-do app or generic "
+        "When skill ratings are supplied, each module must focus on one submitted skill and use its rating "
+        "and experience level to set the difficulty. When no ratings are supplied, create a clearly labelled "
+        "foundation plan for the target role and requested focus; do not claim that any skill was assessed. "
+        "For each module, provide: a precise title; a named skill or selected focus; realistic hours; a level; "
+        "2-4 specific study topics; and a small project with a clear deliverable and acceptance check. "
+        "The project must use the target career context and selected skill, not a generic to-do app or generic "
         "portfolio task unless that example genuinely fits the chosen skill.\n\n"
         "The summary must state which submitted skill gaps this plan targets and why they come first. Avoid generic "
         "advice such as 'watch tutorials', 'practice daily', or 'keep learning'. Do not invent the learner's prior "
