@@ -257,6 +257,63 @@ class PersonalizationRegressionTests(unittest.TestCase):
         self.assertTrue(updated.modules)
         self.assertIn("3+ years", updated.plan_summary)
 
+    def test_learning_hub_matches_sql_focus_to_submitted_data_analysis_skill(self):
+        payload = LearningHubRequest(
+            career="Data Analyst",
+            experience="Beginner / Student",
+            focus_area="SQL",
+            skills=[SkillInput(name="Data analysis", rating=2)],
+        )
+        result = LearningHubResponse(
+            plan_summary="Generic plan.",
+            modules=[
+                {
+                    "title": f"Generic module {i}",
+                    "skill_focus": "Data analysis",
+                    "estimated_hours": 5,
+                    "level": "Beginner",
+                    "project_idea": "Generic project.",
+                    "study_topics": ["Topic one", "Topic two"],
+                }
+                for i in range(1, 4)
+            ],
+        )
+
+        updated = _personalize_learning_hub(payload, result)
+
+        self.assertGreaterEqual(len(updated.modules), 3)
+        self.assertTrue(all(module.skill_focus == "Data analysis" for module in updated.modules))
+        self.assertNotIn("did not match a submitted skill", updated.plan_summary)
+
+    def test_learning_hub_builds_foundation_plan_without_skill_ratings(self):
+        payload = LearningHubRequest(
+            career="Data Analyst",
+            experience="Beginner / Student",
+            focus_area="All skill gaps",
+            skills=[],
+        )
+        result = LearningHubResponse(
+            plan_summary="Generic plan.",
+            modules=[
+                {
+                    "title": f"Generic module {i}",
+                    "skill_focus": "Data analysis",
+                    "estimated_hours": 5,
+                    "level": "Beginner",
+                    "project_idea": "Generic project.",
+                    "study_topics": ["Topic one", "Topic two"],
+                }
+                for i in range(1, 4)
+            ],
+        )
+
+        updated = _personalize_learning_hub(payload, result)
+
+        self.assertGreaterEqual(len(updated.modules), 3)
+        self.assertIn("No skill ratings were supplied", updated.plan_summary)
+        self.assertIn("not an assessment of your current ability", updated.plan_summary)
+        self.assertTrue(all(module.level == "Beginner" for module in updated.modules))
+
     def test_learning_hub_modules_are_tied_to_submitted_skills(self):
         payload = LearningHubRequest(
             career="Digital Marketer",
