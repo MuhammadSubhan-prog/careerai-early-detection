@@ -357,7 +357,7 @@ def _skill_family(skill_name: str) -> str | None:
         return "problem_solving"
     if any(term in name for term in ("python", "programming", "coding", "software development", "javascript", "react", "java", "c++", "git", "version control", "api development")):
         return "programming"
-    if re.search(r"\\bsql\\b|structured query language", name, re.IGNORECASE):
+    if re.search(r"\bsql\b|structured query language", name, re.IGNORECASE):
         return "sql"
     if any(term in name for term in ("data", "analytics", "sql", "spreadsheet", "excel", "tableau", "power bi", "reporting", "google analytics")):
         return "data_analysis"
