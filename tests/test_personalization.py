@@ -601,7 +601,7 @@ class PersonalizationRegressionTests(unittest.TestCase):
         result = SkillAnalyzerResponse(
             overall_fit="Generic.",
             career_match_percent=50,
-            strengths=[],
+            strengths=["Placeholder strength"],
             priority_gaps=[],
             benchmarks=[
                 SkillBenchmark(
