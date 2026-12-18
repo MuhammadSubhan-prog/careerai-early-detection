@@ -548,59 +548,52 @@ document.getElementById("careerForm").addEventListener("submit", async (e) => {
 
 /* ---------- Overview Tab ---------- */
 function renderOverview() {
-  const latest = state.history[0];
+  const latest = state.history[0] || null;
+  const readiness = latest ? Math.max(0, Math.min(100, Number(latest.analysis.readiness_score) || 0)) : 0;
+  const readinessEl = document.getElementById("ovReadiness");
+  const matchEl = document.getElementById("ovMatch");
   if (latest) {
-    setMetricWithSuffix(
-      document.getElementById("ovReadiness"),
-      latest.analysis.readiness_score,
-      "/100"
-    );
-    setMetricWithSuffix(
-      document.getElementById("ovMatch"),
-      latest.analysis.career_match_percent,
-      "%"
-    );
-    document.getElementById("ovGoalFoot").textContent =
-      `Goal: ${latest.profile.career}`;
+    setMetricWithSuffix(readinessEl, latest.analysis.readiness_score, "/100");
+    setMetricWithSuffix(matchEl, latest.analysis.career_match_percent, "%");
+    document.getElementById("ovGoalFoot").textContent = `Goal: ${latest.profile.career || "Not set"}`;
+    document.getElementById("ovReadinessCaption").textContent = `Latest assessment for ${latest.profile.career || "your target career"}.`;
+    document.getElementById("ovRingValue").textContent = `${readiness}%`;
+  } else {
+    readinessEl.innerHTML = '—<small>/100</small>';
+    matchEl.innerHTML = '—<small>%</small>';
+    document.getElementById("ovGoalFoot").textContent = "Complete an assessment to see your score";
+    document.getElementById("ovReadinessCaption").textContent = "Your latest assessment score will appear here.";
+    document.getElementById("ovRingValue").textContent = "—";
   }
+  document.getElementById("ovReadinessRing").style.setProperty("--readiness", readiness);
+  document.getElementById("ovTargetCareer").textContent = latest?.profile?.career || state.profile?.career || "Not set";
+  document.getElementById("ovAssessmentCount").textContent = `${state.history.length} completed`;
+  document.getElementById("ovModuleCount").textContent = `${state.completedModules.length} completed`;
   document.getElementById("ovRuns").textContent = String(state.history.length);
-  setMetricWithSuffix(
-    document.getElementById("ovLearning"),
-    state.completedModules.length,
-    " done"
-  );
+  setMetricWithSuffix(document.getElementById("ovLearning"), state.completedModules.length, " done");
+
+  const profileComplete = Boolean(state.profile?.education && state.profile?.field && state.profile?.career && state.profile?.experience);
+  document.getElementById("ovJourneyProfile").classList.toggle("is-complete", profileComplete);
+  document.getElementById("ovJourneyAssessment").classList.toggle("is-complete", state.history.length > 0);
 
   const histEl = document.getElementById("historyList");
   histEl.innerHTML = "";
-  if (state.history.length === 0) {
+  if (!state.history.length) {
     histEl.className = "empty-state";
-    const icon = document.createElement("div");
-    icon.className = "empty-illustration";
-    icon.textContent = "◉";
-    const b = document.createElement("b");
-    b.textContent = "No saved assessments yet";
-    const p = document.createElement("p");
-    p.textContent =
-      "Complete an Early Detection assessment to see your history and personalized insights here.";
-    histEl.append(icon, b, p);
+    const icon = document.createElement("div"); icon.className = "empty-illustration"; icon.textContent = "◉";
+    const title = document.createElement("b"); title.textContent = "No saved assessments yet";
+    const desc = document.createElement("p"); desc.textContent = "Complete an Early Detection assessment to see your history and personalized insights here.";
+    histEl.append(icon, title, desc);
     return;
   }
-
-  histEl.className = "";
+  histEl.className = "overview-history-list";
   state.history.forEach((entry) => {
-    const row = document.createElement("div");
-    row.className = "history-row";
-    const info = document.createElement("div");
-    const title = document.createElement("b");
+    const row = document.createElement("div"); row.className = "history-row";
+    const info = document.createElement("div"); const title = document.createElement("b");
     title.textContent = `${entry.profile.career} · ${entry.analysis.readiness_score}/100`;
-    const meta = document.createElement("small");
-    meta.textContent = `${entry.profile.education} (${entry.profile.field}) · ${entry.timestamp}`;
+    const meta = document.createElement("small"); meta.textContent = `${entry.profile.education} (${entry.profile.field}) · ${entry.timestamp}`;
     info.append(title, meta);
-
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "secondary-btn";
-    btn.textContent = "View";
+    const btn = document.createElement("button"); btn.type = "button"; btn.className = "secondary-btn"; btn.textContent = "View";
     btn.addEventListener("click", () => {
       state.profile = { ...entry.profile };
       document.getElementById("education").value = entry.profile.education;
@@ -608,16 +601,10 @@ function renderOverview() {
       document.getElementById("career").value = entry.profile.career;
       document.getElementById("experience").value = entry.profile.experience;
       syncProfileToOtherTabs();
-      renderEarlyDetectionResult(
-        entry.analysis,
-        entry.skills.length,
-        entry.timestamp
-      );
+      renderEarlyDetectionResult(entry.analysis, entry.skills.length, entry.timestamp);
       switchTab("early-detection");
     });
-
-    row.append(info, btn);
-    histEl.appendChild(row);
+    row.append(info, btn); histEl.appendChild(row);
   });
 }
 
