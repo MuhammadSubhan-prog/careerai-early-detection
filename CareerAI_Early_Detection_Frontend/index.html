@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css?v=careerai-full-design-20261218">
+<link rel="stylesheet" href="design-refresh.css?v=20261218">
 </head>
 <body>
 <div class="app-shell">
@@ -26,7 +27,6 @@
       <div class="profile"><div class="avatar">AM</div><div><b>Alex Morgan</b><small>Student account</small></div><span class="dots">•••</span></div>
     </div>
   </aside>
-
   <main class="main">
     <header class="topbar">
       <button class="menu-btn" id="menuBtn" aria-label="Toggle menu">☰</button>
@@ -43,7 +43,6 @@
         <div class="avatar small">AM</div>
       </div>
     </header>
-
     <section class="content">
       <!-- OVERVIEW TAB -->
       <section class="tab-view" id="view-overview" hidden>
@@ -64,14 +63,12 @@
           </div>
           <div class="overview-hero-glow" aria-hidden="true"></div>
         </div>
-
         <div class="metrics">
           <article class="metric-card"><div class="metric-top"><span>Latest readiness</span><span class="metric-symbol violet">◉</span></div><div class="metric-value" id="ovReadiness">—<small>/100</small></div><div class="metric-foot" id="ovGoalFoot">No assessment completed yet</div><div class="mini-line violet-line"></div></article>
           <article class="metric-card"><div class="metric-top"><span>Career match</span><span class="metric-symbol green">◎</span></div><div class="metric-value" id="ovMatch">—<small>%</small></div><div class="metric-foot">Alignment with your target role</div><div class="mini-line green-line"></div></article>
           <article class="metric-card"><div class="metric-top"><span>Assessments run</span><span class="metric-symbol blue">▦</span></div><div class="metric-value" id="ovRuns">0</div><div class="metric-foot">Saved in your browser session</div><div class="mini-line blue-line"></div></article>
           <article class="metric-card"><div class="metric-top"><span>Learning progress</span><span class="metric-symbol orange">▤</span></div><div class="metric-value" id="ovLearning">0<small> done</small></div><div class="metric-foot">Completed modules in Learning Hub</div><div class="mini-line orange-line"></div></article>
         </div>
-
         <div class="lower-grid">
           <section class="panel">
             <div class="panel-title"><div><span class="step-label">RECENT ACTIVITY</span><h3>Assessment history</h3><p>Click any saved assessment to load its profile across the workspace.</p></div><span class="panel-icon">▦</span></div>
@@ -88,14 +85,12 @@
           </section>
         </div>
       </section>
-
       <!-- EARLY DETECTION TAB -->
       <section class="tab-view active" id="view-early-detection">
         <div class="welcome-row">
           <div><div class="eyebrow"><span class="spark">✦</span> YOUR CAREER, WITH CLARITY</div><h1>Early <span>Detection</span></h1><p class="subhead">Spot skill gaps early. Build the future you want.</p></div>
           <div class="updated"><span>◷</span> Last assessment: <b id="lastUpdated">Not completed yet</b></div>
         </div>
-
         <div class="hero">
           <div class="hero-copy">
             <div class="hero-tag"><span>✦</span> YOUR PERSONAL CAREER COMPASS</div>
@@ -104,24 +99,12 @@
             <button class="primary-btn" id="startBtn" type="button">Begin my assessment <span>→</span></button>
           </div>
           <div class="hero-art" aria-hidden="true">
-            <div class="orbit orbit-one"></div>
-            <div class="orbit orbit-two"></div>
-            <div class="art-core">
-              <div class="core-star">✦</div>
-              <b>AI</b>
-              <small>CAREER INSIGHTS</small>
-            </div>
-            <div class="float-card float-top">
-              <span class="float-icon purple">↗</span>
-              <div><b>Growth potential</b><small>Opportunities ahead</small></div>
-            </div>
-            <div class="float-card float-bottom">
-              <span class="float-icon mint">✓</span>
-              <div><b>Skill insights</b><small>Made for your goals</small></div>
-            </div>
+            <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+            <div class="art-core"><div class="core-star">✦</div><b>AI</b><small>CAREER INSIGHTS</small></div>
+            <div class="float-card float-top"><span class="float-icon purple">↗</span><div><b>Growth potential</b><small>Opportunities ahead</small></div></div>
+            <div class="float-card float-bottom"><span class="float-icon mint">✓</span><div><b>Skill insights</b><small>Made for your goals</small></div></div>
           </div>
         </div>
-
         <div class="section-heading early-snapshot-heading"><div><h3>Your career snapshot</h3><p>A quick look at your current readiness</p></div><span class="demo-pill" id="snapshotPill">READY FOR ANALYSIS</span></div>
         <div class="metrics early-snapshot-metrics">
           <article class="metric-card"><div class="metric-top"><span>Career readiness</span><span class="metric-symbol violet">◉</span></div><div class="metric-value" id="readinessScore">—<small>/100</small></div><div class="metric-foot">Complete an assessment to see your score</div><div class="mini-line violet-line"></div></article>
@@ -129,7 +112,6 @@
           <article class="metric-card"><div class="metric-top"><span>Skills to improve</span><span class="metric-symbol orange">↗</span></div><div class="metric-value" id="gapsCount">—</div><div class="metric-foot">Personalized improvement areas</div><div class="mini-line orange-line"></div></article>
           <article class="metric-card"><div class="metric-top"><span>Career match</span><span class="metric-symbol green">◎</span></div><div class="metric-value" id="matchScore">—<small>%</small></div><div class="metric-foot">Based on your selected career goal</div><div class="mini-line green-line"></div></article>
         </div>
-
         <div class="lower-grid">
           <section class="panel assessment-panel early-profile-panel" id="assessment">
             <div class="panel-title"><div><span class="step-label">STEP 01</span><h3>Career profile</h3><p>Tell us a little about your direction.</p></div><span class="panel-icon">♙</span></div>
@@ -143,194 +125,41 @@
               <div class="divider"></div>
               <div class="skills-heading"><div><span class="step-label">STEP 02</span><h3>Rate your current skills</h3><p>Be honest — this helps make your results useful.</p></div><span class="scale-note">1 = Beginner · 5 = Advanced</span></div>
               <div class="skill-inputs" id="skillInputs"></div>
-              <div class="early-skill-add-row">
-                <input id="earlyCustomSkillName" type="text" maxlength="100" placeholder="Add another skill (e.g. SQL, React)">
-                <button class="early-add-skill-btn" id="addEarlySkillBtn" type="button">+ Add skill</button>
-              </div>
+              <div class="early-skill-add-row"><input id="earlyCustomSkillName" type="text" maxlength="100" placeholder="Add another skill (e.g. SQL, React)"><button class="early-add-skill-btn" id="addEarlySkillBtn" type="button">+ Add skill</button></div>
               <button class="primary-btn full-btn" id="analyzeBtn" type="submit">Analyze my career readiness <span>→</span></button>
               <p class="form-note" id="formNote">✦ Personalized insights generated from your career profile and skill ratings.</p>
             </form>
           </section>
-
           <div class="right-column early-results-stack">
-            <section class="panel insight-panel">
-              <div class="panel-title"><div><span class="step-label">YOUR INSIGHTS</span><h3>Early warning center</h3><p>Areas that may need your attention.</p></div><span class="panel-icon alert-icon">!</span></div>
-              <div id="aiSummary" class="ai-summary" hidden></div>
-              <div id="alerts" class="empty-state"><div class="empty-illustration">⌁</div><b>Your insights will appear here</b><p>Complete your career profile to identify potential skill gaps and improvement areas.</p></div>
-            </section>
-            <section class="panel recommendation-panel">
-              <div class="panel-title"><div><span class="step-label">NEXT BEST ACTIONS</span><h3>Recommended for you</h3></div><span class="panel-icon">✧</span></div>
-              <div id="recommendations" class="recommendations"><div class="recommend-item"><span class="rec-number">01</span><div><b>Complete your assessment</b><small>Get a baseline for your career readiness.</small></div><span class="rec-arrow">→</span></div><div class="recommend-item"><span class="rec-number">02</span><div><b>Choose a career direction</b><small>Compare your skills with a target role.</small></div><span class="rec-arrow">→</span></div></div>
-            </section>
+            <section class="panel insight-panel"><div class="panel-title"><div><span class="step-label">YOUR INSIGHTS</span><h3>Early warning center</h3><p>Areas that may need your attention.</p></div><span class="panel-icon alert-icon">!</span></div><div id="aiSummary" class="ai-summary" hidden></div><div id="alerts" class="empty-state"><div class="empty-illustration">⌁</div><b>Your insights will appear here</b><p>Complete your career profile to identify potential skill gaps and improvement areas.</p></div></section>
+            <section class="panel recommendation-panel"><div class="panel-title"><div><span class="step-label">NEXT BEST ACTIONS</span><h3>Recommended for you</h3></div><span class="panel-icon">✧</span></div><div id="recommendations" class="recommendations"><div class="recommend-item"><span class="rec-number">01</span><div><b>Complete your assessment</b><small>Get a baseline for your career readiness.</small></div><span class="rec-arrow">→</span></div><div class="recommend-item"><span class="rec-number">02</span><div><b>Choose a career direction</b><small>Compare your skills with a target role.</small></div><span class="rec-arrow">→</span></div></div></section>
           </div>
         </div>
       </section>
-
       <!-- SKILL ANALYZER TAB -->
       <section class="tab-view" id="view-skill-analyzer" hidden>
-        <div class="skill-analyzer-hero">
-          <div class="skill-analyzer-hero-copy">
-            <div class="eyebrow"><span class="spark">✦</span> KNOW YOUR SKILLS · TARGET YOUR GROWTH</div>
-            <h1>Understand your <span>skill gaps.</span></h1>
-            <p class="subhead">Compare your self-rated skills with role expectations, identify what to work on first, and turn each gap into a practical next step.</p>
-            <div class="skill-analyzer-hero-tags" aria-label="Skill analysis steps">
-              <span><b>01</b> Rate your skills</span>
-              <span><b>02</b> Compare role targets</span>
-              <span><b>03</b> Prioritize your growth</span>
-            </div>
-          </div>
-          <div class="skill-analyzer-hero-visual" aria-hidden="true">
-            <div class="skill-analyzer-orbit skill-orbit-one"></div>
-            <div class="skill-analyzer-orbit skill-orbit-two"></div>
-            <div class="skill-score-card">
-              <div class="skill-score-card-top"><span>SKILL PROFILE</span><b>✦</b></div>
-              <div class="skill-score-meter"><i></i></div>
-              <div class="skill-score-row"><span>Role alignment</span><b>COMPARE</b></div>
-              <div class="skill-score-row"><span>Priority gaps</span><b>IMPROVE</b></div>
-              <div class="skill-score-row"><span>Next actions</span><b>PROGRESS</b></div>
-            </div>
-          </div>
-        </div>
-
+        <div class="skill-analyzer-hero"><div class="skill-analyzer-hero-copy"><div class="eyebrow"><span class="spark">✦</span> KNOW YOUR SKILLS · TARGET YOUR GROWTH</div><h1>Understand your <span>skill gaps.</span></h1><p class="subhead">Compare your self-rated skills with role expectations, identify what to work on first, and turn each gap into a practical next step.</p><div class="skill-analyzer-hero-tags" aria-label="Skill analysis steps"><span><b>01</b> Rate your skills</span><span><b>02</b> Compare role targets</span><span><b>03</b> Prioritize your growth</span></div></div><div class="skill-analyzer-hero-visual" aria-hidden="true"><div class="skill-analyzer-orbit skill-orbit-one"></div><div class="skill-analyzer-orbit skill-orbit-two"></div><div class="skill-score-card"><div class="skill-score-card-top"><span>SKILL PROFILE</span><b>✦</b></div><div class="skill-score-meter"><i></i></div><div class="skill-score-row"><span>Role alignment</span><b>COMPARE</b></div><div class="skill-score-row"><span>Priority gaps</span><b>IMPROVE</b></div><div class="skill-score-row"><span>Next actions</span><b>PROGRESS</b></div></div></div></div>
         <div class="lower-grid skill-analyzer-layout">
-          <section class="panel skill-analyzer-config-panel">
-            <div class="panel-title"><div><span class="step-label">STEP 01 · YOUR PROFILE</span><h3>Set your benchmark</h3><p>Choose a target career, select experience, and rate the skills you want to compare.</p></div><span class="panel-icon">⌁</span></div>
-            <form id="skillAnalyzerForm">
-              <div class="form-grid">
-                <label>Target career<select id="saCareer" required><option>Software Developer</option><option>Data Analyst</option><option>UI/UX Designer</option><option>Digital Marketer</option><option>Cybersecurity Analyst</option><option>Business Analyst</option></select></label>
-                <label>Experience level<select id="saExperience" required><option>Beginner / Student</option><option>Less than 1 year</option><option>1–3 years</option><option>3+ years</option></select></label>
-              </div>
-              <div class="divider"></div>
-              <div class="custom-skill-row">
-                <input id="customSkillName" type="text" placeholder="Add a custom skill (e.g. SQL, Figma, React)">
-                <select id="customSkillRating" aria-label="Custom skill rating"><option value="" selected disabled>Choose level</option><option value="1">1 · Beginner</option><option value="2">2 · Basic</option><option value="3">3 · Intermediate</option><option value="4">4 · Skilled</option><option value="5">5 · Advanced</option></select>
-                <button class="secondary-btn" id="addCustomSkillBtn" type="button">+ Add</button>
-              </div>
-              <p class="rating-guidance">Choose your own current skill level for each item. CareerAI will compare your ratings with the expected level for your selected career.</p>
-              <div id="saSkillBars" class="skill-bars"></div>
-              <button class="primary-btn full-btn" id="runSkillAnalyzerBtn" type="submit">Run skill benchmark <span>→</span></button>
-            </form>
-          </section>
-
-          <section class="panel skill-analyzer-results-panel">
-            <div class="panel-title"><div><span class="step-label">STEP 02 · YOUR SKILL INSIGHTS</span><h3>Role readiness benchmarks</h3><p>See where your self-ratings meet the target and where focused practice may help.</p></div><span class="panel-icon">✓</span></div>
-            <div id="saSummary" class="ai-summary" hidden></div>
-            <div id="saResults" class="empty-state"><div class="empty-illustration">⌁</div><b>Ready to benchmark</b><p>Run the skill benchmark to see how each skill compares with your target career.</p></div>
-          </section>
+          <section class="panel skill-analyzer-config-panel"><div class="panel-title"><div><span class="step-label">STEP 01 · YOUR PROFILE</span><h3>Set your benchmark</h3><p>Choose a target career, select experience, and rate the skills you want to compare.</p></div><span class="panel-icon">⌁</span></div><form id="skillAnalyzerForm"><div class="form-grid"><label>Target career<select id="saCareer" required><option>Software Developer</option><option>Data Analyst</option><option>UI/UX Designer</option><option>Digital Marketer</option><option>Cybersecurity Analyst</option><option>Business Analyst</option></select></label><label>Experience level<select id="saExperience" required><option>Beginner / Student</option><option>Less than 1 year</option><option>1–3 years</option><option>3+ years</option></select></label></div><div class="divider"></div><div class="custom-skill-row"><input id="customSkillName" type="text" placeholder="Add a custom skill (e.g. SQL, Figma, React)"><select id="customSkillRating" aria-label="Custom skill rating"><option value="" selected disabled>Choose level</option><option value="1">1 · Beginner</option><option value="2">2 · Basic</option><option value="3">3 · Intermediate</option><option value="4">4 · Skilled</option><option value="5">5 · Advanced</option></select><button class="secondary-btn" id="addCustomSkillBtn" type="button">+ Add</button></div><p class="rating-guidance">Choose your own current skill level for each item. CareerAI will compare your ratings with the expected level for your selected career.</p><div id="saSkillBars" class="skill-bars"></div><button class="primary-btn full-btn" id="runSkillAnalyzerBtn" type="submit">Run skill benchmark <span>→</span></button></form></section>
+          <section class="panel skill-analyzer-results-panel"><div class="panel-title"><div><span class="step-label">STEP 02 · YOUR SKILL INSIGHTS</span><h3>Role readiness benchmarks</h3><p>See where your self-ratings meet the target and where focused practice may help.</p></div><span class="panel-icon">✓</span></div><div id="saSummary" class="ai-summary" hidden></div><div id="saResults" class="empty-state"><div class="empty-illustration">⌁</div><b>Ready to benchmark</b><p>Run the skill benchmark to see how each skill compares with your target career.</p></div></section>
         </div>
       </section>
-
       <!-- CAREER PATH TAB -->
       <section class="tab-view" id="view-career-path" hidden>
-        <div class="welcome-row career-path-hero">
-          <div class="career-path-hero-copy">
-            <div class="eyebrow"><span class="spark">✦</span> YOUR NEXT THREE MILESTONES</div>
-            <h1>Build your next <span>career move.</span></h1>
-            <p class="subhead">Turn your education, experience and rated skills into a practical roadmap with clear actions and evidence to build.</p>
-            <div class="career-path-hero-tags" aria-label="Roadmap stages">
-              <span><b>01</b> Build foundations</span>
-              <span><b>02</b> Create portfolio proof</span>
-              <span><b>03</b> Prepare your evidence</span>
-            </div>
-          </div>
-          <div class="career-path-hero-visual" aria-hidden="true">
-            <div class="career-path-orbit orbit-one"></div>
-            <div class="career-path-orbit orbit-two"></div>
-            <div class="career-path-route">
-              <div class="career-path-route-node"><b>01</b><span>FOUNDATION</span></div>
-              <div class="career-path-route-line"></div>
-              <div class="career-path-route-node"><b>02</b><span>PORTFOLIO</span></div>
-              <div class="career-path-route-line"></div>
-              <div class="career-path-route-node"><b>03</b><span>PROGRESSION</span></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="lower-grid career-path-layout">
-          <section class="panel career-path-input-panel">
-            <div class="panel-title"><div><span class="step-label">STEP 01 · YOUR PROFILE</span><h3>Set your career direction</h3><p>These details shape the roadmap. Your saved skill ratings are included automatically.</p></div><span class="panel-icon">◎</span></div>
-            <form id="careerPathForm">
-              <div class="form-grid">
-                <label>Education level<select id="cpEducation" required><option>Intermediate</option><option selected>Undergraduate</option><option>Graduate</option><option>Postgraduate</option><option>Other</option></select></label>
-                <label>Field of study<input id="cpField" value="Computer Science" required></label>
-                <label>Target career<select id="cpCareer" required><option>Software Developer</option><option>Data Analyst</option><option>UI/UX Designer</option><option>Digital Marketer</option><option>Cybersecurity Analyst</option><option>Business Analyst</option></select></label>
-                <label>Experience level<select id="cpExperience" required><option>Beginner / Student</option><option>Less than 1 year</option><option>1–3 years</option><option>3+ years</option></select></label>
-              </div>
-              <button class="primary-btn full-btn" id="runCareerPathBtn" type="submit">Generate career roadmap <span>→</span></button>
-            </form>
-          </section>
-
-          <section class="panel career-path-results-panel">
-            <div class="panel-title"><div><span class="step-label">STEP 02 · YOUR PROGRESSION PLAN</span><h3>Your 3-phase roadmap</h3><p>Practical milestones, suggested role directions and evidence you can show.</p></div><span class="panel-icon">↗</span></div>
-            <div id="cpResults" class="empty-state"><div class="empty-illustration">◎</div><b>Your roadmap will appear here</b><p>Complete your profile above, then generate a practical plan built around your target role and rated skills.</p></div>
-          </section>
-        </div>
+        <div class="welcome-row career-path-hero"><div class="career-path-hero-copy"><div class="eyebrow"><span class="spark">✦</span> YOUR NEXT THREE MILESTONES</div><h1>Build your next <span>career move.</span></h1><p class="subhead">Turn your education, experience and rated skills into a practical roadmap with clear actions and evidence to build.</p><div class="career-path-hero-tags" aria-label="Roadmap stages"><span><b>01</b> Build foundations</span><span><b>02</b> Create portfolio proof</span><span><b>03</b> Prepare your evidence</span></div></div><div class="career-path-hero-visual" aria-hidden="true"><div class="career-path-orbit orbit-one"></div><div class="career-path-orbit orbit-two"></div><div class="career-path-route"><div class="career-path-route-node"><b>01</b><span>FOUNDATION</span></div><div class="career-path-route-line"></div><div class="career-path-route-node"><b>02</b><span>PORTFOLIO</span></div><div class="career-path-route-line"></div><div class="career-path-route-node"><b>03</b><span>PROGRESSION</span></div></div></div></div>
+        <div class="lower-grid career-path-layout"><section class="panel career-path-input-panel"><div class="panel-title"><div><span class="step-label">STEP 01 · YOUR PROFILE</span><h3>Set your career direction</h3><p>These details shape the roadmap. Your saved skill ratings are included automatically.</p></div><span class="panel-icon">◎</span></div><form id="careerPathForm"><div class="form-grid"><label>Education level<select id="cpEducation" required><option>Intermediate</option><option selected>Undergraduate</option><option>Graduate</option><option>Postgraduate</option><option>Other</option></select></label><label>Field of study<input id="cpField" value="Computer Science" required></label><label>Target career<select id="cpCareer" required><option>Software Developer</option><option>Data Analyst</option><option>UI/UX Designer</option><option>Digital Marketer</option><option>Cybersecurity Analyst</option><option>Business Analyst</option></select></label><label>Experience level<select id="cpExperience" required><option>Beginner / Student</option><option>Less than 1 year</option><option>1–3 years</option><option>3+ years</option></select></label></div><button class="primary-btn full-btn" id="runCareerPathBtn" type="submit">Generate career roadmap <span>→</span></button></form></section><section class="panel career-path-results-panel"><div class="panel-title"><div><span class="step-label">STEP 02 · YOUR PROGRESSION PLAN</span><h3>Your 3-phase roadmap</h3><p>Practical milestones, suggested role directions and evidence you can show.</p></div><span class="panel-icon">↗</span></div><div id="cpResults" class="empty-state"><div class="empty-illustration">◎</div><b>Your roadmap will appear here</b><p>Complete your profile above, then generate a practical plan built around your target role and rated skills.</p></div></section></div>
       </section>
-
       <!-- LEARNING HUB TAB -->
       <section class="tab-view" id="view-learning-hub" hidden>
-        <div class="learning-hero">
-          <div class="learning-hero-copy">
-            <div class="eyebrow"><span class="spark">✦</span> PERSONALIZED LEARNING PATH</div>
-            <h1>Learn with <span>purpose.</span></h1>
-            <p class="subhead">Turn your career goals into focused practice, useful projects, and progress you can actually demonstrate.</p>
-            <div class="learning-hero-steps" aria-label="Learning plan stages">
-              <span><b>01</b> Choose your focus</span>
-              <span><b>02</b> Practice with projects</span>
-              <span><b>03</b> Track your progress</span>
-            </div>
-          </div>
-          <div class="learning-hero-visual" aria-hidden="true">
-            <div class="learning-hero-orbit learning-orbit-one"></div>
-            <div class="learning-hero-orbit learning-orbit-two"></div>
-            <div class="learning-visual-card">
-              <div class="learning-visual-card-top"><span>YOUR LEARNING PATH</span><b>✦</b></div>
-              <div class="learning-visual-progress"><i></i></div>
-              <div class="learning-visual-row"><b>01</b><span>Build the foundation</span><small>LEARN</small></div>
-              <div class="learning-visual-row"><b>02</b><span>Apply your knowledge</span><small>BUILD</small></div>
-              <div class="learning-visual-row"><b>03</b><span>Show what you know</span><small>PROVE</small></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="panel learning-controls">
-          <div class="learning-controls-heading">
-            <div><span class="step-label">STEP 01 · PLAN YOUR LEARNING</span><h3>Create your study plan</h3><p>Choose a career and focus area. Your submitted skill ratings help set a suitable starting level.</p></div>
-            <span class="learning-control-icon">▤</span>
-          </div>
-          <form id="learningHubForm" class="learning-form-row">
-            <label>Target career<select id="lhCareer" required><option>Software Developer</option><option>Data Analyst</option><option>UI/UX Designer</option><option>Digital Marketer</option><option>Cybersecurity Analyst</option><option>Business Analyst</option></select></label>
-            <label>Experience level<select id="lhExperience" required><option>Beginner / Student</option><option>Less than 1 year</option><option>1–3 years</option><option>3+ years</option></select></label>
-            <label>Focus area<input id="lhFocus" value="All skill gaps" placeholder="e.g. Python, SQL, Communication"></label>
-            <button class="primary-btn" id="runLearningHubBtn" type="submit">Generate study plan <span>→</span></button>
-          </form>
-          <div class="learning-controls-foot"><span>✦</span> Your plan uses your selected career, experience, and rated skills when available.</div>
-        </div>
-
-        <div id="lhSummary" class="ai-summary learning-summary" hidden></div>
-        <div id="lhModules" class="modules-grid">
-          <div class="panel empty-state full-span learning-empty-state"><div class="empty-illustration">▤</div><b>Your learning path starts here</b><p>Choose your target career and focus area to build a practical study plan. Rated skills personalize the difficulty; without ratings, CareerAI provides a clearly labelled foundation plan.</p></div>
-        </div>
+        <div class="learning-hero"><div class="learning-hero-copy"><div class="eyebrow"><span class="spark">✦</span> PERSONALIZED LEARNING PATH</div><h1>Learn with <span>purpose.</span></h1><p class="subhead">Turn your career goals into focused practice, useful projects, and progress you can actually demonstrate.</p><div class="learning-hero-steps" aria-label="Learning plan stages"><span><b>01</b> Choose your focus</span><span><b>02</b> Practice with projects</span><span><b>03</b> Track your progress</span></div></div><div class="learning-hero-visual" aria-hidden="true"><div class="learning-hero-orbit learning-orbit-one"></div><div class="learning-hero-orbit learning-orbit-two"></div><div class="learning-visual-card"><div class="learning-visual-card-top"><span>YOUR LEARNING PATH</span><b>✦</b></div><div class="learning-visual-progress"><i></i></div><div class="learning-visual-row"><b>01</b><span>Build the foundation</span><small>LEARN</small></div><div class="learning-visual-row"><b>02</b><span>Apply your knowledge</span><small>BUILD</small></div><div class="learning-visual-row"><b>03</b><span>Show what you know</span><small>PROVE</small></div></div></div></div>
+        <div class="panel learning-controls"><div class="learning-controls-heading"><div><span class="step-label">STEP 01 · PLAN YOUR LEARNING</span><h3>Create your study plan</h3><p>Choose a career and focus area. Your submitted skill ratings help set a suitable starting level.</p></div><span class="learning-control-icon">▤</span></div><form id="learningHubForm" class="learning-form-row"><label>Target career<select id="lhCareer" required><option>Software Developer</option><option>Data Analyst</option><option>UI/UX Designer</option><option>Digital Marketer</option><option>Cybersecurity Analyst</option><option>Business Analyst</option></select></label><label>Experience level<select id="lhExperience" required><option>Beginner / Student</option><option>Less than 1 year</option><option>1–3 years</option><option>3+ years</option></select></label><label>Focus area<input id="lhFocus" value="All skill gaps" placeholder="e.g. Python, SQL, Communication"></label><button class="primary-btn" id="runLearningHubBtn" type="submit">Generate study plan <span>→</span></button></form><div class="learning-controls-foot"><span>✦</span> Your plan uses your selected career, experience, and rated skills when available.</div></div>
+        <div id="lhSummary" class="ai-summary learning-summary" hidden></div><div id="lhModules" class="modules-grid"><div class="panel empty-state full-span learning-empty-state"><div class="empty-illustration">▤</div><b>Your learning path starts here</b><p>Choose your target career and focus area to build a practical study plan. Rated skills personalize the difficulty; without ratings, CareerAI provides a clearly labelled foundation plan.</p></div></div>
       </section>
-
       <footer>© 2026 CareerAI <span>Designed to help you move forward with confidence.</span></footer>
     </section>
   </main>
 </div>
-
-<dialog id="guideDialog" class="guide-dialog">
-  <div class="dialog-head">
-    <div><span class="step-label">QUICK GUIDE</span><h3>How to use CareerAI</h3></div>
-    <button type="button" class="close-dialog" id="closeGuideBtn" aria-label="Close guide">✕</button>
-  </div>
-  <ol class="guide-steps">
-    <li><b>Early Detection:</b> Fill out your education, target role, and skill ratings to get a readiness score and early warnings.</li>
-    <li><b>Skill Analyzer:</b> Add custom skills and benchmark each competency against target role expectations.</li>
-    <li><b>Career Path:</b> Generate a 3-phase roadmap with milestones and realistic next job titles.</li>
-    <li><b>Learning Hub:</b> Create a hands-on study plan and check off modules as you complete them.</li>
-  </ol>
-</dialog>
-
+<dialog id="guideDialog" class="guide-dialog"><div class="dialog-head"><div><span class="step-label">QUICK GUIDE</span><h3>How to use CareerAI</h3></div><button type="button" class="close-dialog" id="closeGuideBtn" aria-label="Close guide">✕</button></div><ol class="guide-steps"><li><b>Early Detection:</b> Fill out your education, target role, and skill ratings to get a readiness score and early warnings.</li><li><b>Skill Analyzer:</b> Add custom skills and benchmark each competency against target role expectations.</li><li><b>Career Path:</b> Generate a 3-phase roadmap with milestones and realistic next job titles.</li><li><b>Learning Hub:</b> Create a hands-on study plan and check off modules as you complete them.</li></ol></dialog>
 <div class="toast" id="toast">Your career assessment is ready.</div>
 <script src="script.js"></script>
 </body>
