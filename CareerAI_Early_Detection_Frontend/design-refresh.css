@@ -101,3 +101,58 @@ footer{color:#8490a6}
  .content{padding-top:22px}
  .metric-card,.panel{border-radius:11px}
 }
+
+
+/* Contrast correction based on live-page review — no copy or behaviour changes */
+#view-overview .overview-hero h1,
+#view-overview .overview-hero h1 span{color:#17213b !important}
+#view-overview .overview-hero .overview-hero-copy,
+#view-overview .overview-hero .overview-hero-copy *{text-shadow:none}
+#view-overview .overview-hero .overview-hero-tags span{background:#fff;border:1px solid #e3def8;color:#47536b}
+#view-overview .overview-hero .overview-hero-tags b{background:#eee9ff;color:#6049c2}
+#view-overview .overview-hero-action{background:#fff;border:1px solid #e5e1f3;box-shadow:0 5px 18px #20294b10}
+#view-overview .overview-hero-mini b{color:#202b48}
+#view-overview .overview-hero-mini small{color:#68758d}
+#view-overview .overview-mini-icon{background:#f0edff;color:#7053dc;border-color:#e6e0ff}
+#view-overview .overview-hero-action .primary-btn{color:#fff}
+#view-early-detection .hero{background:linear-gradient(115deg,#f1efff 0%,#f8f9ff 62%,#edf3ff 100%) !important;color:#17213b !important}
+#view-early-detection .hero h2,
+#view-early-detection .hero h2 i{color:#17213b !important}
+#view-early-detection .hero h2 i{color:#7053dc !important}
+#view-early-detection .hero .hero-copy p{color:#596780 !important}
+#view-early-detection .hero .hero-tag{color:#7053dc !important}
+#view-early-detection .hero .hero-art{opacity:.08 !important;pointer-events:none}
+#view-early-detection .hero .float-card{opacity:0 !important}
+#view-early-detection .hero .art-core{opacity:.12}
+#view-skill-analyzer .skill-analyzer-hero h1,
+#view-skill-analyzer .skill-analyzer-hero h1 span,
+#view-career-path .career-path-hero h1,
+#view-career-path .career-path-hero h1 span,
+#view-learning-hub .learning-hero h1,
+#view-learning-hub .learning-hero h1 span{color:#17213b !important}
+#view-skill-analyzer .skill-analyzer-hero h1 span,
+#view-career-path .career-path-hero h1 span,
+#view-learning-hub .learning-hero h1 span{color:#7053dc !important}
+#view-skill-analyzer .skill-analyzer-hero .eyebrow,
+#view-career-path .career-path-hero .eyebrow,
+#view-learning-hub .learning-hero .eyebrow{color:#7053dc !important}
+#view-skill-analyzer .skill-analyzer-hero-tags span,
+#view-career-path .career-path-hero-tags span,
+#view-learning-hub .learning-hero-steps span{background:#fff;border:1px solid #e5e1f3;color:#47536b}
+#view-skill-analyzer .skill-analyzer-hero-tags b,
+#view-career-path .career-path-hero-tags b,
+#view-learning-hub .learning-hero-steps b{background:#eee9ff;color:#6049c2}
+#view-skill-analyzer .skill-analyzer-hero-visual,
+#view-career-path .career-path-hero-visual,
+#view-learning-hub .learning-hero-visual{opacity:.06 !important;pointer-events:none}
+#view-skill-analyzer .skill-analyzer-hero,
+#view-career-path .career-path-hero,
+#view-learning-hub .learning-hero{overflow:hidden}
+#view-skill-analyzer .skill-analyzer-hero .subhead,
+#view-career-path .career-path-hero .subhead,
+#view-learning-hub .learning-hero .subhead{color:#596780 !important}
+@media(max-width:700px){
+ #view-overview .overview-hero h1{font-size:30px}
+ #view-overview .overview-hero-action{background:#fff}
+ #view-early-detection .hero .hero-art{display:none}
+}
