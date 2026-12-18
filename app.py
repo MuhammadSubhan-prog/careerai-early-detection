@@ -1357,11 +1357,12 @@ def _personalize_learning_hub(
                 level=level,
                 project_idea=(
                     "Create a small SQLite practice database with an Orders table "
-                    "(order_id, customer_id, order_date, status, total_amount). Write at least six queries "
-                    "using SELECT, WHERE, AND/OR, ORDER BY, LIMIT, and DISTINCT to answer questions such as "
-                    "which orders were completed and which five orders had the highest value. Deliverable: "
-                    "a saved .sql file plus the query result tables. Check: each query returns the expected "
-                    "rows for a few records you verify manually."
+                    "(order_id, customer_id, order_date, status, total_amount) and a Customers table "
+                    "(customer_id, customer_name, city). Write at least six queries using SELECT, WHERE, "
+                    "AND/OR, ORDER BY, LIMIT, and DISTINCT to find completed orders, orders above a chosen "
+                    "value, and the five highest-value orders. Deliverable: a saved .sql file and result "
+                    "tables. Check: manually verify sample rows and confirm every customer_id in Orders "
+                    "matches a Customers record."
                 ),
                 study_topics=[
                     "Create a SQLite database and inspect table columns and data types.",
@@ -1376,18 +1377,22 @@ def _personalize_learning_hub(
                 estimated_hours=6,
                 level=level,
                 project_idea=(
-                    "Add Customers and Products tables linked to Orders. Use INNER JOIN and LEFT JOIN "
-                    "to combine records, then calculate order counts, total sales, and average order value "
-                    "with COUNT, SUM, and AVG. Group results by product category or month with GROUP BY, "
-                    "and filter grouped results with HAVING. Deliverable: a query file and a result table "
-                    "showing sales by category. Check: reconcile the overall SUM(total_amount) with the "
-                    "sum of the category totals and explain any unmatched join rows."
+                    "Extend the SQLite database with Products (product_id, product_name, category) and "
+                    "OrderItems (order_id, product_id, quantity, unit_price). Link Orders to Customers by "
+                    "customer_id, and link Orders to Products through OrderItems using order_id and "
+                    "product_id; do not join Products directly to Orders. Use INNER JOIN and LEFT JOIN, "
+                    "then calculate order counts and sales with COUNT and SUM(quantity * unit_price). "
+                    "Calculate average order value by first grouping line totals by order_id, then averaging "
+                    "those order totals with AVG. Group sales by product category with GROUP BY and filter "
+                    "groups with HAVING. Deliverable: a query file and category sales table. Check: the "
+                    "category totals reconcile with the total sales for rows linked to a product, and "
+                    "unmatched rows are reported separately."
                 ),
                 study_topics=[
-                    "Identify primary keys, foreign keys, and the columns used in a join.",
-                    "Combine related tables with INNER JOIN and LEFT JOIN.",
-                    "Calculate COUNT, SUM, and AVG measures.",
-                    "Group results with GROUP BY and filter groups with HAVING.",
+                    "Define primary and foreign keys for Customers, Orders, Products, and OrderItems.",
+                    "Join Orders to Customers by customer_id and Orders to OrderItems by order_id.",
+                    "Join OrderItems to Products by product_id; calculate line sales with quantity * unit_price.",
+                    "Use COUNT, SUM, AVG, GROUP BY, and HAVING for order and category metrics.",
                 ],
             ),
             LearningModule(
