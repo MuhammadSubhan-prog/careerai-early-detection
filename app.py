@@ -865,6 +865,73 @@ def _skill_priority_order(item):
     return (category_order.get(item["category"], 3), -gap, item["rating"], item["name"].casefold())
 
 
+def _skill_gap_summary(payload: SkillAnalyzerRequest, result: SkillAnalyzerResponse) -> dict:
+    """Summarize submitted skills with curated role benchmarks only."""
+    items = _role_skill_items(payload.career, payload.skills)
+    benchmarks = {b.skill.casefold(): b for b in result.benchmarks}
+    relevant = []
+    optional_count = 0
+    unmapped_count = 0
+
+    for item in items:
+        category = item["category"]
+        if category == "optional":
+            optional_count += 1
+            continue
+        if category not in ("core", "supporting"):
+            unmapped_count += 1
+            continue
+        benchmark = benchmarks.get(item["name"].casefold())
+        if benchmark is None:
+            continue
+        weight = 3 if category == "core" else 2
+        relevant.append({
+            "category": category,
+            "current": item["rating"],
+            "target": benchmark.target_rating,
+            "gap": max(0, benchmark.target_rating - item["rating"]),
+            "weight": weight,
+        })
+
+    if not relevant:
+        return {
+            "assessed_relevant_skills": 0,
+            "core_skills": 0,
+            "supporting_skills": 0,
+            "skills_at_target": 0,
+            "developing_skills": 0,
+            "priority_gap_skills": 0,
+            "optional_skills": optional_count,
+            "unmapped_skills": unmapped_count,
+            "weighted_gap_percent": None,
+            "method_note": (
+                "No submitted skills have a curated core/supporting benchmark for this role. "
+                "AI guidance remains available, but a weighted gap percentage is not calculated."
+            ),
+        }
+
+    weighted_deficit = sum(item["gap"] * item["weight"] for item in relevant)
+    maximum_deficit = sum(max(0, item["target"] - 1) * item["weight"] for item in relevant)
+    weighted_gap_percent = round(weighted_deficit / maximum_deficit * 100) if maximum_deficit else 0
+
+    return {
+        "assessed_relevant_skills": len(relevant),
+        "core_skills": sum(item["category"] == "core" for item in relevant),
+        "supporting_skills": sum(item["category"] == "supporting" for item in relevant),
+        "skills_at_target": sum(item["gap"] == 0 for item in relevant),
+        "developing_skills": sum(item["gap"] == 1 for item in relevant),
+        "priority_gap_skills": sum(item["gap"] >= 2 for item in relevant),
+        "optional_skills": optional_count,
+        "unmapped_skills": unmapped_count,
+        "weighted_gap_percent": weighted_gap_percent,
+        "method_note": (
+            "Calculated from submitted self-ratings and experience-adjusted targets. "
+            "Core skills carry weight 3; supporting skills carry weight 2. "
+            "Optional and unmapped skills are excluded. This is a coaching indicator, not a validated hiring test."
+        ),
+    }
+
+
 def _personalize_skill_analyzer(
     payload: SkillAnalyzerRequest, result: SkillAnalyzerResponse
 ) -> SkillAnalyzerResponse:
@@ -1987,6 +2054,7 @@ def skill_analyzer():
     result_data["job_readiness_score"] = _current_skill_score(
         payload.career, payload.skills
     )
+    result_data["gap_analysis"] = _skill_gap_summary(payload, result)
     return jsonify({"model": GEMINI_MODEL, "result": result_data})
 
 

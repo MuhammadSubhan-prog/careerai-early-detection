@@ -820,6 +820,52 @@ document
         "Weighted score from your self-reported ratings for role-relevant skills; it is not a practical exam or validated hiring-readiness test.";
       out.appendChild(scoreNote);
 
+      // Transparent summary uses submitted skills with curated role mappings only.
+      const gap = res.gap_analysis || {};
+      const gapCard = document.createElement("section");
+      gapCard.className = "smart-gap-summary";
+      const gapHeader = document.createElement("div");
+      gapHeader.className = "smart-gap-header";
+      const gapTitle = document.createElement("div");
+      const gapEyebrow = document.createElement("small");
+      gapEyebrow.textContent = "ROLE-WEIGHTED GAP SNAPSHOT";
+      const gapHeading = document.createElement("h4");
+      gapHeading.textContent = "Where to focus next";
+      gapTitle.append(gapEyebrow, gapHeading);
+      const gapValue = document.createElement("strong");
+      gapValue.className = "smart-gap-value";
+      gapValue.textContent =
+        gap.weighted_gap_percent === null || gap.weighted_gap_percent === undefined
+          ? "—"
+          : `${gap.weighted_gap_percent}%`;
+      gapHeader.append(gapTitle, gapValue);
+      gapCard.appendChild(gapHeader);
+
+      const gapStats = document.createElement("div");
+      gapStats.className = "smart-gap-stats";
+      [
+        ["Core skills", gap.core_skills ?? 0],
+        ["Supporting", gap.supporting_skills ?? 0],
+        ["At target", gap.skills_at_target ?? 0],
+        ["Developing", gap.developing_skills ?? 0],
+        ["Priority gaps", gap.priority_gap_skills ?? 0],
+      ].forEach(([label, value]) => {
+        const stat = document.createElement("div");
+        const number = document.createElement("b");
+        number.textContent = value;
+        const caption = document.createElement("small");
+        caption.textContent = label;
+        stat.append(number, caption);
+        gapStats.appendChild(stat);
+      });
+      gapCard.appendChild(gapStats);
+
+      const gapNote = document.createElement("p");
+      gapNote.className = "smart-gap-note";
+      gapNote.textContent = gap.method_note || "Gap summary is based on the skills you submitted.";
+      gapCard.appendChild(gapNote);
+      out.appendChild(gapCard);
+
       const addInsightSection = (headingText, items, kind) => {
         const section = document.createElement("section");
         section.className = `gap-insight-section ${kind}`;

@@ -19,6 +19,7 @@ from app import (
     _personalize_skill_analyzer,
     _personalize_career_path,
     _personalize_learning_hub,
+    _skill_gap_summary,
 )
 
 
@@ -35,6 +36,64 @@ def sample_skills():
 
 
 class PersonalizationRegressionTests(unittest.TestCase):
+    def test_skill_gap_summary_weights_core_skills_and_excludes_optional_and_unmapped(self):
+        payload = SkillAnalyzerRequest(
+            career="Data Analyst",
+            experience="Beginner / Student",
+            skills=[
+                SkillInput(name="SQL", rating=1),
+                SkillInput(name="Data analysis", rating=3),
+                SkillInput(name="Figma", rating=1),
+                SkillInput(name="Public speaking", rating=2),
+            ],
+        )
+        result = SkillAnalyzerResponse(
+            overall_fit="Example.",
+            career_match_percent=50,
+            strengths=[],
+            priority_gaps=[],
+            benchmarks=[
+                SkillBenchmark(skill="SQL", current_rating=1, target_rating=3,
+                               status="Priority Gap", advice="Practice SQL."),
+                SkillBenchmark(skill="Data analysis", current_rating=3, target_rating=3,
+                               status="Meets target", advice="Maintain data analysis."),
+                SkillBenchmark(skill="Figma", current_rating=1, target_rating=1,
+                               status="Optional", advice="Optional tool."),
+                SkillBenchmark(skill="Public speaking", current_rating=2, target_rating=3,
+                               status="Not mapped", advice="No curated benchmark."),
+            ],
+        )
+        summary = _skill_gap_summary(payload, result)
+        self.assertEqual(summary["assessed_relevant_skills"], 2)
+        self.assertEqual(summary["core_skills"], 1)
+        self.assertEqual(summary["skills_at_target"], 1)
+        self.assertEqual(summary["priority_gap_skills"], 1)
+        self.assertEqual(summary["optional_skills"], 1)
+        self.assertEqual(summary["unmapped_skills"], 1)
+        self.assertEqual(summary["weighted_gap_percent"], 50)
+        self.assertIn("Core skills carry weight 3", summary["method_note"])
+
+    def test_skill_gap_summary_does_not_invent_a_weighted_score_for_unmapped_role(self):
+        payload = SkillAnalyzerRequest(
+            career="Marine Biologist",
+            experience="Beginner / Student",
+            skills=[SkillInput(name="Observation", rating=3)],
+        )
+        result = SkillAnalyzerResponse(
+            overall_fit="Example.",
+            career_match_percent=60,
+            strengths=["Observation"],
+            priority_gaps=[],
+            benchmarks=[
+                SkillBenchmark(skill="Observation", current_rating=3, target_rating=3,
+                               status="Meets target", advice="Keep a field notebook."),
+            ],
+        )
+        summary = _skill_gap_summary(payload, result)
+        self.assertIsNone(summary["weighted_gap_percent"])
+        self.assertEqual(summary["unmapped_skills"], 1)
+        self.assertIn("No submitted skills have a curated", summary["method_note"])
+
     def test_early_detection_prioritizes_role_core_skills_and_ignores_optional_figma(self):
         payload = CareerAssessmentRequest(
             education="Undergraduate",

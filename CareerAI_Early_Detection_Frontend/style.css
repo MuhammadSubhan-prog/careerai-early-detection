@@ -1250,3 +1250,17 @@ footer{padding-top:25px;padding-bottom:8px}
 @media(max-width:1000px){#view-learning-hub .learning-form-row{grid-template-columns:1fr 1fr}#view-learning-hub #runLearningHubBtn{width:100%}}
 @media(max-width:700px){#view-learning-hub .lh-hero{min-height:225px;padding:23px 20px}#view-learning-hub .lh-hero-art{right:-85px;opacity:.2}#view-learning-hub .lh-hero-copy{max-width:100%}#view-learning-hub .lh-hero h2{font-size:27px}#view-learning-hub .lh-section-heading,#view-learning-hub .lh-modules-heading{align-items:flex-start;flex-direction:column}#view-learning-hub .learning-form-row{grid-template-columns:1fr}#view-learning-hub .lh-controls{padding:15px}}
 @media(prefers-reduced-motion:reduce){#view-learning-hub .lh-modules-grid .module-card,#view-learning-hub #runLearningHubBtn{transition:none}}
+
+
+/* Smart, explainable skill-gap snapshot */
+.smart-gap-summary{border:1px solid #e8e5fb;border-radius:12px;padding:14px;margin:12px 0 15px;background:linear-gradient(135deg,#faf9ff,#f5f8ff)}
+.smart-gap-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.smart-gap-header small{font-size:8px;letter-spacing:1.2px;font-weight:800;color:#7866c7}
+.smart-gap-header h4{font:700 13px Manrope;color:#283550;margin:5px 0 0}
+.smart-gap-value{font:800 25px Manrope;color:#684fe0}
+.smart-gap-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-top:13px}
+.smart-gap-stats>div{background:#fff;border:1px solid #eceef5;border-radius:8px;padding:9px 7px;text-align:center}
+.smart-gap-stats b{display:block;font:800 16px Manrope;color:#35415d}
+.smart-gap-stats small{display:block;font-size:8px;color:#8791a7;margin-top:3px}
+.smart-gap-note{font-size:9px;line-height:1.55;color:#78839a;margin:11px 0 0}
+@media(max-width:700px){.smart-gap-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.smart-gap-header h4{font-size:12px}}
