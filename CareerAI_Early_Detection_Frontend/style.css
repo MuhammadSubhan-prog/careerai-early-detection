@@ -1308,3 +1308,9 @@ footer{padding-top:25px;padding-bottom:8px}
 .jr-error{padding:12px;border-radius:9px;background:#fff0f0;color:#a22;font-size:13px}
 @media(max-width:800px){.jr-two-col{grid-template-columns:1fr}.jr-hero{padding:24px}.jr-hero-art{width:70px;height:70px;flex-basis:70px;font-size:34px}}
 @media(max-width:540px){.jr-hero{align-items:flex-start}.jr-hero-art{display:none}.jr-panel{padding:17px}.jr-actions{align-items:flex-start;flex-direction:column}.jr-actions .primary-btn{width:100%}.jr-task{align-items:flex-start}.jr-done{padding-top:3px}}
+
+
+/* Evidence links for learning sprint roadmap tasks */
+.jr-proof { display: grid; gap: 6px; margin-top: 12px; color: var(--muted, #64748b); font-size: 0.78rem; }
+.jr-proof input { width: min(100%, 360px); min-height: 38px; padding: 8px 10px; border: 1px solid #dbe3ef; border-radius: 9px; color: #172033; background: #fff; font: inherit; }
+.jr-proof input:focus { outline: 2px solid #9b8cf5; outline-offset: 1px; }
