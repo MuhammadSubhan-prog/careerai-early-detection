@@ -95,7 +95,7 @@
         q.options.forEach((option, index) => {
           const label = node("label", "jr-option"); const radio = document.createElement("input");
           radio.type = "radio"; radio.name = "jr-q-" + i; radio.value = String(index);
-          radio.addEventListener("change", () => { answers[i] = { skill: q.skill, choice: index }; submit.disabled = answers.length !== questions.length || answers.some(x => !x); });
+          radio.addEventListener("change", () => { answers[i] = { skill: q.skill, choice: index }; submit.disabled = answers.filter(Boolean).length !== questions.length; });
           label.append(radio, document.createTextNode(option)); field.append(label);
         });
         root.append(field);
