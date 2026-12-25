@@ -72,7 +72,21 @@
         saveProgress();
       });
       const label = node("label", "jr-done"); label.append(done, document.createTextNode("Done"));
-      card.append(detail, label); root.append(card);
+      const proofWrap = node("label", "jr-proof");
+      proofWrap.append(node("span", "", "Evidence link (optional)"));
+      const proof = document.createElement("input");
+      proof.type = "url"; proof.placeholder = "https://…";
+      proof.setAttribute("aria-label", "Evidence link for " + skill);
+      const saved = progress.find(p => p.skill === skill);
+      proof.value = saved && saved.evidenceUrl || "";
+      proof.addEventListener("change", () => {
+        let prior = progress.find(p => p.skill === skill);
+        if (!prior) { prior = { skill, done: false, date: new Date().toISOString() }; progress.push(prior); }
+        prior.evidenceUrl = proof.value.trim();
+        saveProgress();
+      });
+      proofWrap.append(proof);
+      card.append(detail, label, proofWrap); root.append(card);
     });
     const note = node("p", "jr-note", "Adaptive suggestion: complete one required-skill task first, then retake the practical check below. This roadmap is a transparent rule-based prioritization, not an AI prediction.");
     root.append(note); renderProgress();
