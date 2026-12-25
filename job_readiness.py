@@ -94,6 +94,7 @@ QUIZ = {
     ],
     "teamwork": [
         ("A task is blocked by another team. What is the best response?", ["Hide the blocker", "Communicate the dependency and agree on an owner and next step", "Duplicate all work", "Wait indefinitely"], 1, "Visible ownership and coordination help resolve dependencies."),
+    ],
 }
 
 def _normal(text):
