@@ -1314,3 +1314,5 @@ footer{padding-top:25px;padding-bottom:8px}
 .jr-proof { display: grid; gap: 6px; margin-top: 12px; color: var(--muted, #64748b); font-size: 0.78rem; }
 .jr-proof input { width: min(100%, 360px); min-height: 38px; padding: 8px 10px; border: 1px solid #dbe3ef; border-radius: 9px; color: #172033; background: #fff; font: inherit; }
 .jr-proof input:focus { outline: 2px solid #9b8cf5; outline-offset: 1px; }
+
+.jr-progress-heading{margin:16px 0 8px;font-size:.95rem}.jr-skill-progress{display:grid;grid-template-columns:minmax(110px,1fr) auto;gap:5px 12px;align-items:center}.jr-skill-progress small{grid-column:1/-1;color:var(--muted,#64748b)}.jr-progress-skill{text-transform:capitalize}
