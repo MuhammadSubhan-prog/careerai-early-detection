@@ -128,8 +128,14 @@
         const line = node("p", "jr-note", (r.correct ? "✓ " : "↻ ") + r.skill + " — " + r.explanation); card.append(line);
       });
       root.replaceChildren(card);
-      progress.push({ type: "assessment", score: result.score, date: new Date().toISOString(), skills: answers.map(a => a.skill) });
-      saveProgress(); 
+      progress.push({
+        type: "assessment",
+        score: result.score,
+        date: new Date().toISOString(),
+        skills: answers.map(a => a.skill),
+        results: result.results.map(r => ({ skill: r.skill, correct: Boolean(r.correct) }))
+      });
+      saveProgress();
     } catch (e) { root.append(node("p", "jr-error", e.message)); }
   }
   function renderProgress() {
@@ -138,6 +144,32 @@
     const checks = progress.filter(p => p.type === "assessment");
     root.append(node("p", "jr-note", completed + " roadmap task(s) marked complete · " + checks.length + " practical check(s) recorded."));
     if (!progress.length) root.append(node("p", "jr-muted", "Your completed tasks and practice results will appear here."));
+
+    const latestBySkill = new Map();
+    checks.forEach(check => {
+      (Array.isArray(check.results) ? check.results : []).forEach(item => {
+        const skill = String(item.skill || "");
+        if (!skill) return;
+        const previous = latestBySkill.get(skill.toLowerCase());
+        const current = { skill, correct: Boolean(item.correct), previous };
+        latestBySkill.set(skill.toLowerCase(), current);
+      });
+    });
+    if (latestBySkill.size) {
+      root.append(node("h4", "jr-progress-heading", "Skill progress"));
+      latestBySkill.forEach(item => {
+        const row = node("div", "jr-progress-row jr-skill-progress");
+        const resultText = item.correct ? "Latest check: passed" : "Latest check: keep practicing";
+        let changeText = "First recorded check";
+        if (item.previous) {
+          changeText = item.correct === item.previous.correct ? "No change from previous check" :
+            item.correct ? "Improved since previous check" : "Needs another practice round";
+        }
+        row.append(node("b", "jr-progress-skill", item.skill), node("span", "", resultText), node("small", "", changeText));
+        latestBySkill.set(item.skill.toLowerCase(), item);
+        root.append(row);
+      });
+    }
     checks.slice(-5).reverse().forEach(p => root.append(node("div", "jr-progress-row", new Date(p.date).toLocaleDateString() + " · Practice result: " + p.score + "% · " + p.skills.join(", "))));
   }
   $("jrDescription")?.addEventListener("input", e => { $("jrCharCount").textContent = e.target.value.length.toLocaleString() + " / 20,000 characters"; });
