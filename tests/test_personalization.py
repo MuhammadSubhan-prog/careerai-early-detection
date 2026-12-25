@@ -50,7 +50,7 @@ class PersonalizationRegressionTests(unittest.TestCase):
         result = SkillAnalyzerResponse(
             overall_fit="Example.",
             career_match_percent=50,
-            strengths=[],
+            strengths=["Data analysis"],
             priority_gaps=[],
             benchmarks=[
                 SkillBenchmark(skill="SQL", current_rating=1, target_rating=3,
@@ -62,6 +62,8 @@ class PersonalizationRegressionTests(unittest.TestCase):
                 SkillBenchmark(skill="Public speaking", current_rating=2, target_rating=3,
                                status="Not mapped", advice="No curated benchmark."),
             ],
+            roadmap_30_days=["Baseline", "Practice", "Review"],
+            roadmap_60_days=["Build", "Apply", "Review"],
         )
         summary = _skill_gap_summary(payload, result)
         self.assertEqual(summary["assessed_relevant_skills"], 2)
