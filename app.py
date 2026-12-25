@@ -1804,18 +1804,47 @@ def _personalize_learning_hub(
                 skill_focus=item["name"],
                 estimated_hours=hours,
                 level=level,
-                project_idea=(
-                    f"{detail} Role connection: {context}. Save the output and use the stated quality check."
-                ),
-                study_topics=[
-                    f"Role context: {context}.",
-                    f"Task setup: define inputs, expected output, and success criteria for {item['name']}.",
-                    f"Applied exercise: {title}.",
-                    f"Evidence review: {topics[-1]}.",
-                ],
+                project_idea=detail,
+                study_topics=topics[:4],
             )
         )
         used_titles.add(module_title.casefold())
+
+    if len(modules) == 2 and len(selected) >= 2:
+        capstone_title, capstone_detail = ROLE_PORTFOLIO_PROJECT.get(
+            role, (f"a practical {payload.career} case study", "Create a role-specific artifact and document how you checked it.")
+        )
+        capstone_skills = selected[:2]
+        capstone_skill_names = " and ".join(item["name"] for item in capstone_skills)
+        capstone_rating = min(
+            (item["rating"] for item in capstone_skills if item["rating"] is not None),
+            default=None,
+        )
+        capstone_level = (
+            "Beginner" if capstone_rating is None or capstone_rating <= 2
+            else "Intermediate" if capstone_rating == 3
+            else "Advanced"
+        )
+        capstone_check = (
+            "Check that the artifact uses both selected skills and that each result can be reproduced from the saved inputs."
+        )
+        modules.append(
+            LearningModule(
+                title=f"Capstone: {capstone_title}",
+                skill_focus=capstone_skill_names,
+                estimated_hours=10,
+                level=capstone_level,
+                project_idea=(
+                    f"{capstone_detail} Apply {capstone_skill_names} together. {capstone_check}"
+                ),
+                study_topics=[
+                    f"Use {capstone_skills[0]['name']} to prepare the project inputs.",
+                    f"Use {capstone_skills[1]['name']} to analyze or present the result.",
+                    "Document one decision and one limitation.",
+                    capstone_check,
+                ],
+            )
+        )
 
     stage_labels = ["Foundation exercise", "Applied role scenario", "Quality review"]
     while len(modules) < 3 and selected:
@@ -1826,6 +1855,12 @@ def _personalize_learning_hub(
         if module_title.casefold() in used_titles:
             module_title += " — next task"
         rating = item["rating"]
+        stage_project = (
+            detail if len(modules) == 0
+            else f"Repeat the {item['name']} task with a different role-specific dataset or scenario. Compare the new output with your first artifact and explain one difference."
+            if len(modules) == 1
+            else f"Review your two {item['name']} artifacts. Find one error, edge case, or unsupported conclusion, revise it, and record how you verified the change."
+        )
         modules.append(
             LearningModule(
                 title=module_title,
@@ -1836,16 +1871,11 @@ def _personalize_learning_hub(
                     else "Intermediate" if rating == 3
                     else "Advanced"
                 ),
-                project_idea=(
-                    f"{stage}: {detail} Use a different example from the previous exercise and record "
-                    "what improved against the same quality checklist."
-                ),
-                study_topics=[
-                    f"Role context: {ROLE_SKILL_CONTEXT.get(role, {}).get(item['family'], payload.career)}.",
-                    f"Skill task: {title}.",
-                    "Create a small artifact and record the steps taken.",
-                    "Check accuracy, clarity, and completeness.",
-                ],
+                project_idea=stage_project,
+                study_topics=ROLE_LEARNING_TOPICS.get(
+                    item["family"],
+                    ["Define the task and expected output", "Complete the task", "Check the artifact against clear criteria"],
+                )[:4],
             )
         )
         used_titles.add(module_title.casefold())
