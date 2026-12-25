@@ -30,6 +30,7 @@
       <a href="#skill-analyzer" class="nav-item" data-tab="skill-analyzer"><span>⌁</span> Skill Analyzer <i></i></a>
       <a href="#career-path" class="nav-item" data-tab="career-path"><span>◎</span> Career Path <i></i></a>
       <a href="#learning-hub" class="nav-item" data-tab="learning-hub"><span>▤</span> Learning Hub <i></i></a>
+      <a href="#job-readiness" class="nav-item" data-tab="job-readiness"><span>▣</span> Job Readiness <i></i></a>
     </nav>
     <div class="sidebar-bottom">
       <div class="help-card"><div class="help-icon">✧</div><b>Need a little help?</b><p>Explore your career insights and make your next move with confidence.</p><button type="button" id="guideBtn">Explore guide <span>↗</span></button></div>
@@ -228,6 +229,26 @@
         </div>
       </section>
 
+
+      <!-- JOB READINESS INTELLIGENCE -->
+      <section class="tab-view" id="view-job-readiness" hidden>
+        <div class="welcome-row"><div><div class="eyebrow"><span class="spark">✦</span> EVIDENCE-BASED CAREER PREPARATION</div><h1>Job <span>Readiness</span></h1><p class="subhead">Turn a real job description into skill priorities, practical tasks and measurable progress.</p></div></div>
+        <section class="jr-hero"><div><span class="jr-kicker">✦ JOB DESCRIPTION INTELLIGENCE</span><h2>Prepare for the role<br><span>you actually want.</span></h2><p>Paste a vacancy description. CareerAI extracts skill requirements, compares them with your profile and builds a focused practice plan.</p></div><div class="jr-hero-art" aria-hidden="true">▣</div></section>
+        <section class="panel jr-panel">
+          <div class="panel-title"><div><span class="step-label">STEP 01 · TARGET ROLE</span><h3>Analyze a job description</h3><p>Use the full responsibilities and requirements section for better extraction.</p></div><span class="panel-icon">⌕</span></div>
+          <label class="jr-label" for="jrRole">Role title (optional)</label><input id="jrRole" class="jr-input" maxlength="120" placeholder="e.g. Junior Data Analyst">
+          <label class="jr-label" for="jrDescription">Paste job description</label><textarea id="jrDescription" class="jr-textarea" maxlength="20000" rows="8" placeholder="Paste the job description here. Include required qualifications, responsibilities and preferred skills..."></textarea>
+          <div class="jr-actions"><span id="jrCharCount">0 / 20,000 characters</span><button class="primary-btn" id="jrAnalyzeBtn" type="button">Analyze requirements →</button></div>
+          <div id="jrExtraction" class="jr-results" hidden></div>
+        </section>
+        <div class="jr-two-col">
+          <section class="panel jr-panel"><div class="panel-title"><div><span class="step-label">STEP 02 · ADAPTIVE PLAN</span><h3>Your skill gap roadmap</h3><p>Tasks are generated from extracted requirements and your existing self-ratings.</p></div><span class="panel-icon">↗</span></div><div id="jrRoadmap"><div class="empty-state"><b>No roadmap yet</b><p>Analyze a job description to see prioritized tasks.</p></div></div></section>
+          <section class="panel jr-panel"><div class="panel-title"><div><span class="step-label">STEP 03 · PRACTICAL CHECK</span><h3>Verify selected skills</h3><p>Short diagnostic questions provide evidence beyond self-ratings.</p></div><span class="panel-icon">✓</span></div><div id="jrQuiz"><div class="empty-state"><b>Practice check is ready</b><p>Analyze a job description and select supported skills to begin.</p></div></div></section>
+        </div>
+        <section class="panel jr-panel"><div class="panel-title"><div><span class="step-label">STEP 04 · REASSESSMENT</span><h3>Your progress record</h3><p>Progress is stored in this browser. Re-run a practice check after completing roadmap tasks.</p></div><span class="panel-icon">▥</span></div><div id="jrProgress"></div></section>
+        <p class="jr-disclaimer">Important: keyword extraction and short practice questions are screening aids, not a validated hiring assessment. Review extracted skills before relying on them. Your readiness result is not a job guarantee.</p>
+      </section>
+
       <!-- CAREER PATH TAB -->
       <section class="tab-view" id="view-career-path" hidden>
         <div class="welcome-row">
@@ -340,5 +361,6 @@
 })();
 </script>
 <script src="script.js"></script>
+<script src="job_readiness.js"></script>
 </body>
 </html>
