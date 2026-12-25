@@ -44,7 +44,7 @@ class PersonalizationRegressionTests(unittest.TestCase):
                 SkillInput(name="SQL", rating=1),
                 SkillInput(name="Data analysis", rating=3),
                 SkillInput(name="Figma", rating=1),
-                SkillInput(name="Public speaking", rating=2),
+                SkillInput(name="Marine biology", rating=2),
             ],
         )
         result = SkillAnalyzerResponse(
@@ -59,7 +59,7 @@ class PersonalizationRegressionTests(unittest.TestCase):
                                status="Meets target", advice="Maintain data analysis."),
                 SkillBenchmark(skill="Figma", current_rating=1, target_rating=1,
                                status="Optional", advice="Optional tool."),
-                SkillBenchmark(skill="Public speaking", current_rating=2, target_rating=3,
+                SkillBenchmark(skill="Marine biology", current_rating=2, target_rating=3,
                                status="Not mapped", advice="No curated benchmark."),
             ],
             roadmap_30_days=["Baseline", "Practice", "Review"],
@@ -90,6 +90,8 @@ class PersonalizationRegressionTests(unittest.TestCase):
                 SkillBenchmark(skill="Observation", current_rating=3, target_rating=3,
                                status="Meets target", advice="Keep a field notebook."),
             ],
+            roadmap_30_days=["Field notes", "Observe", "Review"],
+            roadmap_60_days=["Compare", "Document", "Present"],
         )
         summary = _skill_gap_summary(payload, result)
         self.assertIsNone(summary["weighted_gap_percent"])
