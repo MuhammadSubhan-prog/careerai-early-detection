@@ -572,6 +572,13 @@ function renderOverview() {
   document.getElementById("ovModuleCount").textContent = `${state.completedModules.length} completed`;
   document.getElementById("ovRuns").textContent = String(state.history.length);
   setMetricWithSuffix(document.getElementById("ovLearning"), state.completedModules.length, " done");
+  let evidenceProjects = [];
+  try {
+    const jobProgress = JSON.parse(localStorage.getItem("careerai_job_readiness_v1") || "[]");
+    evidenceProjects = Array.isArray(jobProgress) ? jobProgress.filter((item) => item && item.type === "evidence") : [];
+  } catch { evidenceProjects = []; }
+  const evidenceMetric = document.getElementById("ovEvidence");
+  if (evidenceMetric) evidenceMetric.textContent = String(evidenceProjects.length);
 
   const profileComplete = Boolean(state.profile?.education && state.profile?.field && state.profile?.career && state.profile?.experience);
   document.getElementById("ovJourneyProfile").classList.toggle("is-complete", profileComplete);
@@ -897,6 +904,11 @@ document
       addInsightSection("Your 30-day action plan", res.roadmap_30_days, "gap-roadmap");
       addInsightSection("Your 60-day growth plan", res.roadmap_60_days, "gap-roadmap");
 
+      let savedEvidence = [];
+      try {
+        const jobProgress = JSON.parse(localStorage.getItem("careerai_job_readiness_v1") || "[]");
+        savedEvidence = Array.isArray(jobProgress) ? jobProgress.filter((item) => item && item.type === "evidence") : [];
+      } catch { savedEvidence = []; }
       res.benchmarks.forEach((b) => {
         const row = document.createElement("div");
         row.className = "benchmark-row";
@@ -929,8 +941,16 @@ document
         const advice = document.createElement("div");
         advice.className = "benchmark-advice";
         advice.textContent = b.advice;
+        const matchedEvidence = savedEvidence.filter((item) =>
+          Array.isArray(item.skills) && item.skills.some((skill) => String(skill).toLowerCase() === String(b.skill).toLowerCase())
+        ).sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")))[0];
+        const evidenceNote = document.createElement("div");
+        evidenceNote.className = "benchmark-evidence";
+        evidenceNote.textContent = matchedEvidence
+          ? "Job Readiness evidence: " + matchedEvidence.status + " · " + matchedEvidence.score + "% self-check. This is not independently verified."
+          : "Job Readiness evidence: no project recorded yet.";
 
-        row.append(top, meta, advice);
+        row.append(top, meta, advice, evidenceNote);
         out.appendChild(row);
       });
       addNotification(`Skill benchmark updated for ${career}`);
