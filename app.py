@@ -9,6 +9,7 @@ from flask import Flask, jsonify, request, send_from_directory
 from flask_limiter import Limiter
 from google import genai
 from pydantic import BaseModel, Field
+from job_readiness import job_readiness_bp
 
 load_dotenv()
 
@@ -17,6 +18,7 @@ FRONTEND_DIR = BASE_DIR / "CareerAI_Early_Detection_Frontend"
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 
 app = Flask(__name__, static_folder=str(FRONTEND_DIR), static_url_path="")
+app.register_blueprint(job_readiness_bp)
 
 # Only allow browser API POST requests originating from the deployed CareerAI site.
 # Add any approved custom frontend origins in Render as APP_ALLOWED_ORIGINS,
