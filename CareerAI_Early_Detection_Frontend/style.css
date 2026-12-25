@@ -1308,3 +1308,25 @@ footer{padding-top:25px;padding-bottom:8px}
 .jr-error{padding:12px;border-radius:9px;background:#fff0f0;color:#a22;font-size:13px}
 @media(max-width:800px){.jr-two-col{grid-template-columns:1fr}.jr-hero{padding:24px}.jr-hero-art{width:70px;height:70px;flex-basis:70px;font-size:34px}}
 @media(max-width:540px){.jr-hero{align-items:flex-start}.jr-hero-art{display:none}.jr-panel{padding:17px}.jr-actions{align-items:flex-start;flex-direction:column}.jr-actions .primary-btn{width:100%}.jr-task{align-items:flex-start}.jr-done{padding-top:3px}}
+
+/* Evidence-to-Readiness project */
+.overview-metrics{grid-template-columns:repeat(5,minmax(0,1fr))}
+.jr-evidence-project{margin-top:18px;padding:17px;border:1px solid #ded8f5;border-radius:13px;background:linear-gradient(145deg,#fbfaff,#f6f8ff)}
+.jr-evidence-project h4{margin:8px 0;color:#26324d;font:700 15px Manrope,sans-serif}
+.jr-evidence-project>p{margin:7px 0 12px}
+.jr-evidence-tasks{padding-left:21px;margin:10px 0 16px}
+.jr-evidence-tasks li{padding:8px 0;color:#4e5a73;font-size:12px;line-height:1.55}
+.jr-evidence-tasks li p{margin:4px 0;color:#69758b}
+.jr-evidence-project .jr-label{display:block;margin:12px 0 6px}
+.jr-evidence-project .jr-textarea{min-height:80px}
+.jr-evidence-rubric{display:grid;gap:8px;margin:14px 0;padding:12px;border:1px solid #e4e0f2;border-radius:10px;background:#fff}
+.jr-evidence-rubric legend{padding:0 5px;color:#4e4385;font-size:11px;font-weight:800}
+.jr-evidence-check{display:flex;gap:8px;align-items:flex-start;color:#58647d;font-size:11px;line-height:1.5}
+.jr-evidence-check input{margin-top:2px;accent-color:#7654e8}
+.jr-evidence-project .primary-btn:disabled{opacity:.5;cursor:not-allowed}
+.jr-evidence-saved{padding:10px;border-radius:8px;background:#edf8f2;color:#286a4e;font-size:11px;line-height:1.5}
+.jr-evidence-history{padding:12px 0}
+.jr-evidence-history p{margin:5px 0;color:#737f94;font-size:11px}
+.benchmark-evidence{margin-top:9px;padding:8px 10px;border-left:3px solid #8b78db;border-radius:0 7px 7px 0;background:#f7f5ff;color:#625889;font-size:10px;line-height:1.5}
+@media(max-width:1050px){.overview-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.overview-metrics{grid-template-columns:1fr}.jr-evidence-project{padding:13px}}
