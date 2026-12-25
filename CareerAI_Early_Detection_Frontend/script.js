@@ -13,6 +13,7 @@ const TAB_TITLES = {
   "skill-analyzer": "Skill Analyzer",
   "career-path": "Career Path",
   "learning-hub": "Learning Hub",
+  "job-readiness": "Job Readiness",
 };
 
 const STORAGE_KEY = "careerai_state_v1";
