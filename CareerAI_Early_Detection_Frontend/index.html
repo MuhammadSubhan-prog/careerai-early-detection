@@ -235,6 +235,13 @@
       <section class="tab-view" id="view-job-readiness" hidden>
         <div class="welcome-row"><div><div class="eyebrow"><span class="spark">✦</span> EVIDENCE-BASED CAREER PREPARATION</div><h1>Job <span>Readiness</span></h1><p class="subhead">Turn a real job description into skill priorities, practical tasks and measurable progress.</p></div></div>
         <section class="jr-hero"><div><span class="jr-kicker">✦ JOB DESCRIPTION INTELLIGENCE</span><h2>Prepare for the role<br><span>you actually want.</span></h2><p>Paste a vacancy description. CareerAI extracts skill requirements, compares them with your profile and builds a focused practice plan.</p></div><div class="jr-hero-art" aria-hidden="true">▣</div></section>
+        <section class="panel jr-compare-panel">
+          <div class="panel-title"><div><span class="step-label">ROLE FIT LAB · COMPARE REAL VACANCIES</span><h3>Compare 2–3 job descriptions</h3><p>See which extracted skills recur across the roles and which ones are unique to a single posting.</p></div><span class="panel-icon">⇄</span></div>
+          <p class="jr-compare-intro">Paste real job ads to compare their requirements with your saved skill ratings and recorded project evidence. Every result is based on the text you provide.</p>
+          <div id="jrCompareInputs" class="jr-compare-inputs"></div>
+          <div class="jr-compare-actions"><button class="jr-compare-add" id="jrAddCompareRole" type="button">＋ Add a third job</button><button class="primary-btn" id="jrCompareBtn" type="button">Compare job requirements →</button></div>
+          <div id="jrCompareResults" class="jr-compare-results" hidden></div>
+        </section>
         <section class="panel jr-panel">
           <div class="panel-title"><div><span class="step-label">STEP 01 · TARGET ROLE</span><h3>Analyze a job description</h3><p>Use the full responsibilities and requirements section for better extraction.</p></div><span class="panel-icon">⌕</span></div>
           <label class="jr-label" for="jrRole">Role title (optional)</label><input id="jrRole" class="jr-input" maxlength="120" placeholder="e.g. Junior Data Analyst">

@@ -212,4 +212,147 @@
     finally { btn.disabled = false; btn.textContent = "Analyze requirements →"; }
   });
   renderProgress();
+
+  let compareCount = 2;
+  function makeCompareRoleInput(index, prior = {}) {
+    const card = node("article", "jr-compare-role");
+    card.append(node("span", "step-label", "JOB " + (index + 1)));
+    const titleLabel = node("label", "jr-label", "Role or company label (optional)");
+    titleLabel.htmlFor = "jrCompareTitle" + index;
+    const title = node("input", "jr-input");
+    title.id = "jrCompareTitle" + index; title.maxLength = 120;
+    title.placeholder = index === 0 ? "e.g. Junior Data Analyst" : "e.g. Graduate Reporting Analyst";
+    title.value = prior.title || "";
+    const descriptionLabel = node("label", "jr-label", "Paste the job description");
+    descriptionLabel.htmlFor = "jrCompareDescription" + index;
+    const description = node("textarea", "jr-textarea");
+    description.id = "jrCompareDescription" + index; description.rows = 5; description.maxLength = 20000;
+    description.placeholder = "Include responsibilities and required or preferred skills…";
+    description.value = prior.description || "";
+    card.append(titleLabel, title, descriptionLabel, description);
+    return card;
+  }
+  function renderCompareInputs(prior = []) {
+    const root = $("jrCompareInputs");
+    root.replaceChildren();
+    for (let i = 0; i < compareCount; i++) root.append(makeCompareRoleInput(i, prior[i] || {}));
+    $("jrAddCompareRole").hidden = compareCount >= 3;
+  }
+  function normalizeCompareSkill(skill) { return String(skill || "").toLowerCase().trim().replace(/\\s+/g, " "); }
+  function renderCompareSkillGroup(parent, heading, skills, profileRatings, evidenceSkills) {
+    const group = node("section", "jr-compare-skill-group");
+    group.append(node("b", "", heading));
+    if (!skills.length) { group.append(node("p", "jr-muted", "No terms were extracted in this group.")); parent.append(group); return; }
+    const list = node("div", "jr-compare-skill-list");
+    skills.forEach(skill => {
+      const item = node("div", "jr-compare-skill");
+      item.append(node("strong", "", skill));
+      const key = normalizeCompareSkill(skill), rating = profileRatings.get(key);
+      let status = Number.isFinite(rating) ? "Profile rating: " + rating + "/5" : "Not rated in profile";
+      if (evidenceSkills.has(key)) status += " · Project evidence recorded";
+      item.append(node("span", "", status));
+      list.append(item);
+    });
+    group.append(list); parent.append(group);
+  }
+  function renderComparison(analyses, roleInputs) {
+    const root = $("jrCompareResults"); root.hidden = false; root.replaceChildren();
+    const profile = readProfile();
+    const profileRatings = new Map(profile.skills.map(s => [normalizeCompareSkill(s.name), Number(s.rating)]));
+    const evidenceSkills = new Set(progress.filter(p => p && p.type === "evidence").flatMap(p => Array.isArray(p.skills) ? p.skills : []).map(normalizeCompareSkill));
+    const perRole = analyses.map((item, i) => ({
+      title: item.role_title || roleInputs[i].title || ("Job " + (i + 1)),
+      required: Array.isArray(item.required_skills) ? item.required_skills : [],
+      preferred: Array.isArray(item.preferred_skills) ? item.preferred_skills : [],
+      description: roleInputs[i].description
+    }));
+    const counts = new Map();
+    perRole.forEach((role, i) => {
+      const required = new Set(role.required.map(normalizeCompareSkill));
+      const all = new Map();
+      [...role.required, ...role.preferred].forEach(skill => {
+        const key = normalizeCompareSkill(skill);
+        if (key && !all.has(key)) all.set(key, skill);
+      });
+      all.forEach((label, key) => {
+        const entry = counts.get(key) || { label, roles: new Set(), requiredCount: 0 };
+        entry.roles.add(i);
+        if (required.has(key)) entry.requiredCount++;
+        counts.set(key, entry);
+      });
+    });
+    const shared = [...counts.values()].filter(item => item.roles.size === perRole.length);
+    const commonMustHave = shared.filter(item => item.requiredCount === perRole.length);
+    const unique = [...counts.values()].filter(item => item.roles.size === 1);
+    const insight = node("div", "jr-compare-insight");
+    const insightCopy = node("div", "");
+    insightCopy.append(node("span", "step-label", "CROSS-ROLE SIGNAL"));
+    insightCopy.append(node("h4", "", shared.length ? shared.length + " skill term(s) appear in every posting" : "No shared skill terms were extracted"));
+    insightCopy.append(node("p", "", commonMustHave.length
+      ? "Shared must-have across all compared ads: " + commonMustHave.map(x => x.label).join(", ") + "."
+      : "Review the role cards below. Skill terms are grouped from each pasted ad; an empty overlap can mean the ads use different wording."));
+    insight.append(insightCopy);
+    const next = commonMustHave[0] || shared[0];
+    if (next) {
+      const rating = profileRatings.get(normalizeCompareSkill(next.label));
+      insight.append(node("div", "jr-compare-next", "Next evidence step: " + next.label + (Number.isFinite(rating) ? " has a saved self-rating of " + rating + "/5; add a work sample to support it." : " has no saved self-rating; validate it with a work sample.")));
+    }
+    root.append(insight);
+    const uniquePanel = node("section", "jr-compare-unique");
+    uniquePanel.append(node("b", "", "Requirements unique to one posting"));
+    uniquePanel.append(node("p", "", unique.length ? unique.map(item => item.label + " — " + perRole[[...item.roles][0]].title).join(" · ") : "No one-posting-only skill terms were extracted."));
+    root.append(uniquePanel);
+    const cards = node("div", "jr-compare-results-grid");
+    perRole.forEach((role, i) => {
+      const card = node("article", "jr-compare-result-card");
+      card.append(node("span", "step-label", "POSTING " + (i + 1)));
+      card.append(node("h4", "", role.title));
+      const requiredBox = node("div", "jr-compare-group-box");
+      renderCompareSkillGroup(requiredBox, "Must-have skills", role.required, profileRatings, evidenceSkills);
+      renderCompareSkillGroup(requiredBox, "Preferred / review skills", role.preferred, profileRatings, evidenceSkills);
+      card.append(requiredBox);
+      const use = node("button", "jr-compare-use", "Build a plan for this role →"); use.type = "button";
+      use.addEventListener("click", () => {
+        $("jrRole").value = role.title;
+        $("jrDescription").value = role.description;
+        $("jrCharCount").textContent = role.description.length.toLocaleString() + " / 20,000 characters";
+        $("jrAnalyzeBtn").click();
+        $("jrRoadmap").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      card.append(use); cards.append(card);
+    });
+    root.append(cards);
+    root.append(node("p", "jr-compare-note", "This comparison reflects only skill terms extracted from the text you pasted, saved profile self-ratings, and project evidence recorded in this browser. It does not verify a person's ability or predict hiring outcomes."));
+  }
+  renderCompareInputs();
+  $("jrAddCompareRole").addEventListener("click", () => {
+    const prior = Array.from({length:compareCount}, (_, i) => ({
+      title: $("jrCompareTitle" + i).value,
+      description: $("jrCompareDescription" + i).value
+    }));
+    if (compareCount < 3) compareCount++;
+    renderCompareInputs(prior);
+  });
+  $("jrCompareBtn").addEventListener("click", async () => {
+    const btn = $("jrCompareBtn"), resultRoot = $("jrCompareResults");
+    const roleInputs = Array.from({length:compareCount}, (_, i) => ({
+      title: $("jrCompareTitle" + i).value.trim(),
+      description: $("jrCompareDescription" + i).value.trim()
+    }));
+    const invalid = roleInputs.findIndex(item => item.description.length < 80);
+    if (invalid >= 0) {
+      resultRoot.hidden = false; resultRoot.replaceChildren(node("p", "jr-error", "Add at least 80 characters of job description text to each posting."));
+      $("jrCompareDescription" + invalid).focus();
+      return;
+    }
+    btn.disabled = true; btn.textContent = "Comparing postings…";
+    resultRoot.hidden = false; resultRoot.replaceChildren(node("p", "jr-muted", "Extracting skill requirements from the pasted job ads…"));
+    try {
+      const analyses = [];
+      for (const role of roleInputs) analyses.push(await post("/api/job-readiness/analyze", { description: role.description, role_title: role.title }));
+      renderComparison(analyses, roleInputs);
+    } catch (e) {
+      resultRoot.replaceChildren(node("p", "jr-error", e.message || "Could not compare these job descriptions. Please try again."));
+    } finally { btn.disabled = false; btn.textContent = "Compare job requirements →"; }
+  });
 })();
