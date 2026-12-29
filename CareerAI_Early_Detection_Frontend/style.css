@@ -1363,3 +1363,134 @@ footer{padding-top:25px;padding-bottom:8px}
 .jr-compare-note{margin:13px 2px 0;color:#78839a;font-size:10px;line-height:1.55}
 @media(max-width:850px){.jr-compare-inputs,.jr-compare-results-grid{grid-template-columns:1fr}.jr-compare-insight{align-items:flex-start;flex-direction:column}.jr-compare-next{max-width:none;width:100%}}
 @media(max-width:540px){.jr-compare-panel{padding:16px}.jr-compare-actions{align-items:stretch;flex-direction:column}.jr-compare-actions .primary-btn{width:100%}.jr-compare-skill{flex-direction:column;gap:4px}.jr-compare-skill span{max-width:none;text-align:left}}
+
+
+/* CareerAI elegant maroon and navy design system */
+:root{
+  --ink:#26364A;
+  --muted:#647080;
+  --line:#E5E7EB;
+  --purple:#70243C;
+  --blue:#477CC5;
+  --bg:#F7F8FA;
+  --careerai-maroon:#70243C;
+  --careerai-maroon-dark:#51182C;
+  --careerai-rose:#A94F6B;
+  --careerai-soft-rose:#F6EDF0;
+  --careerai-navy:#26364A;
+  --careerai-slate:#647080;
+  --careerai-border:#E5E7EB;
+}
+html,body,button,input,select,textarea{
+  font-family:"Inter",sans-serif!important;
+}
+body{background:#F7F8FA!important;color:#26364A!important}
+.app-shell{background:#F7F8FA}
+.sidebar,.topbar{background:#fff!important;border-color:#E5E7EB!important}
+.sidebar{width:256px}
+.brand-mark{background:#70243C!important;box-shadow:none!important;border-radius:8px}
+.brand b,.brand b span{font-family:"Inter",sans-serif!important}
+.brand b span{color:#70243C!important}
+.workspace-label,.step-label{color:#647080!important}
+.nav-item{border-radius:8px;color:#647080!important}
+.nav-item:hover{background:#F7F8FA;color:#26364A!important}
+.nav-item.active{background:#F6EDF0!important;color:#70243C!important}
+.nav-item.active i{background:#70243C!important}
+.profile .avatar,.avatar.small{background:#F6EDF0!important;color:#70243C!important}
+.crumb,.crumb b{color:#647080}
+.crumb b{color:#26364A}
+.content{max-width:1280px}
+h1,h2,h3,h4,.brand b,.metric-value,.readiness-ring strong{font-family:"Inter",sans-serif!important;color:#26364A}
+h1 span,.overview-hero h1 span,#view-skill-analyzer .sa-hero h2 span,#view-career-path .cp-hero h2 span,#view-learning-hub .lh-hero h2 span{color:#70243C!important}
+.eyebrow,.subhead,.updated,.section-heading p,.panel-title p,.metric-top,.metric-foot{color:#647080}
+.panel,.metric-card,.module-card,.phase-card,.jr-evidence-project,.jr-compare-role,.jr-compare-result-card{
+  background:#fff!important;
+  border:1px solid #E5E7EB!important;
+  border-radius:12px!important;
+  box-shadow:0 1px 2px rgba(38,54,74,.04)!important;
+}
+.primary-btn{
+  background:#70243C!important;
+  color:#fff!important;
+  border:1px solid #70243C!important;
+  border-radius:8px!important;
+  box-shadow:none!important;
+  font-family:"Inter",sans-serif!important;
+  transition:background-color 120ms ease-out,border-color 120ms ease-out,color 120ms ease-out!important;
+}
+.primary-btn:hover{background:#51182C!important;border-color:#51182C!important;transform:none!important;box-shadow:none!important}
+.primary-btn:focus-visible,.secondary-btn:focus-visible,.nav-item:focus-visible{
+  outline:3px solid rgba(169,79,107,.35)!important;
+  outline-offset:2px!important;
+}
+.secondary-btn,.overview-secondary-btn,.jr-compare-add,.jr-compare-use{
+  color:#70243C!important;
+  background:#F6EDF0!important;
+  border:1px solid #E5D7DC!important;
+  border-radius:8px!important;
+  font-family:"Inter",sans-serif!important;
+}
+.secondary-btn:hover,.overview-secondary-btn:hover,.jr-compare-add:hover,.jr-compare-use:hover{
+  color:#51182C!important;background:#F0E2E7!important;border-color:#D9C3CB!important;
+}
+.panel-icon,.demo-pill,.role-chip,.topic-chip,.phase-time,.rec-number,.empty-illustration,.metric-symbol{
+  color:#70243C;
+}
+.panel-icon,.demo-pill,.role-chip,.phase-time,.rec-number,.empty-illustration{
+  background:#F6EDF0;
+}
+.hero,#view-overview .overview-hero,#view-skill-analyzer .sa-hero,#view-career-path .cp-hero,#view-learning-hub .lh-hero,.jr-hero{
+  background:#F6EDF0!important;
+  color:#26364A!important;
+  border:1px solid #E5D7DC!important;
+  border-radius:12px!important;
+  box-shadow:none!important;
+}
+.hero:after{display:none!important}
+.hero-art,#view-overview .overview-hero-art,#view-skill-analyzer .sa-hero-visual,#view-career-path .cp-hero-art,#view-learning-hub .lh-hero-art,.jr-hero-art{
+  display:none!important;
+}
+.hero .hero-copy .hero-tag,.hero .hero-copy .hero-tag span,
+#view-skill-analyzer .sa-hero-kicker,#view-career-path .cp-hero-kicker,#view-learning-hub .lh-hero-kicker,.jr-kicker{
+  color:#70243C!important;
+}
+.hero .hero-copy h2,.hero .hero-copy h2 i,
+#view-overview .overview-hero h1,#view-skill-analyzer .sa-hero h2,#view-career-path .cp-hero h2,#view-learning-hub .lh-hero h2,.jr-hero h2{
+  color:#26364A!important;
+  font-family:"Inter",sans-serif!important;
+}
+.hero .hero-copy h2 i{color:#70243C!important}
+.hero .hero-copy>p,#view-overview .overview-hero-copy>p,#view-skill-analyzer .sa-hero-copy>p,#view-career-path .cp-hero-copy>p,#view-learning-hub .lh-hero-copy>p,.jr-hero p{
+  color:#647080!important;
+}
+.metric-value,.readiness-ring strong,.jr-score strong,.smart-gap-value{
+  font-family:"JetBrains Mono",monospace!important;
+  font-variant-numeric:tabular-nums;
+  color:#26364A;
+}
+input,select,textarea,.jr-input,.jr-textarea,.form-grid input,.form-grid select,.learning-form-row input,.learning-form-row select{
+  border-color:#E5E7EB!important;
+  border-radius:8px!important;
+  color:#26364A!important;
+}
+input:focus,select:focus,textarea:focus,.jr-input:focus,.jr-textarea:focus{
+  border-color:#70243C!important;
+  box-shadow:0 0 0 3px rgba(112,36,60,.12)!important;
+  outline:none;
+}
+input::placeholder,textarea::placeholder{color:#87919D!important}
+.benchmark-evidence,.jr-compare-insight,.jr-compare-unique,.jr-evidence-project,.ai-summary,.rating-guidance{
+  background:#F6EDF0!important;
+  border-color:#E5D7DC!important;
+}
+.skill-bar-fill{background:#70243C!important}
+.status i{background:#299B78}
+@media(max-width:1050px){.sidebar{width:215px}}
+@media(max-width:700px){
+  .sidebar{width:256px}
+  .hero,#view-overview .overview-hero,#view-skill-analyzer .sa-hero,#view-career-path .cp-hero,#view-learning-hub .lh-hero,.jr-hero{padding:24px 20px}
+  .hero-copy{max-width:100%}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
+}
