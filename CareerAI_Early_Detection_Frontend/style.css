@@ -1498,3 +1498,52 @@ input::placeholder,textarea::placeholder{color:#87919D!important}
 /* Bring all remaining highlight accents into the maroon palette */
 .spark,.help-icon,.help-card button{color:#70243C!important}
 .jr-hero h2 span,#view-job-readiness .jr-hero h2 span{color:#70243C!important}
+
+
+/* Stitch screen reference refinements: grouped navigation and quick access */
+.brand small{font-size:10px;letter-spacing:.1px;color:#647080!important}
+.workspace-label{font-size:12px;letter-spacing:.2px;text-transform:none;padding-top:2px}
+.sidebar-nav-divider{height:1px;background:#E5E7EB;margin:12px 0 6px}
+.sidebar-nav-heading{padding:7px 12px 3px;color:#647080;font-size:11px;font-weight:600}
+.sidebar nav{gap:5px}
+.sidebar .nav-item{min-height:42px}
+.sidebar .nav-item.active{border:1px solid #E5BFCB}
+.sidebar .nav-item.active i{left:16px;right:auto;width:3px;height:16px}
+.sidebar .nav-item.active span{margin-left:6px}
+.sidebar-bottom .profile{
+  margin-top:13px;
+  padding:10px;
+  border:1px solid #E5D7DC;
+  border-radius:12px;
+  background:#F6EDF0;
+}
+.overview-quick-access{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:7px;
+  margin-top:16px;
+  padding-top:13px;
+  border-top:1px solid #E5D7DC;
+}
+.overview-quick-label{margin-right:3px;color:#647080;font-size:11px;font-weight:500}
+.overview-quick-pill{
+  min-height:28px;
+  padding:5px 11px;
+  border:1px solid #E5E7EB;
+  border-radius:9999px;
+  background:#fff;
+  color:#26364A;
+  font:500 11px "Inter",sans-serif;
+  cursor:pointer;
+  transition:background-color 120ms ease-out,border-color 120ms ease-out,color 120ms ease-out;
+}
+.overview-quick-pill:hover{border-color:#D9C3CB;background:#F6EDF0;color:#70243C}
+.overview-quick-pill.is-current{border-color:#70243C;background:#70243C;color:#fff}
+.overview-quick-pill:focus-visible{outline:3px solid rgba(169,79,107,.35);outline-offset:2px}
+@media(max-width:700px){
+  .sidebar .nav-item.active i{left:14px}
+  .sidebar .nav-item.active span{margin-left:5px}
+  .overview-quick-access{gap:6px}
+  .overview-quick-label{flex-basis:100%}
+}
