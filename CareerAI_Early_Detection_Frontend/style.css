@@ -1494,3 +1494,7 @@ input::placeholder,textarea::placeholder{color:#87919D!important}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
 }
+
+/* Bring all remaining highlight accents into the maroon palette */
+.spark,.help-icon,.help-card button{color:#70243C!important}
+.jr-hero h2 span,#view-job-readiness .jr-hero h2 span{color:#70243C!important}
