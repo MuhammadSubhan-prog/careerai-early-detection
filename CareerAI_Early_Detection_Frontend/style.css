@@ -1547,3 +1547,51 @@ input::placeholder,textarea::placeholder{color:#87919D!important}
   .overview-quick-access{gap:6px}
   .overview-quick-label{flex-basis:100%}
 }
+
+
+/* Reference-matched finish across every CareerAI workspace view */
+:root{--purple:#70243C;--blue:#70243C;--ink:#26364A;--muted:#647080;--border:#E5E7EB}
+body{background:#F7F8FA;color:#26364A}
+.app-shell{min-height:100vh}
+.sidebar{border-right:1px solid #E5E7EB}
+.brand-mark{width:38px;height:38px;border-radius:50%!important;display:grid;place-items:center}
+.topbar{min-height:66px;padding-inline:clamp(16px,3vw,32px)}
+.content{padding-top:clamp(20px,3vw,34px);padding-bottom:48px}
+.welcome-row{align-items:flex-end}
+.welcome-row h1{letter-spacing:-.035em}
+.eyebrow,.step-label,.sa-hero-kicker,.cp-hero-kicker,.lh-hero-kicker,.jr-kicker{letter-spacing:.08em}
+.panel,.metric-card,.phase-card,.module-card,.jr-evidence-project,.jr-compare-role,.jr-compare-result-card{border-radius:12px!important;border-color:#E5E7EB!important;box-shadow:0 1px 2px rgba(38,54,74,.035)!important}
+.panel-title h3,.section-heading h3{letter-spacing:-.02em}
+.metric-card{padding:18px}
+.metric-symbol,.metric-symbol.violet,.metric-symbol.blue,.metric-symbol.green,.metric-symbol.orange,.float-icon.purple,.float-icon.mint,.quick-icon,.panel-icon,.rec-number,.phase-time,.topic-chip,.role-chip{color:#70243C!important}
+.metric-symbol.violet,.metric-symbol.blue,.metric-symbol.green,.metric-symbol.orange,.panel-icon,.rec-number,.phase-time,.topic-chip,.role-chip,.quick-icon{background:#F6EDF0!important}
+.mini-line,.mini-line.violet-line,.mini-line.blue-line,.mini-line.green-line,.mini-line.orange-line,.skill-bar-fill,.progress-fill,.module-progress-fill{background:#70243C!important}
+.overview-hero,.hero,.sa-hero,.cp-hero,.lh-hero,.jr-hero{padding:clamp(24px,3vw,38px)!important}
+.overview-hero h1,.hero h2,.sa-hero h2,.cp-hero h2,.lh-hero h2,.jr-hero h2{letter-spacing:-.04em}
+.overview-hero-copy>p,.hero-copy>p,.sa-hero-copy>p,.cp-hero-copy>p,.lh-hero-copy>p,.jr-hero>p{max-width:66ch;line-height:1.65}
+.overview-hero-art,.hero-art,.sa-hero-visual,.cp-hero-art,.lh-hero-art,.jr-hero-art{display:none!important}
+button:not(.nav-item):not(.icon-btn):not(.menu-btn){font-family:"Inter",sans-serif}
+.text-action,.topbar a,.panel a{color:#70243C}
+.text-action:hover,.topbar a:hover,.panel a:hover{color:#51182C}
+.form-grid label,.jr-label,.learning-form-row label{color:#26364A}
+.form-note,.scale-note,.metric-foot,.panel-title p{color:#647080}
+.status i{box-shadow:0 0 0 3px rgba(41,155,120,.12)}
+.sidebar .nav-item{position:relative}
+.sidebar .nav-item.active{font-weight:600}
+.sidebar .nav-item.active i{border-radius:2px}
+.overview-quick-item:hover,.recommend-item:hover,.module-card:hover,.phase-card:hover{border-color:#E5D7DC!important;background:#FCF9FA!important}
+.jr-compare-insight,.jr-compare-unique,.benchmark-evidence,.ai-summary,.rating-guidance{background:#F6EDF0!important;border-color:#E5D7DC!important}
+.jr-compare-unique{border-left-color:#70243C!important}
+.jr-compare-insight h4,.jr-compare-unique>b,.jr-compare-result-card h4{color:#26364A!important}
+.jr-compare-next{color:#26364A!important;border:1px solid #E5E7EB}
+.phase-card.is-current,.phase-card.active,.module-card.is-active{border-color:#D9C3CB!important}
+input,select,textarea{background:#fff!important}
+@media(max-width:700px){
+ .topbar{min-height:58px;padding-inline:15px}
+ .content{padding:18px 15px 32px}
+ .welcome-row{align-items:flex-start;gap:12px}
+ .updated{font-size:11px}
+ .overview-hero,.hero,.sa-hero,.cp-hero,.lh-hero,.jr-hero{padding:22px 18px!important}
+ .overview-quick-access{padding-top:12px}
+ .jr-compare-panel{padding:16px}
+}
